@@ -40,4 +40,4 @@ Tables: users (extended), user_profiles, skills, languages, candidate_profiles, 
 Research report written: docs/SOURCE_RESEARCH.md. No integration code written. No source is Working. Waiting for the user to approve sources. Open items: Adzuna country list and licence, USAJOBS and Remote OK rate limits, Jooble full terms, EURES access request.
 
 ## Phase 2: source approval (user approved Remotive, Remote OK, Greenhouse, Lever at 2026-12-01 2:01 PM)
-Company list of 38 verified boards written to docs/COMPANY_LIST.md, awaiting user approval. Company-specific discovery stays disabled. Adapters not started yet. Nothing Working yet. USAJOBS and Jooble to be prepared but disabled; Adzuna and EURES postponed.
+Migration for sources, companies, company_career_pages, jobs, source_job_records, source_scan_logs, duplicate_detection_logs added and run on MySQL (jobhunter and test DB via suite); no rows inserted. Company list of 38 verified boards written to docs/COMPANY_LIST.md, awaiting user approval. Company-specific discovery stays disabled. Adapters not started yet. Nothing Working yet. USAJOBS and Jooble to be prepared but disabled; Adzuna and EURES postponed.
