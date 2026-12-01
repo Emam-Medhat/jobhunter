@@ -69,6 +69,7 @@ Route::middleware(['auth', 'active', 'verified', 'staff'])->prefix('admin')->nam
     Route::get('/users', AdminUsers::class)->name('users');
     Route::get('/sources', AdminSources::class)->name('sources');
     Route::get('/credentials', AdminCredentials::class)->name('credentials');
+    Route::get('/settings', \App\Livewire\Admin\SystemSettings::class)->name('settings');
     Route::get('/merges', AdminMerges::class)->name('merges');
     Route::get('/audit-logs', AuditLogs::class)->name('audit');
 });

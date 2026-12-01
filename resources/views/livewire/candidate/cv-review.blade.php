@@ -64,6 +64,30 @@
         </fieldset>
         <button type="submit">Save corrections</button>
     </form>
+    <h2>AI analysis</h2>
+    <p class="notice">AI results are estimates made from your CV text. They are not confirmed facts. Review them yourself.</p>
+    @error('analysis')<p class="error" data-testid="analysis-error">{{ $message }}</p>@enderror
+    <p><button type="button" wire:click="analyze" wire:loading.attr="disabled" data-testid="analyze">Analyse this CV</button></p>
+    @foreach($analyses as $a)
+        <article data-analysis="{{ $a->id }}" data-status="{{ $a->status }}" @if(in_array($a->status, ['queued','running'])) wire:poll.5s @endif>
+            <strong>Analysis #{{ $a->id }}</strong> &middot; {{ $a->created_at->format('Y-m-d H:i') }} &middot; <span data-testid="analysis-status">{{ $a->status }}</span>
+            @if($a->provider)<span class="muted"> &middot; {{ $a->provider }} {{ $a->model }}</span>@endif
+            @if($a->status === 'ok' && $a->result)
+                @php $r = $a->result; @endphp
+                <dl class="facts">
+                    <dt>Professional level</dt><dd>{{ $r['professional_level'] }}</dd>
+                    <dt>CV quality score</dt><dd>{{ $r['quality_score'] }}/100</dd>
+                    <dt>ATS compatibility</dt><dd>{{ $r['ats_score'] }}/100</dd>
+                    <dt>Technical skills</dt><dd>{{ implode(', ', $r['technical_skills']) }}</dd>
+                    <dt>Soft skills</dt><dd>{{ implode(', ', $r['soft_skills']) }}</dd>
+                    <dt>Experience</dt><dd>{{ $r['experience_assessment'] }}</dd>
+                </dl>
+                @foreach(['ats_issues' => 'ATS issues', 'missing_information' => 'Missing information', 'recommendations' => 'Recommendations'] as $k => $label)
+                    @if(!empty($r[$k]))<p><strong>{{ $label }}</strong></p><ul>@foreach($r[$k] as $x)<li>{{ $x }}</li>@endforeach</ul>@endif
+                @endforeach
+            @elseif($a->error)<p class="muted" data-testid="analysis-note">{{ $a->error }}</p>@endif
+        </article>
+    @endforeach
     <details><summary>Original extracted text</summary><pre style="white-space:pre-wrap">{{ $cv->extracted_text }}</pre></details>
     <p><button type="button" wire:click="reparse" wire:confirm="Read the file again? This discards your corrections for this CV.">Re-read file</button></p>
 </div>

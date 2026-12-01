@@ -68,6 +68,12 @@ class CvReview extends Component
         $this->saved = true;
     }
 
+    public function analyze(): void
+    {
+        $cv = $this->cv()->load('parsed');
+        \App\Services\Cv\AnalysisService::request($cv);
+    }
+
     public function reparse(): void
     {
         $cv = $this->cv();
@@ -79,6 +85,6 @@ class CvReview extends Component
 
     public function render()
     {
-        return view('livewire.candidate.cv-review', ['cv' => $this->cv()]);
+        return view('livewire.candidate.cv-review', ['cv' => $this->cv(), 'analyses' => \App\Models\CvAnalysis::where('cv_id', $this->cvId)->orderByDesc('id')->limit(10)->get()]);
     }
 }

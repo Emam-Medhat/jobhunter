@@ -19,6 +19,8 @@ class Cv extends Model
 
     public function parsed() { return $this->hasOne(CvParsed::class); }
 
+    public function analyses() { return $this->hasMany(CvAnalysis::class)->orderByDesc('id'); }
+
     public function user() { return $this->belongsTo(User::class); }
 
     /** Permanently removes the stored file and the row (with whatever text was extracted from it). */

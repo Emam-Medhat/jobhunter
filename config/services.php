@@ -14,6 +14,10 @@ return [
     |
     */
 
+    'openai' => ['key' => env('OPENAI_API_KEY')],
+    'anthropic' => ['key' => env('ANTHROPIC_API_KEY')],
+    'gemini' => ['key' => env('GEMINI_API_KEY')],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
