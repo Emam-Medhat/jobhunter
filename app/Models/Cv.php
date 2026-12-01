@@ -17,6 +17,8 @@ class Cv extends Model
         return ['is_default' => 'boolean', 'size_bytes' => 'integer', 'version' => 'integer'];
     }
 
+    public function parsed() { return $this->hasOne(CvParsed::class); }
+
     public function user() { return $this->belongsTo(User::class); }
 
     /** Permanently removes the stored file and the row (with whatever text was extracted from it). */

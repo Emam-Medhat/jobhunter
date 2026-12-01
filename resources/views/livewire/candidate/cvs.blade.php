@@ -15,6 +15,7 @@
             <strong>Version {{ $cv->version }}</strong>@if($cv->label) &middot; {{ $cv->label }}@endif
             @if($cv->is_default)<span class="badge">Default</span>@endif
             <div class="muted">{{ $cv->original_name }} &middot; {{ number_format($cv->size_bytes / 1024, 0) }} KB &middot; {{ $cv->created_at->format('Y-m-d H:i') }}</div>
+            <div class="muted" data-testid="cv-status-{{ $cv->id }}">@if($cv->extraction_status==='ok')Text read. <a href="{{ route('cvs.review', $cv) }}">Review &amp; correct</a>@elseif($cv->extraction_status==='failed')Could not read: {{ $cv->extraction_error }}@else Processing...@endif</div>
             <div class="actions">
                 <a href="{{ route('cvs.download', $cv) }}">Download</a>
                 @unless($cv->is_default)<button type="button" wire:click="makeDefault({{ $cv->id }})">Make default</button>@endunless

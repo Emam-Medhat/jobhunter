@@ -72,7 +72,7 @@ class CvStore
         $name = 'cvs/'.$user->id.'/'.Str::lower((string) Str::ulid()).'.'.$type;
         Storage::disk(Cv::DISK)->putFileAs('cvs/'.$user->id, $file, basename($name));
 
-        return DB::transaction(function () use ($user, $file, $label, $name, $mime) {
+        $cv = DB::transaction(function () use ($user, $file, $label, $name, $mime) {
             User::whereKey($user->id)->lockForUpdate()->first();
             $version = (int) Cv::where('user_id', $user->id)->max('version') + 1;
             $first = ! Cv::where('user_id', $user->id)->exists();
@@ -84,6 +84,9 @@ class CvStore
                 'sha256' => hash_file('sha256', $file->getRealPath()), 'is_default' => $first,
             ]);
         });
+        \App\Jobs\ProcessCv::dispatch($cv->id);
+
+        return $cv;
     }
 
     public static function makeDefault(Cv $cv): void
