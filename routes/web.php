@@ -57,6 +57,11 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/matches', \App\Livewire\Candidate\Matches::class)->name('matches');
     Route::get('/cvs', \App\Livewire\Candidate\Cvs::class)->name('cvs');
     Route::get('/cvs/{cv}', \App\Livewire\Candidate\CvReview::class)->whereNumber('cv')->name('cvs.review');
+    Route::get('/cvs/{cv}/optimize', \App\Livewire\Candidate\CvOptimize::class)->whereNumber('cv')->name('cvs.optimize');
+    Route::get('/jobs/{job}/tailor', function (int $job) {
+        $cv = \App\Models\Cv::where('user_id', auth()->id())->where('is_default', true)->first();
+        return $cv ? redirect()->route('cvs.optimize', ['cv' => $cv->id, 'job' => $job]) : redirect()->route('cvs');
+    })->whereNumber('job')->name('jobs.tailor');
     Route::get('/cvs/{cv}/download', function (\App\Models\Cv $cv) {
         abort_unless($cv->user_id === auth()->id(), 404);   // 404, not 403: do not reveal that the id exists
         return \Illuminate\Support\Facades\Storage::disk(\App\Models\Cv::DISK)->download($cv->storage_path, $cv->original_name, ['X-Content-Type-Options' => 'nosniff']);

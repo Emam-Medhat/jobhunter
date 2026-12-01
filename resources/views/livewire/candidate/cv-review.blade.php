@@ -64,6 +64,7 @@
         </fieldset>
         <button type="submit">Save corrections</button>
     </form>
+    <p><a href="{{ route('cvs.optimize', $cv) }}" data-testid="tailor-link">Improve or tailor this CV with AI</a></p>
     <h2>AI analysis</h2>
     <p class="notice">AI results are estimates made from your CV text. They are not confirmed facts. Review them yourself.</p>
     @error('analysis')<p class="error" data-testid="analysis-error">{{ $message }}</p>@enderror
