@@ -26,6 +26,82 @@ class Enricher
         'Singapore' => ['singapore'], 'Brazil' => ['brazil'], 'Mexico' => ['mexico'], 'Argentina' => ['argentina'],
     ];
 
+    private const ISO = [
+        'AE' => 'United Arab Emirates',
+        'EG' => 'Egypt',
+        'SA' => 'Saudi Arabia',
+        'QA' => 'Qatar',
+        'KW' => 'Kuwait',
+        'BH' => 'Bahrain',
+        'OM' => 'Oman',
+        'JO' => 'Jordan',
+        'LB' => 'Lebanon',
+        'MA' => 'Morocco',
+        'TN' => 'Tunisia',
+        'DZ' => 'Algeria',
+        'SN' => 'Senegal',
+        'CI' => 'Ivory Coast',
+        'NG' => 'Nigeria',
+        'KE' => 'Kenya',
+        'ZA' => 'South Africa',
+        'GH' => 'Ghana',
+        'TR' => 'Turkey',
+        'US' => 'United States',
+        'CA' => 'Canada',
+        'GB' => 'United Kingdom',
+        'UK' => 'United Kingdom',
+        'DE' => 'Germany',
+        'FR' => 'France',
+        'ES' => 'Spain',
+        'PT' => 'Portugal',
+        'PL' => 'Poland',
+        'NL' => 'Netherlands',
+        'IE' => 'Ireland',
+        'IT' => 'Italy',
+        'RS' => 'Serbia',
+        'CH' => 'Switzerland',
+        'SE' => 'Sweden',
+        'NO' => 'Norway',
+        'DK' => 'Denmark',
+        'FI' => 'Finland',
+        'AT' => 'Austria',
+        'BE' => 'Belgium',
+        'CZ' => 'Czechia',
+        'RO' => 'Romania',
+        'BG' => 'Bulgaria',
+        'GR' => 'Greece',
+        'UA' => 'Ukraine',
+        'CY' => 'Cyprus',
+        'LT' => 'Lithuania',
+        'LV' => 'Latvia',
+        'EE' => 'Estonia',
+        'IN' => 'India',
+        'PK' => 'Pakistan',
+        'BD' => 'Bangladesh',
+        'SG' => 'Singapore',
+        'MY' => 'Malaysia',
+        'ID' => 'Indonesia',
+        'PH' => 'Philippines',
+        'VN' => 'Vietnam',
+        'TH' => 'Thailand',
+        'JP' => 'Japan',
+        'KR' => 'South Korea',
+        'CN' => 'China',
+        'HK' => 'Hong Kong',
+        'TW' => 'Taiwan',
+        'AU' => 'Australia',
+        'NZ' => 'New Zealand',
+        'BR' => 'Brazil',
+        'MX' => 'Mexico',
+        'AR' => 'Argentina',
+        'CL' => 'Chile',
+        'CO' => 'Colombia',
+        'PE' => 'Peru',
+        'IL' => 'Israel',
+        'IQ' => 'Iraq',
+        'PS' => 'Palestine', 'AZ' => 'Azerbaijan', 'RU' => 'Russia', 'BY' => 'Belarus', 'GE' => 'Georgia', 'KG' => 'Kyrgyzstan', 'KZ' => 'Kazakhstan', 'MN' => 'Mongolia', 'UY' => 'Uruguay', 'UZ' => 'Uzbekistan',
+    ];
+
     /** @return array{country: ?string, city: ?string} */
     public static function place(?string $location): array
     {
@@ -49,6 +125,22 @@ class Enricher
         if (! $country && count($parts) === 1 && Str::wordCount($city ?? '') > 3) { $city = null; }
 
         return ['country' => $country, 'city' => $city];
+    }
+
+    /** Source-provided countries are often ISO codes ("SN"); store full English names so filters stay consistent. */
+    public static function normalizeCountry(?string $c): ?string
+    {
+        $c = trim((string) $c);
+        if ($c === '') { return null; }
+        if (preg_match('/^[A-Za-z]{2}$/', $c)) {
+            if (isset(self::ISO[strtoupper($c)])) { return self::ISO[strtoupper($c)]; }
+            if (class_exists(\Locale::class)) {
+                $n = \Locale::getDisplayRegion('-'.strtoupper($c), 'en');
+                if ($n && $n !== strtoupper($c) && ! str_starts_with($n, 'Unknown')) { return $n; }
+            }
+        }
+
+        return mb_substr($c, 0, 100);
     }
 
     private static function countryOf(string $p): ?string

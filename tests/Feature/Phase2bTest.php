@@ -23,7 +23,7 @@ it('USAJOBS adapter sends the key headers and maps results (mocked, format unver
     $s = s3('usajobs');
     app(SourceRunner::class)->run($s, new UsaJobsAdapter('fixture-key', 'fixture@example.test'), true);
     $j = Job::first();
-    expect($j->title)->toBe('IT Specialist')->and($j->salary_min)->toBe(90000)->and($j->country)->toBe('US')->and($j->records->first()->original_url)->toBe('https://www.usajobs.gov/job/777');
+    expect($j->title)->toBe('IT Specialist')->and($j->salary_min)->toBe(90000)->and($j->country)->toBe('United States')->and($j->records->first()->original_url)->toBe('https://www.usajobs.gov/job/777');
     Http::assertSent(fn ($r) => $r->hasHeader('Authorization-Key', 'fixture-key') && $r->hasHeader('User-Agent', 'fixture@example.test'));
 });
 

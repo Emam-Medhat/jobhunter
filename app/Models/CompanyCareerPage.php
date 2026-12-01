@@ -14,4 +14,5 @@ class CompanyCareerPage extends Model
     }
 
     public function company() { return $this->belongsTo(Company::class); }
+    public function source() { return $this->belongsTo(Source::class); }
 }

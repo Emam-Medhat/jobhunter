@@ -178,3 +178,11 @@ it('greenhouse can be enabled only once a user-approved board exists', function 
     page($gh, 'careem');
     expect($gh->fresh()->enableBlocker())->toBeNull();
 });
+
+it('stores jobs whose location text is longer than the column instead of failing the row', function () {
+    Http::fake(['boards-api.greenhouse.io/*' => Http::response(['jobs' => [['id' => 1, 'title' => 'Engineer', 'company_name' => 'Big Co', 'absolute_url' => 'https://example.com/1', 'location' => ['name' => str_repeat('Dubai, UAE; ', 80)]]]])]);
+    $s = s2('greenhouse');
+    app(SourceRunner::class)->run($s, new GreenhouseAdapter([page($s, 'bigco')], 0), true);
+    expect(Job::count())->toBe(1)->and(strlen(Job::first()->location))->toBeLessThanOrEqual(255)
+        ->and(DB::table('source_scan_logs')->first()->failed_count)->toBe(0);
+});

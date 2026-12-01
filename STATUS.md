@@ -106,3 +106,15 @@ Unverified:
 - Docker Compose is untested.
 
 Blockers: the user's approval of the 38-company list, and his USAJOBS and Jooble keys via a vault link (not requested yet).
+
+## Greenhouse and Lever first monitored sync (Dec 1, 2026, 6:33 to 6:37 PM Cairo)
+
+User approved the 38-company list (msg 45200794) with a rollout policy. Done: `boards:import-approved` stored all 38 boards, `approved=1` only for rows 1 to 24 (Gulf/Egypt group), the 14 global boards are stored with approved=0 and enabled=0 and were not fetched. A board is set enabled=1 only after its own successful sync. The Greenhouse and Lever sources stay enabled=0, so no scheduled run exists. All other sources untouched (Remotive/Remote OK records still 116, no request to USAJOBS, Jooble, Adzuna, EURES).
+
+Run: 4 batches of 6 boards (`boards:sync`), one request per board, 4 s apart, stop on 429. Real HTTP, written to jobhunter. All 24 boards: outcome success, 0 rejected, 0 rate limited. Per-board counts are in source_scan_logs (company_career_page_id) and printed by `php artisan boards:verify`.
+Totals first pass: fetched 3,668 postings, 3,574 stored as distinct jobs (merged rows are same title+company+location listed more than once on a board), jobs total now 3,689, source records 3,779.
+One problem found and fixed: Databricks had 2 rows fail (location text over 255 chars). Fixed by truncating the stored location (full text still feeds the dedup fingerprint), regression test added, and Databricks re-fetched once: fetched 883, new 2, updated 881, 0 duplicates. That is also a real idempotency proof.
+Checks: 0 non-https or empty links; every record keeps its original link and apply link; 0 blank locations; 0 duplicate fingerprints; 0 cross-source merges with Remotive/Remote OK (no overlap found); 208 jobs in Egypt, UAE, Saudi, Qatar, Kuwait, Bahrain or Oman. Country and city are inferred from location text (about 77 percent of jobs got a country); Lever ISO codes are converted to country names.
+Observations: Databricks, MongoDB, Datadog and Coinbase links point to the company's own careers site (Greenhouse embeds), not greenhouse.io. Rows 14 to 24 have only 1 to 4 Gulf jobs each out of hundreds, so the database now holds mostly non-Gulf jobs. A Gulf-only filter per board is possible, user decision.
+Greenhouse and Lever sources are now status=working (real fetch plus database write verified), still enabled=0.
+Tests: 103 passed, 365 assertions on MySQL.

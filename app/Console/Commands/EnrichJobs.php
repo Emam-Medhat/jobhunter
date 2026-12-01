@@ -17,6 +17,7 @@ class EnrichJobs extends Command
         Job::withTrashed()->chunkById(200, function ($jobs) use (&$n) {
             foreach ($jobs as $j) {
                 $p = Enricher::place($j->location);
+                if ($j->country && ($norm = Enricher::normalizeCountry($j->country)) !== $j->country) { $j->forceFill(['country' => $norm])->saveQuietly(); $n++; }
                 $new = array_filter([
                     'country' => $j->country ? null : $p['country'],
                     'city' => $j->city ? null : $p['city'],

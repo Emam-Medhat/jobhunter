@@ -33,8 +33,8 @@ class JobIngestor
 
             $attrs = [
                 'title' => mb_substr($j['title'], 0, 255), 'normalized_title' => mb_substr(Normalizer::title($j['title']), 0, 255),
-                'company_id' => $company->id, 'company_name' => $j['company_name'], 'location' => $j['location'] ?? null,
-                'country' => $j['country'] ?? $place['country'], 'city' => $j['city'] ?? $place['city'], 'experience_level' => $j['experience_level'] ?? Enricher::experience($j['title']), 'workplace_type' => $j['workplace_type'] ?? null,
+                'company_id' => $company->id, 'company_name' => $j['company_name'], 'location' => isset($j['location']) ? mb_substr($j['location'], 0, 255) : null,
+                'country' => Enricher::normalizeCountry($j['country'] ?? null) ?? $place['country'], 'city' => $j['city'] ?? $place['city'], 'experience_level' => $j['experience_level'] ?? Enricher::experience($j['title']), 'workplace_type' => $j['workplace_type'] ?? null,
                 'employment_type' => $j['employment_type'] ?? null, 'salary_min' => $j['salary_min'] ?? null,
                 'salary_max' => $j['salary_max'] ?? null, 'salary_currency' => $j['salary_currency'] ?? null,
                 'description' => $j['description'] ?? null, 'application_url' => mb_substr($j['application_url'], 0, 1000),
