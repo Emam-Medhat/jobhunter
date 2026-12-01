@@ -1,0 +1,15 @@
+# UNVERIFIED: Docker is not available in the build environment, so this file has never been run.
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DOCKER_MYSQL_ROOT_PASSWORD:?set in your shell}
+      MYSQL_DATABASE: jobhunter
+    ports: ["127.0.0.1:3306:3306"]
+    volumes: [mysql-data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      retries: 20
+volumes:
+  mysql-data:

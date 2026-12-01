@@ -1,0 +1,58 @@
+<?php
+
+use App\Livewire\Admin\AuditLogs;
+use App\Livewire\Admin\Overview;
+use App\Livewire\Admin\Users as AdminUsers;
+use App\Livewire\Auth\ForgotPassword;
+use App\Livewire\Auth\Login;
+use App\Livewire\Auth\Register;
+use App\Livewire\Auth\ResetPassword;
+use App\Livewire\Auth\TwoFactorChallenge;
+use App\Livewire\Auth\VerifyEmail;
+use App\Livewire\Candidate\Dashboard;
+use App\Livewire\Candidate\ProfileForm;
+use App\Livewire\Settings\Privacy;
+use App\Livewire\Settings\Security;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
+
+Route::view('/', 'welcome')->name('home');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/register', Register::class)->name('register');
+    Route::get('/login', Login::class)->name('login');
+    Route::get('/forgot-password', ForgotPassword::class)->name('password.request');
+    Route::get('/reset-password/{token}', ResetPassword::class)->name('password.reset');
+    Route::get('/two-factor-challenge', TwoFactorChallenge::class)->name('two-factor.challenge');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', VerifyEmail::class)->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
+        $request->fulfill();
+
+        return redirect()->route('dashboard');
+    })->middleware('signed')->name('verification.verify');
+
+    Route::post('/logout', function () {
+        Auth::logout();
+        request()->session()->invalidate();
+        request()->session()->regenerateToken();
+
+        return redirect()->route('home');
+    })->name('logout');
+});
+
+Route::middleware(['auth', 'active', 'verified'])->group(function () {
+    Route::get('/dashboard', Dashboard::class)->name('dashboard');
+    Route::get('/profile', ProfileForm::class)->name('profile');
+    Route::get('/settings/security', Security::class)->name('settings.security');
+    Route::get('/settings/privacy', Privacy::class)->name('settings.privacy');
+});
+
+Route::middleware(['auth', 'active', 'verified', 'staff'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', Overview::class)->name('overview');
+    Route::get('/users', AdminUsers::class)->name('users');
+    Route::get('/audit-logs', AuditLogs::class)->name('audit');
+});

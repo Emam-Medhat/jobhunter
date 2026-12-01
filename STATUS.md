@@ -1,0 +1,37 @@
+# STATUS (Phase 1, updated 2026-12-01 13:47 EET)
+
+Sections 25 to 29 of the Master Prompt had not been received when this was written. Only sections 1 to 24 are covered.
+
+## Environment (measured)
+Ubuntu 22.04.5, unprivileged user, 1 CPU, 1.9 GB RAM, no Docker. PHP 8.3.12 (static CLI), Composer 2.11.3, MySQL 8.0.40 (user-space), Node 22.
+Laravel 13.44.1, Livewire 4.4, spatie/laravel-permission 8.5, pragmarx/google2fa 9.1, Pest 4.7.
+
+## Verified test results (real MySQL 8.0.40, database jobhunter_test)
+Command: `. ~/env.sh && cd ~/projects/globaljobhunter && . scripts/dev-mysql.sh && php vendor/bin/pest`
+Result:  Tests: 52 passed (194 assertions); Duration: 3.64s;
+Bugs the tests found and that were fixed: users created without an explicit status had a null status; admin suspend used mass assignment on a guarded column; account deletion re-inserted the user on logout; audit insert after delete broke a foreign key.
+
+## Database isolation (verified)
+- `jh_test` has ALL on jobhunter_test only. `jh_app` has ALL on jobhunter only.
+- Manual check as jh_test against jobhunter: SELECT gave ERROR 1044 Access denied; CREATE TABLE jobhunter.probe gave ERROR 1142 CREATE command denied; DELETE FROM jobhunter.users gave ERROR 1142 DELETE command denied.
+- Manual check as jh_app against jobhunter_test: ERROR 1044 Access denied.
+- Guards: tests/bootstrap.php (before boot) requires driver mysql, database jobhunter_test, user jh_test, local host. Setting DB_USERNAME=jh_app made the run refuse to start. tests/TestCase.php also refuses any database not ending in _test. tests/Feature/DatabaseIsolationTest.php asserts the cross-database denial inside the suite.
+- After the full test run the application database jobhunter still had 0 users.
+
+## Done in Phase 1
+Auth (register, login, logout, email verification, password reset, optional TOTP 2FA, password change), roles candidate/admin/super_admin with permissions, policies, candidate profile (all spec fields, experiences, education, certifications, skills, languages, preferences), admin foundation (overview, users with role change and suspend, audit logs), account data export and hard deletion, rate limits on login, register, reset, 2FA, verification resend, security headers, correlation ID, encrypted phone and work authorization and 2FA secret, Blade/Livewire layout and CSS.
+Tables: users (extended), user_profiles, skills, languages, candidate_profiles, candidate_preferences, candidate_experiences, candidate_educations, certifications, candidate_skills, candidate_languages, audit_logs, roles, permissions, model_has_roles, model_has_permissions, role_has_permissions, cache, cache_locks, sessions, password_reset_tokens, jobs_queue (renamed so `jobs` is free for job data), job_batches, failed_jobs, migrations.
+
+## Pending in Phase 1
+- 2FA recovery codes.
+- Candidate-visible CV upload (Phase 4).
+- Visual check of the UI in a browser: not done, only HTML output tested.
+- Mail delivery not tested against a real SMTP server (log mailer).
+- Named rate limiters for search, ai, applications are defined but not yet attached to routes (no such routes yet).
+- Admin per-user data access with audit logging is not built; policies deny staff access to candidate profiles.
+- Queue worker, scheduler and Supervisor config: Phase 2.
+
+## Blocked / unverified
+- Docker Compose: file written, never run.
+- Persistent MySQL: processes die when each command ends. Startup is scripts/dev-mysql.sh.
+- Production Nginx, PHP-FPM, Supervisor: not testable here.

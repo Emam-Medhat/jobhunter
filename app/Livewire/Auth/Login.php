@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Livewire\Auth;
+
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+
+#[Layout('layouts.guest')]
+class Login extends Component
+{
+    public string $email = '';
+    public string $password = '';
+    public bool $remember = false;
+
+    public function login()
+    {
+        $this->validate(['email' => 'required|email', 'password' => 'required|string']);
+
+        $key = 'login:'.strtolower($this->email).'|'.request()->ip();
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            $this->addError('email', 'Too many attempts. Try again in '.RateLimiter::availableIn($key).' seconds.');
+            return;
+        }
+
+        $user = User::where('email', $this->email)->first();
+        if (! $user || ! Hash::check($this->password, $user->password)) {
+            RateLimiter::hit($key, 60);
+            $this->addError('email', 'These credentials do not match our records.');
+            return;
+        }
+        if ($user->status !== 'active') {
+            $this->addError('email', 'This account is suspended.');
+            return;
+        }
+        RateLimiter::clear($key);
+
+        if ($user->hasTwoFactorEnabled()) {
+            session(['two_factor.user_id' => $user->id, 'two_factor.remember' => $this->remember, 'two_factor.expires' => now()->addMinutes(10)->timestamp]);
+            return redirect()->route('two-factor.challenge');
+        }
+
+        Auth::login($user, $this->remember);
+        session()->regenerate();
+        $user->forceFill(['last_login_at' => now()])->save();
+
+        return redirect()->intended(route('dashboard'));
+    }
+
+    public function render()
+    {
+        return view('livewire.auth.login');
+    }
+}
