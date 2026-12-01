@@ -8,7 +8,7 @@ Each board answered HTTP 200 on its public API on 2026-12-01 (about 2:04 PM Cair
 | 2 | tamara | greenhouse | 35 | 31 | Cairo (Egypt) |
 | 3 | bybit | greenhouse | 164 | 61 | Abu Dhabi, Dubai |
 | 4 | scaleai | greenhouse | 159 | 20 | Doha, Dubai |
-| 5 | yassir | lever | 120 | 33 | Cairo (Egypt) |
+| 5 | Yassir | lever | 120 | 33 | Cairo (Egypt) |
 | 6 | soum | lever | 26 | 18 | Cairo, Riyadh |
 | 7 | strategicgears | lever | 6 | 6 | Cairo, Doha |
 | 8 | global-cxm | lever | 19 | 7 | Abu Dhabi, Ajman, Dubai |
