@@ -14,6 +14,7 @@
         <nav>
             <span class="nav-label">Main menu</span>
             <a href="{{ route('dashboard') }}" @class(['active' => request()->routeIs('dashboard')])>Dashboard</a>
+            <a href="{{ route('jobs') }}" @class(['active' => request()->routeIs('jobs')])>Jobs</a>
             <a href="{{ route('profile') }}" @class(['active' => request()->routeIs('profile')])>My profile</a>
             <span class="nav-label">Account</span>
             <a href="{{ route('settings.security') }}" @class(['active' => request()->routeIs('settings.security')])>Security</a>

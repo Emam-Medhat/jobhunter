@@ -10,6 +10,7 @@ use App\Livewire\Auth\ResetPassword;
 use App\Livewire\Auth\TwoFactorChallenge;
 use App\Livewire\Auth\VerifyEmail;
 use App\Livewire\Candidate\Dashboard;
+use App\Livewire\Candidate\Jobs;
 use App\Livewire\Candidate\ProfileForm;
 use App\Livewire\Settings\Privacy;
 use App\Livewire\Settings\Security;
@@ -46,6 +47,7 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
+    Route::get('/jobs', Jobs::class)->name('jobs');
     Route::get('/profile', ProfileForm::class)->name('profile');
     Route::get('/settings/security', Security::class)->name('settings.security');
     Route::get('/settings/privacy', Privacy::class)->name('settings.privacy');

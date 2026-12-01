@@ -50,3 +50,20 @@ Real retrieval (one request each, via `php artisan sources:run <key> --force`), 
 - jobs table now holds 115 real jobs from the two feeds (no fake data). Attribution text stored on the source rows; the UI must show "Source: Remotive/Remote OK" with the original link, not built yet.
 - Greenhouse, Lever: adapters NOT written yet. USAJOBS, Jooble: rows exist, disabled, pending credentials. Adzuna, EURES: approval_required, no adapter.
 - Dispatcher (30 s) and scheduling not built yet.
+
+## Pre-scheduling checks for Remotive and Remote OK (Dec 1, 2026, ~2:12 PM Cairo)
+
+Suite on MySQL (jobhunter_test): 69 passed, 260 assertions. Both sources remain `enabled=0` in jobhunter. Nothing is scheduled to run for them.
+
+1. Breakdown (from source_scan_logs and duplicate_detection_logs in jobhunter):
+   - Remotive scan 1: fetched 16, new 15, merged 1, updated 0, rejected 0.
+   - Remote OK scan 2: fetched 100, new 100, merged 0, updated 0, rejected 0.
+   - The old scan 1 row said "updated 1"; the duplicate log shows that row was a merge, so the row was corrected. Rejected counts did not exist then; the logs showed no rejections, and the Remote OK legal-notice row is skipped by the adapter, not counted. New columns merged_count and rejected_count apply to every scan from now on.
+   - Totals: 115 jobs, 116 source records, duplicate log 115 new and 1 merged.
+2. Attribution and original links: new candidate page /jobs (login required). Each job shows the source attribution text and a "View original posting" link (rel noopener noreferrer nofollow) for every source that lists it. Tested with Livewire and an HTTP request. Not checked in a real browser or visually.
+3. Expiry: `php artisan jobs:expire --days=14`, scheduled daily at 03:30. A job expires only if it is unseen for the cutoff and every source listing it has scanned successfully since it was last seen, so a failing source never expires jobs. Expired jobs are hidden from candidates and are reactivated when listed again. Four tests. Run on real data: 0 expired, as expected.
+4. Idempotency: mocked HTTP, three repeated runs of the same feed give the same job and record counts, and the second run shows 0 new, 0 merged, 3 updated. No real refetch was made, to respect Remotive's limit.
+5. Rate limits and intervals: SourceDispatcher checks enabled, status=working, poll interval (360 min), minimum request gap, a Remotive cap of 4 requests per rolling 24 h, and a cache lock per source. Tested with mocked HTTP: disabled sources send no request, a second dispatch inside the interval sends nothing. `schedule:list` shows sources:dispatch every 30 seconds. Not verified: the numeric Remote OK and USAJOBS rate limits (provider docs give none), so those are conservative defaults of my own.
+6. Sources stay disabled: confirmed in the sources table (all 8 enabled=0).
+
+Still not done: Greenhouse and Lever adapters (company discovery blocked until the user approves the 38-company list, no company is enabled), USAJOBS and Jooble adapter code (keys must come through a vault), admin reversal of merges, source_health_metrics and aggregation_runs tables, an admin page to enable sources.

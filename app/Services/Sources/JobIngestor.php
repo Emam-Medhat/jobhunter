@@ -12,7 +12,7 @@ class JobIngestor
 {
     public const REQUIRED = ['external_id', 'title', 'company_name', 'application_url', 'original_url'];
 
-    /** @return 'created'|'updated' */
+    /** @return 'created'|'merged'|'updated' created=new job, merged=new source record attached to an existing job, updated=known record refreshed */
     public function ingest(Source $source, array $j): string
     {
         foreach (self::REQUIRED as $k) {
@@ -28,7 +28,7 @@ class JobIngestor
 
             $record = SourceJobRecord::where('source_id', $source->id)->where('external_id', $j['external_id'])->first();
             $job = $record?->job ?? Job::withTrashed()->where('fingerprint', $fp)->first();
-            $result = $job ? 'updated' : 'created';
+            $result = ! $job ? 'created' : ($record ? 'updated' : 'merged');
 
             $attrs = [
                 'title' => mb_substr($j['title'], 0, 255), 'normalized_title' => mb_substr(Normalizer::title($j['title']), 0, 255),
@@ -37,7 +37,7 @@ class JobIngestor
                 'employment_type' => $j['employment_type'] ?? null, 'salary_min' => $j['salary_min'] ?? null,
                 'salary_max' => $j['salary_max'] ?? null, 'salary_currency' => $j['salary_currency'] ?? null,
                 'description' => $j['description'] ?? null, 'application_url' => mb_substr($j['application_url'], 0, 1000),
-                'published_at' => $j['published_at'] ?? null, 'last_seen_at' => $now, 'status' => 'active',
+                'published_at' => $j['published_at'] ?? null, 'last_seen_at' => $now, 'status' => 'active', 'expired_at' => null,
             ];
             if ($job) {
                 $job->fill($attrs)->save();

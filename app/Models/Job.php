@@ -15,7 +15,7 @@ class Job extends Model
 
     protected function casts(): array
     {
-        return ['published_at' => 'datetime', 'first_discovered_at' => 'datetime', 'last_seen_at' => 'datetime'];
+        return ['published_at' => 'datetime', 'first_discovered_at' => 'datetime', 'last_seen_at' => 'datetime', 'expired_at' => 'datetime'];
     }
 
     public function records(): HasMany { return $this->hasMany(SourceJobRecord::class); }
