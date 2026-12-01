@@ -1,1 +1,1 @@
-{ "private": true, "type": "module", "scripts": { "test": "node jobs-page.e2e.mjs && node admin.e2e.mjs" }, "devDependencies": { "playwright-core": "^1.50.0" } }
+{ "private": true, "type": "module", "scripts": { "test": "node jobs-page.e2e.mjs && node admin.e2e.mjs && node phase3.e2e.mjs" }, "devDependencies": { "playwright-core": "^1.50.0" } }

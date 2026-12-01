@@ -20,3 +20,14 @@ legend{font-weight:600;padding:0 .4rem}.repeat{border-top:1px dashed var(--line)
 body.guest{display:grid;place-items:center;min-height:100vh}.auth-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:2rem;width:min(420px,92vw)}
 .auth-card .brand{display:block;font-weight:700;font-size:1.2rem;margin-bottom:1rem;text-decoration:none}
 @media(max-width:800px){.shell{flex-direction:column}.sidebar{width:auto}}
+/* job lists: pagination (Livewire tailwind markup without Tailwind), filters, tabs, actions */
+nav[aria-label="Pagination Navigation"]{margin:1rem 0}
+nav[aria-label="Pagination Navigation"] .hidden{display:none}
+@media (min-width:640px){nav[aria-label="Pagination Navigation"] .sm\:hidden{display:none}nav[aria-label="Pagination Navigation"] .sm\:flex{display:flex}nav[aria-label="Pagination Navigation"] .sm\:flex-1{flex:1}nav[aria-label="Pagination Navigation"] .sm\:items-center{align-items:center}nav[aria-label="Pagination Navigation"] .sm\:justify-between{justify-content:space-between}}
+nav[aria-label="Pagination Navigation"] button,nav[aria-label="Pagination Navigation"] span[aria-current] span,nav[aria-label="Pagination Navigation"] span.relative{padding:.35rem .7rem;border:1px solid var(--line);background:#fff;border-radius:6px;margin:0 2px;font-size:.9rem}
+nav[aria-label="Pagination Navigation"] svg{width:1rem;height:1rem}
+nav[aria-label="Pagination Navigation"] p{margin:0 1rem;font-size:.9rem}
+.filters{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}.filters input,.filters select{padding:.45rem .6rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.tabs{display:flex;gap:.5rem;margin:1rem 0}.tab{padding:.4rem .9rem;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer}.tab.active{background:#5b4bff;color:#fff;border-color:#5b4bff}
+.actions button{margin-right:.4rem;padding:.35rem .8rem;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}.actions button[aria-pressed=true]{background:#eef;border-color:#5b4bff}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem}.facts dt{color:#6b7280}.facts dd{margin:0}.notice{background:#fff8e1;border:1px solid #f0d58a;border-radius:8px;padding:.6rem .9rem}

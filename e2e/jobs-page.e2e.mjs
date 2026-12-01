@@ -21,10 +21,12 @@ try {
   await step('jobs page lists active jobs', async () => {
     await page.goto(base + '/jobs');
     await page.waitForSelector('article');
-    assert.equal(await page.locator('article').count(), 2);
-    assert.ok(await page.getByText('Fixture Designer').isVisible());
+    assert.equal(await page.locator('article').count(), 20);
+    assert.match(await page.getByTestId('result-count').innerText(), /^28 jobs/);
   });
   await step('merged job shows both source attributions with original links', async () => {
+    await page.fill('input[type=search]', 'Fixture');
+    await page.waitForFunction(() => document.querySelectorAll('article').length === 4);
     const card = page.locator('article', { hasText: 'Fixture PHP Developer' });
     const text = await card.innerText();
     assert.match(text, /Source: Remotive \(remotive\.com\)/);

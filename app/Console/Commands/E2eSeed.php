@@ -49,6 +49,19 @@ class E2eSeed extends Command
             $s->forceFill(['status' => 'working'])->save();
             app(SourceRunner::class)->run($s, $a, true);
         }
+        // Phase 3 fixtures go through the real ingestor on a Greenhouse source row (fixture data, test DB only).
+        $gh = Source::where('key', 'greenhouse')->first();
+        $gh->forceFill(['status' => 'working'])->save();
+        $ing = app(\App\Services\Sources\JobIngestor::class);
+        $base = fn (int $i, array $o) => array_merge(['external_id' => 'fx'.$i, 'title' => 'Filler Role '.$i, 'company_name' => 'Filler Co', 'location' => 'Cairo, Egypt', 'workplace_type' => 'onsite',
+            'employment_type' => 'full_time', 'description' => '<p>Filler description</p>', 'application_url' => 'https://boards.example.test/fx'.$i, 'original_url' => 'https://boards.example.test/fx'.$i,
+            'published_at' => now()->subDays(2)->subMinutes($i)], $o);
+        $ing->ingest($gh, $base(101, ['title' => 'Fixture Senior Laravel Engineer', 'company_name' => 'Gulf Fixture Tech', 'location' => 'Dubai, UAE', 'workplace_type' => 'remote', 'employment_type' => 'contract',
+            'salary_min' => 8000, 'salary_max' => 12000, 'salary_currency' => 'USD', 'published_at' => now()->subHours(3),
+            'description' => '<p onclick="window.__xss=1">Build <b>great</b> APIs.</p><script>window.__xss=1</script><img src=x onerror="window.__xss=1">']));
+        $ing->ingest($gh, $base(102, ['title' => 'Fixture Junior Support Agent', 'company_name' => 'Nile Fixture', 'published_at' => now()->subHours(5)]));
+        foreach (range(1, 24) as $i) { $ing->ingest($gh, $base($i, [])); }
+
         $this->info('E2E fixtures ready (fake HTTP, test DB).');
 
         return self::SUCCESS;

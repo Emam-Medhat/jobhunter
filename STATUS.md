@@ -118,3 +118,13 @@ Checks: 0 non-https or empty links; every record keeps its original link and app
 Observations: Databricks, MongoDB, Datadog and Coinbase links point to the company's own careers site (Greenhouse embeds), not greenhouse.io. Rows 14 to 24 have only 1 to 4 Gulf jobs each out of hundreds, so the database now holds mostly non-Gulf jobs. A Gulf-only filter per board is possible, user decision.
 Greenhouse and Lever sources are now status=working (real fetch plus database write verified), still enabled=0.
 Tests: 103 passed, 365 assertions on MySQL.
+
+## Phase 3: search, filters, job detail, saved states, credentials page (Dec 1, 2026)
+
+Built: real MySQL search over the jobs table (FULLTEXT on title and description plus filters), filters for country, city, remote, job type, experience level, minimum salary, company and source, sorting, pagination (20 per page), URL-persisted state, full job detail page (/jobs/{job}) with original link, apply link, source records and publish date, sanitized descriptions, saved/favorite/applied per user with tabs, multi-source merge preserved. Migration 2026_12_01_190000 adds city and composite indexes (status+published, status+country+published) and the job_user_states and source_credentials tables. Admin page /admin/credentials takes USAJOBS and Jooble keys: needs the admin's own password, stored encrypted, never displayed back, audit log records names only. No source or company was enabled by Phase 3.
+
+Real search evidence (read-only on jobhunter, 3,689 active jobs): Egypt 51, UAE 19, Saudi Arabia 40, remote 965, junior 71, q=laravel 3, full_time 766; source greenhouse 2,485, lever 1,089, remotive 15, remoteok 100. Typical queries 1 to 45 ms; EXPLAIN shows the composite and FULLTEXT indexes in use.
+
+Tests (MySQL, jobhunter_test): Pest 119 passed, 465 assertions. Playwright E2E on the test DB: jobs page 7/7, admin 8/8, Phase 3 13/13 (pagination, each filter, URL persistence, sorting, detail and XSS safety, merged job, saved/favorite/applied persistence, other-user isolation, credentials page). Screenshots: p3-filters, p3-detail, p3-saved, p3-credentials.
+
+Unverified / limits: country, city and level are inferred from text (about 77 percent got a country). The salary filter only matches jobs that state a salary. "Applied" is a manual mark only; nothing is auto-submitted. USAJOBS and Jooble keys are not entered yet (the user does it on the admin page). The 14 global boards are untouched. Docker Compose is untested.
