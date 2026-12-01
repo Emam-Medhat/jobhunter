@@ -15,8 +15,7 @@ class RemotiveAdapter implements SourceAdapter
     public function fetch(): iterable
     {
         $q = array_filter(['limit' => $this->limit ?: null, 'category' => $this->category ?: null]);
-        $res = Http::acceptJson()->withUserAgent('GlobalJobHunter/0.1')->timeout(30)->retry(3, 2000, throw: false)->get('https://remotive.com/api/remote-jobs', $q);
-        $res->throw();
+        $res = \App\Services\Sources\SourceHttp::get('https://remotive.com/api/remote-jobs', $q);
         foreach ($res->json('jobs') ?? [] as $r) {
             [$min, $max] = Normalizer::salary($r['salary'] ?? null);
             yield [

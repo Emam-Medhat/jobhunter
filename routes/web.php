@@ -1,7 +1,9 @@
 <?php
 
 use App\Livewire\Admin\AuditLogs;
+use App\Livewire\Admin\Merges as AdminMerges;
 use App\Livewire\Admin\Overview;
+use App\Livewire\Admin\Sources as AdminSources;
 use App\Livewire\Admin\Users as AdminUsers;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
@@ -56,5 +58,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
 Route::middleware(['auth', 'active', 'verified', 'staff'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', Overview::class)->name('overview');
     Route::get('/users', AdminUsers::class)->name('users');
+    Route::get('/sources', AdminSources::class)->name('sources');
+    Route::get('/merges', AdminMerges::class)->name('merges');
     Route::get('/audit-logs', AuditLogs::class)->name('audit');
 });

@@ -13,7 +13,7 @@ use Livewire\Livewire;
 
 function rsrc(array $o = []): Source
 {
-    return Source::create(array_merge(['key' => 'remotive', 'name' => 'Remotive', 'status' => 'working', 'enabled' => true, 'min_request_gap_seconds' => 0, 'attribution_text' => 'Source: Remotive (remotive.com)'], $o));
+    return Source::create(array_merge(['key' => 'remotive', 'name' => 'Remotive', 'status' => 'working', 'enabled' => true, 'min_request_gap_seconds' => 0, 'max_requests_per_day' => 4, 'attribution_text' => 'Source: Remotive (remotive.com)'], $o));
 }
 function rpayload(): array
 {

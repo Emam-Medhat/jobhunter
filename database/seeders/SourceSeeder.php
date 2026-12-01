@@ -21,7 +21,15 @@ class SourceSeeder extends Seeder
         ];
         foreach ($rows as [$key, $name, $status, $interval, $attr, $terms]) {
             // Never overwrites status/enabled of an existing row; "working" is only set by a verified real fetch.
-            Source::firstOrCreate(['key' => $key], ['name' => $name, 'status' => $status, 'enabled' => false, 'poll_interval_minutes' => $interval, 'attribution_text' => $attr, 'terms_url' => $terms]);
+            $meta = [
+                'remotive' => ['max_requests_per_day' => 4, 'limit_basis' => 'documented', 'limit_note' => 'Documented by Remotive: about 4 calls a day advised, more than 2 per minute is blocked. Data is delayed 24 hours.'],
+                'remoteok' => ['max_requests_per_day' => 4, 'limit_basis' => 'internal', 'limit_note' => 'Remote OK publishes no numeric limit we could verify. 4 per day is our own conservative choice.'],
+                'greenhouse' => ['max_requests_per_day' => 96, 'limit_basis' => 'internal', 'limit_note' => 'Public board API, no numeric limit verified. Our own choice.'],
+                'lever' => ['max_requests_per_day' => 96, 'limit_basis' => 'internal', 'limit_note' => 'Public postings API, no numeric limit verified. Our own choice.'],
+                'usajobs' => ['limit_basis' => 'internal', 'limit_note' => 'Numeric limit not verified. Needs the user\'s registered key.', 'credentials_status' => 'missing'],
+                'jooble' => ['limit_basis' => 'internal', 'limit_note' => 'Numeric limit not verified. Needs the user\'s registered key.', 'credentials_status' => 'missing'],
+            ][$key] ?? ['limit_basis' => 'internal'];
+            Source::firstOrCreate(['key' => $key], ['name' => $name, 'status' => $status, 'enabled' => false, 'poll_interval_minutes' => $interval, 'attribution_text' => $attr, 'terms_url' => $terms] + $meta);
         }
     }
 }

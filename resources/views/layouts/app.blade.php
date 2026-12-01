@@ -23,6 +23,8 @@
                 <span class="nav-label">Administration</span>
                 <a href="{{ route('admin.overview') }}" @class(['active' => request()->routeIs('admin.overview')])>Overview</a>
                 <a href="{{ route('admin.users') }}" @class(['active' => request()->routeIs('admin.users')])>Users</a>
+                <a href="{{ route('admin.sources') }}" @class(['active' => request()->routeIs('admin.sources')])>Sources</a>
+                <a href="{{ route('admin.merges') }}" @class(['active' => request()->routeIs('admin.merges')])>Merged jobs</a>
                 <a href="{{ route('admin.audit') }}" @class(['active' => request()->routeIs('admin.audit')])>Audit logs</a>
             @endif
         </nav>

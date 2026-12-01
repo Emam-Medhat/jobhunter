@@ -3,15 +3,14 @@
 namespace App\Services\Sources;
 
 use App\Models\Source;
+use App\Services\Sources\Adapters\GreenhouseAdapter;
+use App\Services\Sources\Adapters\LeverAdapter;
 use App\Services\Sources\Adapters\RemoteOkAdapter;
 use App\Services\Sources\Adapters\RemotiveAdapter;
 use Illuminate\Support\Facades\DB;
 
 class SourceDispatcher
 {
-    /** Hard per-source daily request caps taken from provider terms. */
-    public const DAILY_CAPS = ['remotive' => 4];
-
     public function __construct(private SourceRunner $runner) {}
 
     public function adapterFor(Source $s): ?SourceAdapter
@@ -19,8 +18,16 @@ class SourceDispatcher
         return match ($s->key) {
             'remotive' => new RemotiveAdapter(),
             'remoteok' => new RemoteOkAdapter(),
+            'greenhouse' => ($p = $this->boards($s)) ? new GreenhouseAdapter($p) : null,
+            'lever' => ($p = $this->boards($s)) ? new LeverAdapter($p) : null,
             default => null,
         };
+    }
+
+    /** Only boards the user approved AND an admin enabled. */
+    private function boards(Source $s): array
+    {
+        return $s->careerPages()->where('approved', true)->where('enabled', true)->get()->all();
     }
 
     public function isDue(Source $s): bool
@@ -31,10 +38,13 @@ class SourceDispatcher
         if ($s->last_attempt_at && $s->last_attempt_at->gt(now()->subMinutes($s->poll_interval_minutes))) {
             return false;
         }
-        if (isset(self::DAILY_CAPS[$s->key])) {
+        if ($s->retry_after_until && $s->retry_after_until->isFuture()) {
+            return false;
+        }
+        if ($s->max_requests_per_day) {
             $today = DB::table('source_scan_logs')->where('source_id', $s->id)->whereIn('outcome', ['success', 'failure'])
                 ->where('started_at', '>=', now()->subDay())->count();
-            if ($today >= self::DAILY_CAPS[$s->key]) {
+            if ($today >= $s->max_requests_per_day) {
                 return false;
             }
         }

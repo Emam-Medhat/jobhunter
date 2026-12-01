@@ -18,6 +18,10 @@ class SourceRunner
         if (! $source->enabled && ! $force) {
             return null;
         }
+        if ($source->retry_after_until && $source->retry_after_until->isFuture()) {
+            Log::info('source run skipped, provider asked us to wait', ['source' => $source->key, 'until' => $source->retry_after_until]);
+            return null;
+        }
         $lock = Cache::lock('source-run:'.$source->key, 900);
         if (! $lock->get()) {
             Log::info('source run skipped, lock held', ['source' => $source->key]);
@@ -46,11 +50,15 @@ class SourceRunner
                 }
             }
             DB::table('source_scan_logs')->where('id', $logId)->update(['outcome' => 'success', 'fetched_count' => $fetched, 'created_count' => $created, 'merged_count' => $merged, 'updated_count' => $updated, 'rejected_count' => $rejected, 'finished_at' => now()]);
-            $source->forceFill(['last_success_at' => now(), 'consecutive_failures' => 0])->save();
+            $source->forceFill(['last_success_at' => now(), 'consecutive_failures' => 0, 'last_error' => null, 'retry_after_until' => null])->save();
+        } catch (RateLimitedException $e) {
+            $wait = max($e->retryAfterSeconds ?? 0, $e->retryAfterSeconds ? 0 : 3600);
+            DB::table('source_scan_logs')->where('id', $logId)->update(['outcome' => 'rate_limited', 'fetched_count' => $fetched, 'created_count' => $created, 'merged_count' => $merged, 'updated_count' => $updated, 'rejected_count' => $rejected, 'retry_after_seconds' => $wait, 'error' => $e->getMessage(), 'finished_at' => now()]);
+            $source->forceFill(['retry_after_until' => now()->addSeconds($wait), 'last_error' => $e->getMessage()])->save();
         } catch (\Throwable $e) {
             Log::error('source run failed', ['source' => $source->key, 'correlation_id' => $cid, 'error' => substr($e->getMessage(), 0, 300)]);
             DB::table('source_scan_logs')->where('id', $logId)->update(['outcome' => 'failure', 'fetched_count' => $fetched, 'created_count' => $created, 'merged_count' => $merged, 'updated_count' => $updated, 'rejected_count' => $rejected, 'error' => substr($e->getMessage(), 0, 1000), 'finished_at' => now()]);
-            $source->forceFill(['consecutive_failures' => $source->consecutive_failures + 1])->save();
+            $source->forceFill(['consecutive_failures' => $source->consecutive_failures + 1, 'last_error' => substr($e->getMessage(), 0, 500)])->save();
         } finally {
             $lock->release();
         }
