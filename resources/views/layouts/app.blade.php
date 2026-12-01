@@ -15,6 +15,7 @@
             <span class="nav-label">Main menu</span>
             <a href="{{ route('dashboard') }}" @class(['active' => request()->routeIs('dashboard')])>Dashboard</a>
             <a href="{{ route('jobs') }}" @class(['active' => request()->routeIs('jobs')])>Jobs</a>
+            <a href="{{ route('matches') }}" @class(['active' => request()->routeIs('matches')])>Recommended jobs</a>
             <a href="{{ route('cvs') }}" @class(['active' => request()->routeIs('cvs')])>My CVs</a>
             <a href="{{ route('profile') }}" @class(['active' => request()->routeIs('profile')])>My profile</a>
             <span class="nav-label">Account</span>

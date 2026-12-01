@@ -14,6 +14,13 @@
             <label>AI analyses per user per day <input type="number" min="0" max="100" wire:model="dailyLimit" aria-label="Daily limit"></label>
             @error('models.*')<p class="error">{{ $message }}</p>@enderror
         </fieldset>
+        <fieldset><legend>Job match weights</legend>
+            <p class="muted">Relative importance of each criterion (0 to 100). Criteria without data for a job are skipped. Each user's matches are recalculated in the background the next time they open Recommended jobs.</p>
+            @foreach(\App\Services\Matching\Weights::LABELS as $k => $label)
+                <label>{{ $label }} <input type="number" min="0" max="100" step="1" wire:model="weights.{{ $k }}" aria-label="Weight {{ $label }}"></label>
+            @endforeach
+            @error('weights')<p class="error">{{ $message }}</p>@enderror @error('weights.*')<p class="error">{{ $message }}</p>@enderror
+        </fieldset>
         <button type="submit">Save settings</button>
     </form>
 </div>

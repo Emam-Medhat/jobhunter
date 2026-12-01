@@ -17,6 +17,7 @@ class ProfileForm extends Component
 {
     public array $form = [];
     public string $preferred_countries = '';
+    public string $preferred_employment_types = '';   // comma separated: full_time, part_time, contract, internship, freelance
     public string $preferred_cities = '';
     public string $skills_text = '';
     public array $experiences = [];
@@ -43,6 +44,7 @@ class ProfileForm extends Component
             'portfolio_url', 'github_url', 'linkedin_url']);
         $this->preferred_countries = implode(', ', $p->preferences?->preferred_countries ?? []);
         $this->preferred_cities = implode(', ', $p->preferences?->preferred_cities ?? []);
+        $this->preferred_employment_types = implode(', ', $p->preferences?->preferred_employment_types ?? []);
         $this->skills_text = $p->skills->pluck('name')->implode(', ');
         $this->experiences = $p->experiences->map->only(['title', 'company', 'location', 'start_date', 'end_date', 'is_current', 'description'])
             ->map(fn ($e) => array_merge($e, ['start_date' => $e['start_date']?->format('Y-m-d'), 'end_date' => $e['end_date']?->format('Y-m-d')]))->all();
@@ -83,6 +85,7 @@ class ProfileForm extends Component
             'form.github_url' => $url,
             'form.linkedin_url' => $url,
             'preferred_countries' => 'nullable|string|max:500',
+            'preferred_employment_types' => 'nullable|string|max:200',
             'preferred_cities' => 'nullable|string|max:500',
             'skills_text' => 'nullable|string|max:2000',
             'experiences.*.title' => 'required|string|max:190',
@@ -120,6 +123,7 @@ class ProfileForm extends Component
             $profile->preferences()->updateOrCreate([], [
                 'preferred_countries' => self::list($this->preferred_countries),
                 'preferred_cities' => self::list($this->preferred_cities),
+                'preferred_employment_types' => array_values(array_intersect(array_map(fn ($x) => str_replace('-', '_', strtolower($x)), self::list($this->preferred_employment_types)), ['full_time', 'part_time', 'contract', 'internship', 'freelance'])),
             ]);
 
             $skillIds = collect(self::list($this->skills_text))->take(100)

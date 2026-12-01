@@ -33,6 +33,7 @@
                 <label>Relocation
                     <select wire:model="form.relocation_preference"><option value="">-</option>@foreach($relocationOptions as $o)<option value="{{ $o }}">{{ ucfirst($o) }}</option>@endforeach</select></label>
                 <label>Preferred countries (comma separated) <input type="text" wire:model="preferred_countries"></label>
+                <label>Preferred job types (full_time, part_time, contract, internship, freelance) <input type="text" wire:model="preferred_employment_types"></label>
                 <label>Preferred cities (comma separated) <input type="text" wire:model="preferred_cities"></label>
                 <label>Work authorization (your own words) <input type="text" wire:model="form.work_authorization"></label>
                 <label class="inline"><input type="checkbox" wire:model="form.requires_visa_sponsorship"> I need visa sponsorship</label>

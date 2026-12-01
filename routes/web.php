@@ -54,6 +54,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/jobs', Jobs::class)->name('jobs');
     Route::get('/jobs/{job}', JobDetail::class)->whereNumber('job')->name('jobs.show');
     Route::get('/profile', ProfileForm::class)->name('profile');
+    Route::get('/matches', \App\Livewire\Candidate\Matches::class)->name('matches');
     Route::get('/cvs', \App\Livewire\Candidate\Cvs::class)->name('cvs');
     Route::get('/cvs/{cv}', \App\Livewire\Candidate\CvReview::class)->whereNumber('cv')->name('cvs.review');
     Route::get('/cvs/{cv}/download', function (\App\Models\Cv $cv) {
