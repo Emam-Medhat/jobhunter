@@ -14,7 +14,7 @@ beforeEach(fn () => Storage::fake('local'));
 function cvFixture(string $f): UploadedFile { return UploadedFile::fake()->createWithContent($f, file_get_contents(base_path('tests/fixtures/'.$f))); }
 function uploadFixture($u, string $f): Cv
 {
-    Livewire::actingAs($u)->test(\App\Livewire\Candidate\Cvs::class)->set('file', cvFixture($f))->call('upload')->assertHasNoErrors();
+    Livewire::actingAs($u)->test(\App\Livewire\Candidate\Cvs::class)->set('file', cvFixture($f))->call('saveCv')->assertHasNoErrors();
 
     return Cv::where('user_id', $u->id)->latest('id')->first();
 }

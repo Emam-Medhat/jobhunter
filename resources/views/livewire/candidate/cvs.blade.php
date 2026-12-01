@@ -2,7 +2,7 @@
     <h1>My CVs</h1>
     <p class="muted">PDF or DOCX, up to 5 MB. Your files are private to your account. You can delete them permanently at any time.</p>
     @if($message)<p class="ok" data-testid="cv-message">{{ $message }}</p>@endif
-    <form wire:submit="upload" class="stack">
+    <form wire:submit="saveCv" class="stack">
         <label>CV file <input type="file" wire:model="file" accept=".pdf,.docx" aria-label="CV file"></label>
         <label>Label (optional) <input type="text" wire:model="label" maxlength="120" aria-label="CV label"></label>
         @error('file')<p class="error" data-testid="cv-error">{{ $message }}</p>@enderror

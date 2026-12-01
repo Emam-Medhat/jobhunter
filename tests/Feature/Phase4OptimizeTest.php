@@ -24,7 +24,7 @@ function optAnswer(array $a): void { AiManager::$override = fn () => new OptAi($
 function optCv($u): Cv
 {
     Storage::fake('local');
-    Livewire::actingAs($u)->test(\App\Livewire\Candidate\Cvs::class)->set('file', UploadedFile::fake()->createWithContent('synthetic-cv.docx', file_get_contents(base_path('tests/fixtures/synthetic-cv.docx'))))->call('upload');
+    Livewire::actingAs($u)->test(\App\Livewire\Candidate\Cvs::class)->set('file', UploadedFile::fake()->createWithContent('synthetic-cv.docx', file_get_contents(base_path('tests/fixtures/synthetic-cv.docx'))))->call('saveCv');
 
     return Cv::where('user_id', $u->id)->latest('id')->first();
 }

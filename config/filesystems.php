@@ -30,6 +30,9 @@ return [
 
     'disks' => [
 
+        // Livewire uses this disk name for temporary uploads whenever APP_ENV=testing (needed by the browser E2E run).
+        'tmp-for-tests' => ['driver' => 'local', 'root' => storage_path('framework/testing/disks/tmp-for-tests'), 'throw' => false],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

@@ -25,7 +25,7 @@ class Cvs extends Component
         return Cv::where('user_id', Auth::id())->findOrFail($id);
     }
 
-    public function upload(): void
+    public function saveCv(): void
     {
         $this->resetErrorBag();
         $this->validate(['file' => 'required|file|max:5120', 'label' => 'nullable|string|max:120']);

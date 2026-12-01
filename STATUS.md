@@ -135,3 +135,37 @@ Optional toggle on the Jobs page, default off (All Jobs), saved in the URL (gulf
 Enricher now reads "Remote - Saudi Arabia", "Saudi Arabia (Remote)" and "Dubai - Hybrid" (it returned no country before). `jobs:enrich` (fills only empty values) was run once on jobhunter: 310 jobs updated.
 Real jobhunter counts (3,689 active): All Jobs 3,689. Gulf & Egypt Only 211 (Egypt 51, Saudi Arabia 40, UAE 107, Qatar 5, Kuwait 8, Oman 0, Bahrain 0). Gulf & Egypt Only + Remote 24. Remote overall 965. Unknown country 621 (visible in All Jobs only).
 Tests: Pest 122 passed, 485 assertions (MySQL). Playwright E2E: 7/7, 8/8, 14/14 (includes the Gulf step with a remote Saudi job, a remote Worldwide job and an unknown-location job).
+
+## Phase 4: Candidate Intelligence (status: built and tested with MOCK AI; real AI provider NOT verified)
+
+### Evidence (run 2026-12-01)
+- Pest on MySQL (jobhunter_test): 171 passed, 835 assertions.
+- Playwright E2E (real Chrome, real queue worker, test DB): jobs-page 7, admin 8, phase3 14, phase4 10 steps passed.
+- The E2E run found and fixed a real bug: the CV "Upload CV" button was broken in a browser because the Livewire method was named `upload`, which collides with Livewire's own JS `$wire.upload`. Unit tests did not catch it. Renamed to `saveCv`.
+
+### What each part does and how it was verified
+| Part | Verified by |
+|---|---|
+| 1 CV management (PDF/DOCX, private disk, owner only, versions, default, permanent delete) | Phase4CvTest (9), E2E upload + 404 for other users in the browser |
+| 2 Extraction, parsing, manual correction (original text kept) | Phase4ParsingTest (8), synthetic PDF/DOCX fixtures, E2E review page |
+| 3 AI analysis (validated JSON, status, retries, daily limit, dedupe by input hash) | Phase4AiTest with MOCK providers only |
+| 4 Matching (0-100, weights from /admin/settings, stored results, incremental recompute) | Phase4MatchingTest (12); 3,700 jobs scored in 0.34 s; read-only run on the real 3,689 jobs took 1.2 s |
+| 5 CV optimisation (per-job version, change review, no invented facts, original untouched) | Phase4OptimizeTest (6), MOCK AI answers |
+| 6 Dashboard (CVs, analysis, top matches, missing skills, versions, analysis history) | Phase4DashboardTest (1), E2E dashboard step |
+
+### Mock AI versus real provider (do not mix these up)
+- Every AI test uses a fake provider. They prove our request building, JSON validation, error handling, retries, ownership and the guards against invented numbers. They do NOT prove that OpenAI, Anthropic or Gemini accept our requests or return what we expect.
+- No key exists on this server. No real provider call has been made. The three provider classes are therefore UNVERIFIED against the real APIs.
+- Real check, to run after the admin enters a key on /admin/credentials and picks the provider on /admin/settings: `php artisan ai:check`. It sends one fixed tiny prompt with no CV data, prints status and token counts, never the key. Only an "OK" line from it counts as a real result. It is never run by the test suite.
+
+### Known limits and not built
+- Optional AI re-rank of top matches: NOT built.
+- Jobs with no recognised skills can still score about 60 to 67. The stored jobs.experience_level is crude (1,591 tagged "lead"); the matcher reads seniority from the title instead.
+- Optimised CVs are generated as a plain DOCX from the parsed data (simple layout, not the original design).
+- Text extraction of PDFs needs `pdftotext` (poppler-utils) on the server. Scanned PDFs without text are reported as unreadable (no OCR).
+- Salary is scored only when both sides have salary data.
+
+### Deployment needs
+- poppler-utils installed; a queue worker running with QUEUE_CONNECTION=database (analysis, matching, optimisation run on the queue).
+- An AI key entered by the admin on /admin/credentials, provider chosen on /admin/settings.
+- Docker Compose remains unverified.

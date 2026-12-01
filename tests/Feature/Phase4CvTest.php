@@ -23,7 +23,7 @@ function docxFile(string $name = 'cv.docx', bool $withDoc = true): UploadedFile
 
     return UploadedFile::fake()->createWithContent($name, file_get_contents($p));
 }
-function upload($user, $file, $label = '') { return Livewire::actingAs($user)->test(Cvs::class)->set('file', $file)->set('label', $label)->call('upload'); }
+function upload($user, $file, $label = '') { return Livewire::actingAs($user)->test(Cvs::class)->set('file', $file)->set('label', $label)->call('saveCv'); }
 
 beforeEach(fn () => Storage::fake('local'));
 
