@@ -88,3 +88,21 @@ Unverified / not done:
 - source_health_metrics and aggregation_runs tables.
 - Docker Compose is untested.
 - The sidebar brand still shows "Laravel" (APP_NAME not set).
+
+## USAJOBS and Jooble adapters, health metrics, admin browser tests (Dec 1, 2026, ~2:40 PM Cairo)
+
+Verified:
+- Suite on MySQL jobhunter_test: 87 passed, 346 assertions.
+- Browser E2E (`scripts/e2e.sh`): jobs page 7 of 7 steps, admin pages 8 of 8 steps passed, on the isolated test DB with fixture data. Admin steps: sign in, all eight sources listed and disabled, credentials status and "provider" vs "ours" limit labels visible, enabling an approval-required source refused with a reason, enabling USAJOBS refused for missing credentials, enabling Greenhouse refused without an approved board, enabling and disabling a verified source with next-run display, separating a merged record. Admin screenshot inspected.
+- APP_NAME is now "Global Job Hunter" in .env.example and .env.testing (.env already had it). The sidebar shows it.
+- USAJOBS and Jooble adapters exist and are tested with mocked HTTP only (headers, POST body, mapping, no request without credentials). Keys are read only from the server environment (USAJOBS_API_KEY, USAJOBS_USER_AGENT_EMAIL, JOOBLE_API_KEY), never from the database or chat. The dispatcher builds them only when those are set, and they cannot be enabled before a verified real fetch.
+- source_health_metrics: a daily row per source (runs, successes, failures, rate_limited, fetched, created, rejected), tested for success, failure and 429. It only counts runs from now on, so the two earlier real scans are not in it.
+- jobhunter after the E2E runs: 115 jobs, 0 users, 0 enabled sources.
+
+Unverified:
+- The USAJOBS and Jooble request and response formats are written from public docs and have never touched the live APIs (no keys). Jooble terms were only partly read.
+- Greenhouse and Lever are mocked-only. No real company fetch. Numeric rate limits other than Remotive's are unknown.
+- aggregation_runs table not built (scan logs and health metrics cover the need so far).
+- Docker Compose is untested.
+
+Blockers: the user's approval of the 38-company list, and his USAJOBS and Jooble keys via a vault link (not requested yet).

@@ -60,9 +60,30 @@ class SourceRunner
             DB::table('source_scan_logs')->where('id', $logId)->update(['outcome' => 'failure', 'fetched_count' => $fetched, 'created_count' => $created, 'merged_count' => $merged, 'updated_count' => $updated, 'rejected_count' => $rejected, 'error' => substr($e->getMessage(), 0, 1000), 'finished_at' => now()]);
             $source->forceFill(['consecutive_failures' => $source->consecutive_failures + 1, 'last_error' => substr($e->getMessage(), 0, 500)])->save();
         } finally {
+            $this->recordMetrics($source, $logId);
             $lock->release();
         }
 
         return $logId;
+    }
+
+    private function recordMetrics(Source $source, int $logId): void
+    {
+        $log = DB::table('source_scan_logs')->find($logId);
+        if (! $log || $log->outcome === 'running' || $log->outcome === 'skipped') {
+            return;
+        }
+        $day = now()->toDateString();
+        DB::table('source_health_metrics')->insertOrIgnore(['source_id' => $source->id, 'day' => $day, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('source_health_metrics')->where('source_id', $source->id)->where('day', $day)->update([
+            'runs' => DB::raw('runs + 1'),
+            'successes' => DB::raw('successes + '.($log->outcome === 'success' ? 1 : 0)),
+            'failures' => DB::raw('failures + '.($log->outcome === 'failure' ? 1 : 0)),
+            'rate_limited' => DB::raw('rate_limited + '.($log->outcome === 'rate_limited' ? 1 : 0)),
+            'fetched' => DB::raw('fetched + '.(int) $log->fetched_count),
+            'created' => DB::raw('created + '.(int) $log->created_count),
+            'rejected' => DB::raw('rejected + '.(int) $log->rejected_count),
+            'updated_at' => now(),
+        ]);
     }
 }

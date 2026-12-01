@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+
+    // Credentials come from the server environment (or a vault), never from chat or source control.
+    'usajobs' => ['key' => env('USAJOBS_API_KEY'), 'email' => env('USAJOBS_USER_AGENT_EMAIL')],
+    'jooble' => ['key' => env('JOOBLE_API_KEY')],
+
 ];

@@ -32,6 +32,11 @@ class Sources extends Component
     {
         abort_unless(auth()->user()->can('sources.manage'), 403);
 
+        // Credential status reflects whether the server environment actually holds the key (the key itself is never read into the page).
+        foreach (['usajobs' => \App\Services\Sources\Adapters\UsaJobsAdapter::configured(), 'jooble' => \App\Services\Sources\Adapters\JoobleAdapter::configured()] as $k => $ok) {
+            Source::where('key', $k)->update(['credentials_status' => $ok ? 'configured' : 'missing']);
+        }
+
         return view('livewire.admin.sources', ['sources' => Source::orderBy('id')->get()]);
     }
 }

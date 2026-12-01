@@ -33,6 +33,10 @@ class E2eSeed extends Command
         $u->profile()->create([]);
         \App\Models\CandidateProfile::factory()->create(['user_id' => $u->id]);
 
+        $a = User::factory()->create(['email' => 'e2e-admin@example.test', 'password' => bcrypt('E2e-fixture-pass-1')]);
+        $a->assignRole('super_admin');
+        $a->profile()->create([]);
+
         Http::fake([
             'remotive.com/*' => Http::response(['jobs' => [
                 ['id' => 5, 'url' => 'https://remotive.com/remote-jobs/e2e-5', 'title' => 'Fixture PHP Developer', 'company_name' => 'Fixture Co', 'candidate_required_location' => 'Worldwide', 'publication_date' => '2026-11-30T10:00:00', 'salary' => '', 'description' => 'fixture'],

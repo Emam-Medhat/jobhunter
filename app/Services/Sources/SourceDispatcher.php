@@ -4,7 +4,9 @@ namespace App\Services\Sources;
 
 use App\Models\Source;
 use App\Services\Sources\Adapters\GreenhouseAdapter;
+use App\Services\Sources\Adapters\JoobleAdapter;
 use App\Services\Sources\Adapters\LeverAdapter;
+use App\Services\Sources\Adapters\UsaJobsAdapter;
 use App\Services\Sources\Adapters\RemoteOkAdapter;
 use App\Services\Sources\Adapters\RemotiveAdapter;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +22,8 @@ class SourceDispatcher
             'remoteok' => new RemoteOkAdapter(),
             'greenhouse' => ($p = $this->boards($s)) ? new GreenhouseAdapter($p) : null,
             'lever' => ($p = $this->boards($s)) ? new LeverAdapter($p) : null,
+            'usajobs' => UsaJobsAdapter::configured() ? new UsaJobsAdapter(config('services.usajobs.key'), config('services.usajobs.email')) : null,
+            'jooble' => JoobleAdapter::configured() ? new JoobleAdapter(config('services.jooble.key')) : null,
             default => null,
         };
     }
