@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Services\Jobs;
+
+/**
+ * Read-only reading of whether a remote job in the Gulf & Egypt scope is really open to people there.
+ * The sources (Greenhouse, Lever) do NOT expose an eligibility field, so this is a text reading, never proof.
+ * It never changes data. Results:
+ *   explicit      the posting text ties the remote work to one of the seven countries ("Remote - UAE", "must be based in Egypt")
+ *   contradicted  the text restricts the role to somewhere else ("must reside in the UK", "US only")
+ *   mixed         an in-scope office plus remote locations that name only other regions ("Abu Dhabi, UAE; APAC - Remote")
+ *   location_only an in-scope place is named, nothing says who may work remotely (ambiguous)
+ *   not_in_scope  no in-scope place is named at all
+ */
+class RemoteEligibility
+{
+    private const SCOPE = 'egypt|cairo|alexandria|giza|saudi|ksa|riyadh|jeddah|uae|united arab emirates|dubai|abu dhabi|oman|muscat|qatar|doha|kuwait|bahrain|manama';
+    private const OTHER = 'uk|united kingdom|england|u\.s\.|usa|us|united states|eu|europe|european union|canada|india|australia|apac|emea|latam|germany|france|spain|singapore';
+
+    public static function classify(?string $location, ?string $description): string
+    {
+        $loc = mb_strtolower((string) $location);
+        $desc = mb_strtolower(strip_tags((string) $description));
+        $scope = self::SCOPE; $other = self::OTHER;
+        $segments = preg_split('/[;|]/', $loc) ?: [];
+        $inScopeLoc = (bool) preg_match("/\\b($scope)\\b/u", $loc);
+        $inScopeDesc = (bool) preg_match("/\\b($scope)\\b/u", $desc);
+        if (! $inScopeLoc && ! $inScopeDesc) { return 'not_in_scope'; }
+
+        // A restriction to somewhere else beats a mere mention of a Gulf place.
+        if (preg_match("/\\b(must|need to|required to|have to)\\s+(be\\s+)?(reside|live|located|based|resident)\\s+(in|within)\\s+(the\\s+)?($other)\\b/u", $desc)
+            || preg_match("/\\b($other)[\\s-]+(only|residents only|based only)\\b/u", $desc)
+            || preg_match("/\\b(only|exclusively)\\s+(open|available|eligible)\\s+(to|for)\\s+[^.]{0,40}\\b(in|from|residing in|based in)\\s+(the\\s+)?($other)\\b/u", $desc)) {
+            return 'contradicted';
+        }
+        // An explicit tie of the remote work to an in-scope country.
+        foreach ($segments as $seg) {
+            if (preg_match("/remote/u", $seg) && preg_match("/\\b($scope)\\b/u", $seg)) { return 'explicit'; }
+        }
+        if (preg_match("/\\bremote\\b[^.]{0,40}\\b(within|in|from)\\s+(the\\s+)?($scope)\\b/u", $desc)
+            || preg_match("/\\b(must|need to|required to)\\s+(be\\s+)?(reside|live|located|based|resident)\\s+(in|within)\\s+(the\\s+)?($scope)\\b/u", $desc)) {
+            return 'explicit';
+        }
+        // In-scope office plus remote segments that name only other regions.
+        $officeInScope = false; $remoteOther = false;
+        foreach ($segments as $seg) {
+            if (preg_match("/\\b($scope)\\b/u", $seg) && ! preg_match('/remote/u', $seg)) { $officeInScope = true; }
+            if (preg_match('/remote/u', $seg) && ! preg_match("/\\b($scope)\\b/u", $seg)) { $remoteOther = true; }
+        }
+        if ($officeInScope && $remoteOther) { return 'mixed'; }
+
+        return 'location_only';
+    }
+}
