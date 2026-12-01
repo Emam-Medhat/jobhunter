@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
+
+class Cv extends Model
+{
+    public const DISK = 'local';   // storage/app/private, not web-reachable
+
+    protected $guarded = [];
+    protected $hidden = ['extracted_text', 'storage_path'];
+
+    protected function casts(): array
+    {
+        return ['is_default' => 'boolean', 'size_bytes' => 'integer', 'version' => 'integer'];
+    }
+
+    public function user() { return $this->belongsTo(User::class); }
+
+    /** Permanently removes the stored file and the row (with whatever text was extracted from it). */
+    public function purge(): void
+    {
+        Storage::disk(self::DISK)->delete($this->storage_path);
+        $this->delete();
+    }
+}

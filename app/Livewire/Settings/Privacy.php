@@ -27,6 +27,7 @@ class Privacy extends Component
             'settings' => $user->profile?->only(['phone', 'locale', 'timezone']),
             'candidate_profile' => $user->candidateProfile?->toArray(),
             'job_states' => \App\Models\JobUserState::where('user_id', $user->id)->get(['job_id', 'saved', 'favorite', 'applied_at', 'created_at'])->toArray(),
+            'cvs' => \App\Models\Cv::where('user_id', $user->id)->get(['version', 'label', 'original_name', 'mime', 'size_bytes', 'is_default', 'created_at'])->toArray(),
         ];
     }
 
@@ -61,6 +62,7 @@ class Privacy extends Component
         session()->invalidate();
         session()->regenerateToken();
 
+        \App\Services\Cv\CvStore::purgeAllFor($id);   // files first: the row cascade cannot delete them
         DB::transaction(function () use ($user, $id) {
             // The audit entry keeps only the numeric id; its actor link is nulled by the FK when the user row goes.
             AuditLogger::log('user.account_deleted', null, ['deleted_user_id' => $id]);

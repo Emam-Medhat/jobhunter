@@ -54,6 +54,11 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/jobs', Jobs::class)->name('jobs');
     Route::get('/jobs/{job}', JobDetail::class)->whereNumber('job')->name('jobs.show');
     Route::get('/profile', ProfileForm::class)->name('profile');
+    Route::get('/cvs', \App\Livewire\Candidate\Cvs::class)->name('cvs');
+    Route::get('/cvs/{cv}/download', function (\App\Models\Cv $cv) {
+        abort_unless($cv->user_id === auth()->id(), 404);   // 404, not 403: do not reveal that the id exists
+        return \Illuminate\Support\Facades\Storage::disk(\App\Models\Cv::DISK)->download($cv->storage_path, $cv->original_name, ['X-Content-Type-Options' => 'nosniff']);
+    })->whereNumber('cv')->middleware('throttle:60,1')->name('cvs.download');
     Route::get('/settings/security', Security::class)->name('settings.security');
     Route::get('/settings/privacy', Privacy::class)->name('settings.privacy');
 });
