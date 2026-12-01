@@ -41,3 +41,12 @@ Research report written: docs/SOURCE_RESEARCH.md. No integration code written. N
 
 ## Phase 2: source approval (user approved Remotive, Remote OK, Greenhouse, Lever at 2026-12-01 2:01 PM)
 Migration for sources, companies, company_career_pages, jobs, source_job_records, source_scan_logs, duplicate_detection_logs added and run on MySQL (jobhunter and test DB via suite); no rows inserted. Company list of 38 verified boards written to docs/COMPANY_LIST.md, awaiting user approval. Company-specific discovery stays disabled. Adapters not started yet. Nothing Working yet. USAJOBS and Jooble to be prepared but disabled; Adzuna and EURES postponed.
+
+## Phase 2: source integration evidence (2026-12-01 ~2:08 PM Cairo)
+Tests: `php vendor/bin/pest` on MySQL jobhunter_test: 60 passed, 222 assertions (8 new mocked-HTTP tests: normalising, no unrelated merge, idempotent ingest, Remote OK legal row skipped, cross-source merge into one canonical job with 2 source records, failure counting, disabled source and invalid rows, run lock).
+Real retrieval (one request each, via `php artisan sources:run <key> --force`), stored in database jobhunter:
+- Remotive: scan log #1 success, fetched 16, created 15, updated 1 (one duplicate inside the feed merged by fingerprint). 16 source_job_records. Status set to working. Source remains disabled for scheduling; Remotive allows max about 4 fetches a day.
+- Remote OK: scan log #2 success, fetched 100, created 100. 100 source_job_records. Status set to working. Still disabled for scheduling.
+- jobs table now holds 115 real jobs from the two feeds (no fake data). Attribution text stored on the source rows; the UI must show "Source: Remotive/Remote OK" with the original link, not built yet.
+- Greenhouse, Lever: adapters NOT written yet. USAJOBS, Jooble: rows exist, disabled, pending credentials. Adzuna, EURES: approval_required, no adapter.
+- Dispatcher (30 s) and scheduling not built yet.
