@@ -3,6 +3,9 @@
 namespace App\Livewire\Candidate;
 
 use App\Models\Job;
+use App\Models\JobUserState;
+use App\Services\Jobs\JobSearch;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -13,18 +16,57 @@ class Jobs extends Component
 {
     use WithPagination;
 
-    #[Url]
-    public string $q = '';
+    #[Url] public string $q = '';
+    #[Url] public string $country = '';
+    #[Url] public string $city = '';
+    #[Url] public bool $remote = false;
+    #[Url] public string $employment_type = '';
+    #[Url] public string $experience_level = '';
+    #[Url] public string $salary_min = '';
+    #[Url] public string $company = '';
+    #[Url] public string $source = '';
+    #[Url] public string $sort = 'newest';
+    #[Url] public string $view = 'all';   // all | saved | favorites | applied
 
-    public function updatingQ(): void { $this->resetPage(); }
+    public function updated($name): void
+    {
+        if ($name !== 'page') { $this->resetPage(); }
+    }
+
+    public function resetFilters(): void
+    {
+        $this->reset(['q', 'country', 'city', 'remote', 'employment_type', 'experience_level', 'salary_min', 'company', 'source']);
+        $this->sort = 'newest';
+        $this->resetPage();
+    }
+
+    public function toggle(int $jobId, string $what): void
+    {
+        abort_unless(in_array($what, ['saved', 'favorite', 'applied'], true), 422);
+        Job::findOrFail($jobId);
+        $s = JobUserState::firstOrCreate(['user_id' => Auth::id(), 'job_id' => $jobId]);
+        if ($what === 'applied') {
+            $s->applied_at = $s->applied_at ? null : now();
+        } else {
+            $s->$what = ! $s->$what;
+        }
+        $s->save();
+    }
 
     public function render()
     {
-        $jobs = Job::where('status', 'active')
-            ->with(['records.source'])
-            ->when(trim($this->q) !== '', fn ($q) => $q->where(fn ($w) => $w->where('title', 'like', '%'.trim($this->q).'%')->orWhere('company_name', 'like', '%'.trim($this->q).'%')))
-            ->orderByDesc('published_at')->paginate(20);
+        $uid = Auth::id();
+        $query = JobSearch::query($this->only(['q', 'country', 'city', 'remote', 'employment_type', 'experience_level', 'salary_min', 'company', 'source', 'sort']));
+        $views = ['saved' => 'saved', 'favorites' => 'favorite'];
+        if (isset($views[$this->view])) {
+            $col = $views[$this->view];
+            $query->whereExists(fn ($e) => $e->selectRaw('1')->from('job_user_states as u')->whereColumn('u.job_id', 'jobs.id')->where('u.user_id', $uid)->where("u.$col", true));
+        } elseif ($this->view === 'applied') {
+            $query->whereExists(fn ($e) => $e->selectRaw('1')->from('job_user_states as u')->whereColumn('u.job_id', 'jobs.id')->where('u.user_id', $uid)->whereNotNull('u.applied_at'));
+        }
+        $jobs = $query->with(['records.source'])->paginate(20);
+        $states = JobUserState::where('user_id', $uid)->whereIn('job_id', $jobs->pluck('id'))->get()->keyBy('job_id');
 
-        return view('livewire.candidate.jobs', ['jobs' => $jobs]);
+        return view('livewire.candidate.jobs', ['jobs' => $jobs, 'states' => $states, 'options' => JobSearch::options()]);
     }
 }

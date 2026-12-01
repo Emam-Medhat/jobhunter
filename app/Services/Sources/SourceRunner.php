@@ -13,7 +13,7 @@ class SourceRunner
     public function __construct(private JobIngestor $ingestor) {}
 
     /** Runs one adapter under a lock. Returns the scan log row id, or null when skipped. */
-    public function run(Source $source, SourceAdapter $adapter, bool $force = false): ?int
+    public function run(Source $source, SourceAdapter $adapter, bool $force = false, ?int $pageId = null): ?int
     {
         if (! $source->enabled && ! $force) {
             return null;
@@ -28,8 +28,8 @@ class SourceRunner
             return null;
         }
         $cid = (string) Str::uuid();
-        $logId = DB::table('source_scan_logs')->insertGetId(['source_id' => $source->id, 'correlation_id' => $cid, 'outcome' => 'running', 'started_at' => now()]);
-        $created = $updated = $merged = $rejected = $fetched = 0;
+        $logId = DB::table('source_scan_logs')->insertGetId(['source_id' => $source->id, 'company_career_page_id' => $pageId, 'correlation_id' => $cid, 'outcome' => 'running', 'started_at' => now()]);
+        $created = $updated = $merged = $rejected = $failedRows = $fetched = 0;
         try {
             $gap = $source->last_attempt_at ? $source->last_attempt_at->diffInSeconds(now(), true) : null;
             if (! $force && $gap !== null && $gap < $source->min_request_gap_seconds) {
@@ -47,17 +47,20 @@ class SourceRunner
                 } catch (\InvalidArgumentException $e) {
                     $rejected++;
                     Log::warning('job rejected', ['source' => $source->key, 'correlation_id' => $cid, 'reason' => $e->getMessage()]);
+                } catch (\Illuminate\Database\QueryException $e) {
+                    $failedRows++;
+                    Log::error('job row failed', ['source' => $source->key, 'correlation_id' => $cid, 'error' => substr($e->getMessage(), 0, 300)]);
                 }
             }
-            DB::table('source_scan_logs')->where('id', $logId)->update(['outcome' => 'success', 'fetched_count' => $fetched, 'created_count' => $created, 'merged_count' => $merged, 'updated_count' => $updated, 'rejected_count' => $rejected, 'finished_at' => now()]);
+            DB::table('source_scan_logs')->where('id', $logId)->update(['outcome' => 'success', 'fetched_count' => $fetched, 'created_count' => $created, 'merged_count' => $merged, 'updated_count' => $updated, 'rejected_count' => $rejected, 'failed_count' => $failedRows, 'finished_at' => now()]);
             $source->forceFill(['last_success_at' => now(), 'consecutive_failures' => 0, 'last_error' => null, 'retry_after_until' => null])->save();
         } catch (RateLimitedException $e) {
             $wait = max($e->retryAfterSeconds ?? 0, $e->retryAfterSeconds ? 0 : 3600);
-            DB::table('source_scan_logs')->where('id', $logId)->update(['outcome' => 'rate_limited', 'fetched_count' => $fetched, 'created_count' => $created, 'merged_count' => $merged, 'updated_count' => $updated, 'rejected_count' => $rejected, 'retry_after_seconds' => $wait, 'error' => $e->getMessage(), 'finished_at' => now()]);
+            DB::table('source_scan_logs')->where('id', $logId)->update(['outcome' => 'rate_limited', 'fetched_count' => $fetched, 'created_count' => $created, 'merged_count' => $merged, 'updated_count' => $updated, 'rejected_count' => $rejected, 'failed_count' => $failedRows, 'retry_after_seconds' => $wait, 'error' => $e->getMessage(), 'finished_at' => now()]);
             $source->forceFill(['retry_after_until' => now()->addSeconds($wait), 'last_error' => $e->getMessage()])->save();
         } catch (\Throwable $e) {
             Log::error('source run failed', ['source' => $source->key, 'correlation_id' => $cid, 'error' => substr($e->getMessage(), 0, 300)]);
-            DB::table('source_scan_logs')->where('id', $logId)->update(['outcome' => 'failure', 'fetched_count' => $fetched, 'created_count' => $created, 'merged_count' => $merged, 'updated_count' => $updated, 'rejected_count' => $rejected, 'error' => substr($e->getMessage(), 0, 1000), 'finished_at' => now()]);
+            DB::table('source_scan_logs')->where('id', $logId)->update(['outcome' => 'failure', 'fetched_count' => $fetched, 'created_count' => $created, 'merged_count' => $merged, 'updated_count' => $updated, 'rejected_count' => $rejected, 'failed_count' => $failedRows, 'error' => substr($e->getMessage(), 0, 1000), 'finished_at' => now()]);
             $source->forceFill(['consecutive_failures' => $source->consecutive_failures + 1, 'last_error' => substr($e->getMessage(), 0, 500)])->save();
         } finally {
             $this->recordMetrics($source, $logId);
