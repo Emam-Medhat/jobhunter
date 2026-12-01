@@ -24,13 +24,17 @@
     </form>
     <p class="muted" data-testid="result-count">{{ $jobs->total() }} {{ \Illuminate\Support\Str::plural('job', $jobs->total()) }}</p>
     <p class="muted"><small>Country, city and level are inferred from the posting text when the source does not provide them. Salary filters only match jobs that state a salary.</small></p>
+    @if($jobs->count())<div class="job-grid">@endif
     @forelse($jobs as $job)
         @php($st = $states[$job->id] ?? null)
         <article class="card" wire:key="job-{{ $job->id }}" data-job="{{ $job->id }}">
             <h3><a href="{{ route('jobs.show', $job) }}">{{ $job->title }}</a></h3>
-            <p>{{ $job->company_name }}@if($job->location) &middot; {{ $job->location }}@endif
-                @if($job->workplace_type) &middot; {{ $job->workplace_type }}@endif
-                @if($job->salary_max) &middot; {{ $job->salary_currency }} {{ number_format($job->salary_min ?? 0) }}&ndash;{{ number_format($job->salary_max) }}@endif</p>
+            <p class="job-company">{{ $job->company_name }}</p>
+            <div class="job-meta">
+                @if($job->location)<span class="chip">{{ $job->location }}</span>@endif
+                @if($job->workplace_type)<span class="badge">{{ $job->workplace_type }}</span>@endif
+                @if($job->salary_max)<span class="chip">{{ $job->salary_currency }} {{ number_format($job->salary_min ?? 0) }}&ndash;{{ number_format($job->salary_max) }}</span>@endif
+            </div>
             <p class="muted">
                 @foreach($job->records as $r)
                     <span class="attribution">{{ $r->source->attribution_text ?: 'Source: '.$r->source->name }}
@@ -46,5 +50,6 @@
     @empty
         <p class="muted">No active jobs match.</p>
     @endforelse
+    @if($jobs->count())</div>@endif
     {{ $jobs->links() }}
 </div>

@@ -14,6 +14,7 @@
             @else<p class="muted">No finished analysis yet. Open a CV and run an analysis (needs an AI provider set up by the site admin).</p>@endif
         </div>
     </section>
+    <div class="cols">
     <section class="card" data-testid="dash-matches"><h2>Recommended jobs</h2>
         @forelse($matches as $m)<p><a href="{{ route('jobs.show', $m->job_id) }}">{{ $m->job->title }}</a> &middot; {{ $m->job->company_name }} &middot; <strong>{{ $m->score }}%</strong></p>
         @empty<p class="muted">No match scores yet. Upload a CV or complete your profile, then open <a href="{{ route('matches') }}">Recommended jobs</a>.</p>@endforelse
@@ -31,4 +32,5 @@
         @forelse($history as $h)<p>{{ $h->created_at->toDayDateTimeString() }} &middot; {{ $h->status }} @if($h->status === 'ok') &middot; quality {{ $h->result['quality_score'] }}, ATS {{ $h->result['ats_score'] }}@elseif($h->error) &middot; {{ $h->error }}@endif</p>
         @empty<p class="muted">No analyses yet.</p>@endforelse
     </section>
+    </div>
 </div>

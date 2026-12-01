@@ -169,3 +169,11 @@ Tests: Pest 122 passed, 485 assertions (MySQL). Playwright E2E: 7/7, 8/8, 14/14 
 - poppler-utils installed; a queue worker running with QUEUE_CONNECTION=database (analysis, matching, optimisation run on the queue).
 - An AI key entered by the admin on /admin/credentials, provider chosen on /admin/settings.
 - Docker Compose remains unverified.
+
+## UI/UX redesign (all pages, no logic changes)
+- Design system in one stylesheet (public/css/app.css): dark navy fixed sidebar with icons, light content area, purple accent, cards, kanban-style job cards (Jobs and Recommended jobs), restyled forms, tables, tabs, filters and pagination.
+- Layout: resources/views/layouts/app.blade.php (sidebar and mobile top bar with a CSS-only drawer menu, no extra JS), layouts/guest.blade.php, components/icon.blade.php.
+- Markup-only changes: job and match cards wrapped in a grid with chips, dashboard sections in a 2-column grid. No PHP logic, routes, database or permissions changed. Every data-testid and aria-label used by the tests is unchanged.
+- Evidence (2026-12-01): Pest on MySQL 171 passed, 835 assertions (one earlier run showed a single failure in Phase4MatchingTest while a leftover E2E queue worker was still running on the shared test DB; it passed 3 times alone and 2 times in full runs after the stray processes were killed). Playwright: jobs-page 7, admin 8, phase3 14, phase4 10 steps passed.
+- New e2e/screens.e2e.mjs opens 22 pages on desktop (1366 px) and mobile (390 px, touch, 2x): welcome, login, register, forgot-password, reset-password, dashboard, jobs, job detail, recommended jobs, my CVs, CV review, CV optimise, profile, security, privacy, and 7 admin pages. Every page returned 200 with no horizontal overflow and no JS errors; the mobile menu is closed by default, opens and closes. Screenshots are saved as ui-<desktop|mobile>-<page>.png.
+- Not checked: the verify-email and two-factor challenge pages (they need an unverified user or an active 2FA session; they share the guest layout and were not opened). Browsers tested: Chrome only (desktop and a mobile viewport emulation, not a physical phone). Right-to-left (Arabic) layout is not designed or tested.
