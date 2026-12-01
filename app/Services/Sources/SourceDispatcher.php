@@ -22,8 +22,8 @@ class SourceDispatcher
             'remoteok' => new RemoteOkAdapter(),
             'greenhouse' => ($p = $this->boards($s)) ? new GreenhouseAdapter($p) : null,
             'lever' => ($p = $this->boards($s)) ? new LeverAdapter($p) : null,
-            'usajobs' => UsaJobsAdapter::configured() ? new UsaJobsAdapter(config('services.usajobs.key'), config('services.usajobs.email')) : null,
-            'jooble' => JoobleAdapter::configured() ? new JoobleAdapter(config('services.jooble.key')) : null,
+            'usajobs' => UsaJobsAdapter::configured() ? new UsaJobsAdapter(SourceCredentials::get('usajobs', 'key'), SourceCredentials::get('usajobs', 'email')) : null,
+            'jooble' => JoobleAdapter::configured() ? new JoobleAdapter(SourceCredentials::get('jooble', 'key')) : null,
             default => null,
         };
     }

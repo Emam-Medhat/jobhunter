@@ -15,7 +15,7 @@ class UsaJobsAdapter implements SourceAdapter
 
     public static function configured(): bool
     {
-        return filled(config('services.usajobs.key')) && filled(config('services.usajobs.email'));
+        return \App\Services\Sources\SourceCredentials::complete('usajobs');
     }
 
     public function key(): string { return 'usajobs'; }

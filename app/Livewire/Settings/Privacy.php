@@ -26,6 +26,7 @@ class Privacy extends Component
             'account' => $user->only(['name', 'email', 'email_verified_at', 'created_at']),
             'settings' => $user->profile?->only(['phone', 'locale', 'timezone']),
             'candidate_profile' => $user->candidateProfile?->toArray(),
+            'job_states' => \App\Models\JobUserState::where('user_id', $user->id)->get(['job_id', 'saved', 'favorite', 'applied_at', 'created_at'])->toArray(),
         ];
     }
 

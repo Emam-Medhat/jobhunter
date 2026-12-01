@@ -16,7 +16,7 @@ class JoobleAdapter implements SourceAdapter
 
     public static function configured(): bool
     {
-        return filled(config('services.jooble.key'));
+        return \App\Services\Sources\SourceCredentials::complete('jooble');
     }
 
     public function key(): string { return 'jooble'; }
