@@ -128,3 +128,10 @@ Real search evidence (read-only on jobhunter, 3,689 active jobs): Egypt 51, UAE 
 Tests (MySQL, jobhunter_test): Pest 119 passed, 465 assertions. Playwright E2E on the test DB: jobs page 7/7, admin 8/8, Phase 3 13/13 (pagination, each filter, URL persistence, sorting, detail and XSS safety, merged job, saved/favorite/applied persistence, other-user isolation, credentials page). Screenshots: p3-filters, p3-detail, p3-saved, p3-credentials.
 
 Unverified / limits: country, city and level are inferred from text (about 77 percent got a country). The salary filter only matches jobs that state a salary. "Applied" is a manual mark only; nothing is auto-submitted. USAJOBS and Jooble keys are not entered yet (the user does it on the admin page). The 14 global boards are untouched. Docker Compose is untested.
+
+## Gulf & Egypt Only filter (Dec 1, 2026, user msg 45365860)
+
+Optional toggle on the Jobs page, default off (All Jobs), saved in the URL (gulf_only). Scope: jobs whose stored country is Egypt, Saudi Arabia, United Arab Emirates, Oman, Qatar, Kuwait or Bahrain, using the existing country index (EXPLAIN key jobs_country_index, no full table scan). Remote jobs are included only when their own location text names one of those countries; Remote with no country, Worldwide, EMEA or another country is not treated as eligible. Jobs with unknown location stay in All Jobs and stay searchable. No job was deleted or hidden from All Jobs. No source or company setting changed; the 14 global boards untouched.
+Enricher now reads "Remote - Saudi Arabia", "Saudi Arabia (Remote)" and "Dubai - Hybrid" (it returned no country before). `jobs:enrich` (fills only empty values) was run once on jobhunter: 310 jobs updated.
+Real jobhunter counts (3,689 active): All Jobs 3,689. Gulf & Egypt Only 211 (Egypt 51, Saudi Arabia 40, UAE 107, Qatar 5, Kuwait 8, Oman 0, Bahrain 0). Gulf & Egypt Only + Remote 24. Remote overall 965. Unknown country 621 (visible in All Jobs only).
+Tests: Pest 122 passed, 485 assertions (MySQL). Playwright E2E: 7/7, 8/8, 14/14 (includes the Gulf step with a remote Saudi job, a remote Worldwide job and an unknown-location job).

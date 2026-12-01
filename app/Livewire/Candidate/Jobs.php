@@ -19,6 +19,7 @@ class Jobs extends Component
     #[Url] public string $q = '';
     #[Url] public string $country = '';
     #[Url] public string $city = '';
+    #[Url] public bool $gulf_only = false;   // default: All Jobs
     #[Url] public bool $remote = false;
     #[Url] public string $employment_type = '';
     #[Url] public string $experience_level = '';
@@ -35,7 +36,7 @@ class Jobs extends Component
 
     public function resetFilters(): void
     {
-        $this->reset(['q', 'country', 'city', 'remote', 'employment_type', 'experience_level', 'salary_min', 'company', 'source']);
+        $this->reset(['q', 'country', 'city', 'remote', 'gulf_only', 'employment_type', 'experience_level', 'salary_min', 'company', 'source']);
         $this->sort = 'newest';
         $this->resetPage();
     }
@@ -56,7 +57,7 @@ class Jobs extends Component
     public function render()
     {
         $uid = Auth::id();
-        $query = JobSearch::query($this->only(['q', 'country', 'city', 'remote', 'employment_type', 'experience_level', 'salary_min', 'company', 'source', 'sort']));
+        $query = JobSearch::query($this->only(['q', 'country', 'city', 'remote', 'gulf_only', 'employment_type', 'experience_level', 'salary_min', 'company', 'source', 'sort']));
         $views = ['saved' => 'saved', 'favorites' => 'favorite'];
         if (isset($views[$this->view])) {
             $col = $views[$this->view];

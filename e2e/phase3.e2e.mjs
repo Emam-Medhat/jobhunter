@@ -25,11 +25,11 @@ try {
   await page.goto(base + '/jobs');
   await page.waitForSelector('article');
 
-  await step('lists 28 jobs, 20 on the first page, and paginates to page 2', async () => {
-    assert.match(await count(page), /^28 jobs/);
+  await step('lists 30 jobs, 20 on the first page, and paginates to page 2', async () => {
+    assert.match(await count(page), /^30 jobs/);
     assert.equal(await page.locator('article').count(), 20);
     await page.locator('button[wire\\:click^="nextPage"]:visible').first().click();
-    await page.waitForFunction(() => document.querySelectorAll('article').length === 8);
+    await page.waitForFunction(() => document.querySelectorAll('article').length === 10);
   });
   await step('country filter', async () => {
     await page.goto(base + '/jobs'); await page.waitForSelector('article');
@@ -48,38 +48,65 @@ try {
     await page.selectOption('select[aria-label=City]', '');
   });
   await step('remote, job type, experience level and salary filters', async () => {
-    await page.check('input[type=checkbox]');
-    await waitCount(page, '3 jobs'); // Remotive + Remote OK merged job, Designer, Senior Laravel
+    await page.check('input[aria-label="Remote only"]');
+    await waitCount(page, '4 jobs'); // Remotive + Remote OK merged job, Designer, Senior Laravel
     await page.selectOption('select[aria-label="Job type"]', 'contract');
     await waitCount(page, '1 job');
     await page.selectOption('select[aria-label="Job type"]', '');
     await page.selectOption('select[aria-label="Experience level"]', 'senior');
     await waitCount(page, '1 job');
     await page.selectOption('select[aria-label="Experience level"]', '');
-    await page.uncheck('input[type=checkbox]');
+    await page.uncheck('input[aria-label="Remote only"]');
     await page.fill('input[aria-label="Minimum salary"]', '5000');
     await waitCount(page, '1 job');
     await page.fill('input[aria-label="Minimum salary"]', '50000');
     await waitCount(page, '0 jobs');
     await page.fill('input[aria-label="Minimum salary"]', '');
-    await waitCount(page, '28 jobs');
+    await waitCount(page, '30 jobs');
   });
   await step('company and source filters', async () => {
     await page.fill('input[aria-label=Company]', 'Nile');
     await waitCount(page, '1 job');
     await page.fill('input[aria-label=Company]', '');
-    await waitCount(page, '28 jobs');
+    await waitCount(page, '30 jobs');
     await page.selectOption('select[aria-label=Source]', { label: 'Remote OK' });
     await waitCount(page, '1 job');
     assert.ok(await card(page, 'Fixture PHP Developer').isVisible());
     await page.selectOption('select[aria-label=Source]', '');
-    await waitCount(page, '28 jobs');
+    await waitCount(page, '30 jobs');
+  });
+  await step('Gulf & Egypt Only: default is All Jobs, filter keeps unknown-location jobs out only in that mode', async () => {
+    await page.goto(base + '/jobs'); await page.waitForSelector('article');
+    assert.equal(await page.getByTestId('gulf-only').isChecked(), false);
+    await waitCount(page, '30 jobs');
+    await page.getByTestId('gulf-only').check();
+    await waitCount(page, '27 jobs'); // 25 Egypt + 1 UAE + 1 remote Saudi
+    assert.match(page.url(), /gulf_only=true/);
+    await page.screenshot({ path: shots + '/p3-gulf-only.png', fullPage: true });
+    await page.fill('input[type=search]', 'Remote Saudi');
+    await waitCount(page, '1 job');
+    assert.ok(await card(page, 'Fixture Remote Saudi Analyst').isVisible());
+    await page.fill('input[type=search]', 'Unknown Location');
+    await waitCount(page, '0 jobs');
+    await page.fill('input[type=search]', 'PHP Developer');
+    await waitCount(page, '0 jobs'); // Remote "Worldwide" is not treated as Gulf-eligible
+    await page.fill('input[type=search]', '');
+    await waitCount(page, '27 jobs');
+    await page.check('input[aria-label="Remote only"]');
+    await waitCount(page, '2 jobs'); // Dubai remote + Saudi remote
+    await page.uncheck('input[aria-label="Remote only"]');
+    await page.getByTestId('gulf-only').uncheck();
+    await waitCount(page, '30 jobs');
+    await page.fill('input[type=search]', 'Unknown Location');
+    await waitCount(page, '1 job'); // still available in All Jobs
+    await page.fill('input[type=search]', '');
+    await waitCount(page, '30 jobs');
   });
   await step('text search uses the database and combines with filters', async () => {
     await page.fill('input[type=search]', 'Laravel');
     await waitCount(page, '1 job');
     await page.fill('input[type=search]', 'Fixture');
-    await waitCount(page, '4 jobs');
+    await waitCount(page, '6 jobs');
     await page.selectOption('select[aria-label=Country]', 'Egypt');
     await waitCount(page, '1 job');
     assert.ok(await card(page, 'Fixture Junior Support Agent').isVisible());
@@ -89,7 +116,7 @@ try {
     await page.reload(); await page.waitForSelector('article');
     assert.match(await count(page), /^1 job/);
     await page.getByRole('button', { name: 'Reset' }).click();
-    await waitCount(page, '28 jobs');
+    await waitCount(page, '30 jobs');
   });
   await step('sorting by highest salary puts the salaried job first, company A-Z orders alphabetically', async () => {
     await page.selectOption('select[aria-label="Sort by"]', 'salary_high');
@@ -106,7 +133,7 @@ try {
     await waitCount(page, '1 job');
     await page.screenshot({ path: `${shots}/p3-filters.png`, fullPage: true });
     await page.getByRole('button', { name: 'Reset' }).click();
-    await waitCount(page, '28 jobs');
+    await waitCount(page, '30 jobs');
   });
   await step('detail page shows source, dates, original link and safe description', async () => {
     await page.fill('input[type=search]', 'Laravel');

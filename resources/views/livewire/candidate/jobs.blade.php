@@ -10,7 +10,8 @@
         <input type="search" wire:model.live.debounce.400ms="q" placeholder="Search title, description or company" aria-label="Search jobs">
         <select wire:model.live="country" aria-label="Country"><option value="">Any country</option>@foreach($options['countries'] as $o)<option>{{ $o }}</option>@endforeach</select>
         <select wire:model.live="city" aria-label="City"><option value="">Any city</option>@foreach($options['cities'] as $o)<option>{{ $o }}</option>@endforeach</select>
-        <label class="inline"><input type="checkbox" wire:model.live="remote"> Remote only</label>
+        <label class="inline"><input type="checkbox" wire:model.live="gulf_only" aria-label="Gulf &amp; Egypt Only" data-testid="gulf-only"> Gulf &amp; Egypt Only</label>
+        <label class="inline"><input type="checkbox" wire:model.live="remote" aria-label="Remote only"> Remote only</label>
         <select wire:model.live="employment_type" aria-label="Job type"><option value="">Any job type</option>@foreach($options['employment_types'] as $o)<option value="{{ $o }}">{{ str_replace('_', ' ', $o) }}</option>@endforeach</select>
         <select wire:model.live="experience_level" aria-label="Experience level"><option value="">Any level</option>@foreach($options['experience_levels'] as $o)<option value="{{ $o }}">{{ $o }}</option>@endforeach</select>
         <input type="number" min="0" step="1000" wire:model.live.debounce.500ms="salary_min" placeholder="Min salary" aria-label="Minimum salary">

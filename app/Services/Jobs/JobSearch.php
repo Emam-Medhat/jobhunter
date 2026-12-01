@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Builder;
 /** Real search over the jobs table in MySQL. Uses indexes and a FULLTEXT index; no fake data. */
 class JobSearch
 {
+    /** Gulf & Egypt scope. A job matches only when its stored country is one of these (from its own location text). */
+    public const GULF_EGYPT = ['Egypt', 'Saudi Arabia', 'United Arab Emirates', 'Oman', 'Qatar', 'Kuwait', 'Bahrain'];
+
     public const SORTS = ['newest', 'oldest', 'salary_high', 'company', 'relevance'];
 
     public static function filters(array $in): array
@@ -18,6 +21,7 @@ class JobSearch
             if ($v !== '') { $f[$k] = mb_substr($v, 0, 120); }
         }
         $f['remote'] = filter_var($in['remote'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        $f['gulf_only'] = filter_var($in['gulf_only'] ?? false, FILTER_VALIDATE_BOOLEAN);
         $f['source'] = isset($in['source']) && ctype_digit((string) $in['source']) ? (int) $in['source'] : null;
         $f['salary_min'] = isset($in['salary_min']) && ctype_digit((string) $in['salary_min']) ? (int) $in['salary_min'] : null;
         $sort = $in['sort'] ?? 'newest';
@@ -46,6 +50,8 @@ class JobSearch
                 $q->where(fn ($w) => $w->where('jobs.title', 'like', '%'.self::like($term).'%')->orWhere('jobs.company_name', 'like', '%'.self::like($term).'%'));
             }
         }
+        // Remote jobs count only when their own location names one of these countries; remote with no or other country is not assumed global-eligible here.
+        if ($f['gulf_only']) { $q->whereIn('jobs.country', self::GULF_EGYPT); }
         if (isset($f['country'])) { $q->where('jobs.country', $f['country']); }
         if (isset($f['city'])) { $q->where('jobs.city', $f['city']); }
         if ($f['remote']) { $q->where('jobs.workplace_type', 'remote'); }

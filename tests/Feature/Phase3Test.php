@@ -186,3 +186,34 @@ it('USAJOBS needs both key and email before it counts as configured', function (
     SourceCredentials::set('usajobs', 'email', 'e@example.test', $admin->id);
     expect(SourceCredentials::complete('usajobs'))->toBeTrue()->and(\App\Services\Sources\Adapters\UsaJobsAdapter::configured())->toBeTrue();
 });
+
+it('Gulf & Egypt Only keeps the 7 countries and confirmed-eligibility remote jobs, hides unknown and other, deletes nothing', function () {
+    foreach (['Egypt', 'Saudi Arabia', 'United Arab Emirates', 'Oman', 'Qatar', 'Kuwait', 'Bahrain'] as $c) { mkjob(['title' => "G $c", 'country' => $c]); }
+    mkjob(['title' => 'Remote UAE', 'country' => 'United Arab Emirates', 'workplace_type' => 'remote']);
+    mkjob(['title' => 'Remote worldwide', 'country' => null, 'city' => null, 'location' => 'Worldwide', 'workplace_type' => 'remote']);
+    mkjob(['title' => 'Remote US', 'country' => 'United States', 'city' => null, 'workplace_type' => 'remote']);
+    mkjob(['title' => 'Unknown place', 'company_name' => 'Nowhere Co', 'country' => null, 'city' => null, 'location' => '']);
+    mkjob(['title' => 'Berlin', 'country' => 'Germany', 'city' => 'Berlin']);
+    $all = titles([]);
+    $gulf = titles(['gulf_only' => '1']);
+    expect($all)->toHaveCount(12)->and($gulf)->toHaveCount(8)
+        ->and($gulf)->toContain('Remote UAE')
+        ->not->toContain('Remote worldwide')->not->toContain('Remote US')->not->toContain('Unknown place')->not->toContain('Berlin')
+        ->and(titles(['gulf_only' => '1', 'remote' => '1']))->toBe(['Remote UAE'])
+        ->and(titles(['gulf_only' => '0']))->toHaveCount(12)
+        ->and(titles(['company' => 'Nowhere']))->toBe(['Unknown place'])   // still searchable in All Jobs
+        ->and(Job::count())->toBe(12);
+    Livewire::actingAs(\App\Models\User::factory()->create())->test(Jobs::class)->assertSet('gulf_only', false);
+});
+
+it('uses an index for the Gulf & Egypt Only query', function () {
+    $sql = JobSearch::query(['gulf_only' => '1'])->toSql();
+    $plan = collect(DB::select('EXPLAIN '.$sql, JobSearch::query(['gulf_only' => '1'])->getBindings()))->first();
+    expect($plan->key)->not->toBeNull()->and($plan->type)->not->toBe('ALL');
+});
+
+it('reads the country from remote-style location text but never invents one', function () {
+    $p = fn ($l) => \App\Services\Sources\Enricher::place($l)['country'];
+    expect($p('Remote - Saudi Arabia'))->toBe('Saudi Arabia')->and($p('Saudi Arabia (Remote)'))->toBe('Saudi Arabia')
+        ->and($p('Remote, Egypt'))->toBe('Egypt')->and($p('Remote'))->toBeNull()->and($p('Worldwide'))->toBeNull()->and($p('Remote - EMEA'))->toBeNull();
+});

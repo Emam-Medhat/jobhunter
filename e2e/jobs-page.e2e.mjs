@@ -22,11 +22,11 @@ try {
     await page.goto(base + '/jobs');
     await page.waitForSelector('article');
     assert.equal(await page.locator('article').count(), 20);
-    assert.match(await page.getByTestId('result-count').innerText(), /^28 jobs/);
+    assert.match(await page.getByTestId('result-count').innerText(), /^30 jobs/);
   });
   await step('merged job shows both source attributions with original links', async () => {
     await page.fill('input[type=search]', 'Fixture');
-    await page.waitForFunction(() => document.querySelectorAll('article').length === 4);
+    await page.waitForFunction(() => document.querySelectorAll('article').length === 6);
     const card = page.locator('article', { hasText: 'Fixture PHP Developer' });
     const text = await card.innerText();
     assert.match(text, /Source: Remotive \(remotive\.com\)/);

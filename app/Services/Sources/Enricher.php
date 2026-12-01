@@ -109,7 +109,7 @@ class Enricher
         if ($loc === '' || preg_match('/^(worldwide|anywhere|global|remote|europe|emea|apac|latam|americas?)$/i', $loc)) {
             return ['country' => null, 'city' => null];
         }
-        $parts = array_values(array_filter(array_map('trim', preg_split('/[,\/;|]+/', $loc))));
+        $parts = array_values(array_filter(array_map('trim', preg_split('/[,\/;|]+|\s[-\x{2013}\x{2014}]\s/u', $loc))));
         $country = null;
         foreach (array_reverse($parts) as $p) {
             $country = self::countryOf($p);
@@ -146,6 +146,9 @@ class Enricher
     private static function countryOf(string $p): ?string
     {
         $p = Str::lower(trim($p, " .()"));
+        // "Saudi Arabia (Remote)", "Remote Saudi Arabia", "Dubai - Hybrid": drop work-mode words, keep the place.
+        $stripped = trim((string) preg_replace('/\b(remote|hybrid|on-?site|office|based)\b/i', ' ', $p), " .()-");
+        if ($stripped !== '' && $stripped !== $p) { $p = preg_replace('/\s+/', ' ', $stripped); }
         foreach (self::COUNTRIES as $name => $aliases) {
             if (Str::lower($name) === $p || in_array($p, $aliases, true)) { return $name; }
         }
