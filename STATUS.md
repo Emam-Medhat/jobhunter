@@ -35,3 +35,6 @@ Tables: users (extended), user_profiles, skills, languages, candidate_profiles, 
 - Docker Compose: file written, never run.
 - Persistent MySQL: processes die when each command ends. Startup is scripts/dev-mysql.sh.
 - Production Nginx, PHP-FPM, Supervisor: not testable here.
+
+## Phase 2 (started 2026-12-01): source research
+Research report written: docs/SOURCE_RESEARCH.md. No integration code written. No source is Working. Waiting for the user to approve sources. Open items: Adzuna country list and licence, USAJOBS and Remote OK rate limits, Jooble full terms, EURES access request.
