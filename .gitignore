@@ -26,3 +26,4 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 .env.testing
+e2e/node_modules

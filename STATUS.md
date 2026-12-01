@@ -67,3 +67,24 @@ Suite on MySQL (jobhunter_test): 69 passed, 260 assertions. Both sources remain 
 6. Sources stay disabled: confirmed in the sources table (all 8 enabled=0).
 
 Still not done: Greenhouse and Lever adapters (company discovery blocked until the user approves the 38-company list, no company is enabled), USAJOBS and Jooble adapter code (keys must come through a vault), admin reversal of merges, source_health_metrics and aggregation_runs tables, an admin page to enable sources.
+
+## Greenhouse/Lever adapters, limits, merge reversal, admin pages, browser E2E (Dec 1, 2026, ~2:37 PM Cairo)
+
+Verified:
+- Unit/feature suite on MySQL jobhunter_test: 81 passed, 327 assertions.
+- Browser E2E (Playwright core driving system Google Chrome 157, app served with APP_ENV=testing on jobhunter_test, fixture data via fake HTTP): 7 of 7 steps passed. Run with `scripts/e2e.sh`. Covers login redirect, sign-in, job list, a job merged from two sources showing both attribution lines and both original links (rel noopener noreferrer nofollow, target _blank), a single-source job link, live search, and a 403 on /admin/sources for a candidate. Screenshot inspected: attribution and links render correctly. The admin pages have no browser test yet (only Livewire tests).
+- The E2E seeder refuses to run unless APP_ENV=testing and the database is jobhunter_test. After the run, jobhunter still had 115 jobs, 0 users and 0 enabled sources.
+- Greenhouse and Lever adapters: tested with mocked HTTP only (ingest, original links, case-sensitive Lever slug, EU host, unapproved board refused with no request, dispatcher never builds an adapter for unapproved or disabled boards). Their status stays pending_credentials. They are NOT marked working because no real fetch was done. No company is stored, approved or enabled.
+- Rate limits: configurable per source (max_requests_per_day, poll interval, request gap). Labelled in the DB and admin UI: only Remotive is "documented" (about 4 calls a day advised, more than 2 per minute blocked, per provider docs found in research). Everything else is "ours".
+- HTTP 429: not retried, Retry-After parsed (seconds or HTTP date), 1 hour fallback, source paused even for forced runs, scan log outcome rate_limited. Tested with mocked responses. Not seen against a real provider.
+- Merge reversal: tested. Record id, external id, links, source and first_seen kept; merge history kept, a reversed row and an audit entry added; a later scan does not re-merge.
+- Admin /admin/sources and /admin/merges: Livewire-tested. Enable is refused for approval-required sources, missing credentials, no verified fetch, and Greenhouse/Lever with no approved board.
+- All 8 sources enabled=0.
+
+Unverified / not done:
+- Greenhouse and Lever real fetches (blocked on the user approving the 38-company list).
+- USAJOBS and Jooble adapter code (keys must come through a vault link, not chat).
+- Numeric rate limits for Remote OK, USAJOBS, Jooble, Greenhouse, Lever (none found in docs).
+- source_health_metrics and aggregation_runs tables.
+- Docker Compose is untested.
+- The sidebar brand still shows "Laravel" (APP_NAME not set).
