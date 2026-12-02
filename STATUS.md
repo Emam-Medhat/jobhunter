@@ -277,6 +277,25 @@ Limits
 - No scheduled re-verification; profiles go stale until someone re-runs the command.
 - GLEIF city/country come from the legal address, which can be a registered agent's address, not the real HQ.
 
+## Phase D follow-ups: independent discovery + ambiguity guard (2026-12-02)
+
+**Built, tested, and verified against the real database.** Two follow-ups from review are now closed: (1) independent company discovery — the directory is no longer limited to companies behind jobs; (2) shared exact names are never auto-filled without a distinguishing check.
+
+Built
+- `companies:discover --source=wikidata|gleif --country=XX --limit=N`: manual command (no schedule), SPARQL/LEI search by country, imports with provenance (discovery_source, discovered_at, wikidata_qid/lei). Stops on 429.
+- Companies directory tabs: **Currently hiring** (default) and **All companies**; discovered companies show "not currently hiring" and "discovered via Wikidata/GLEIF" badges.
+- Ambiguity guard in CompanyEnricher: when several entities share the exact name, data is applied only if the website host (+2) or a known country (+1) picks one; otherwise nothing is stored and a `company_enrichment_reviews` row (status pending) holds every candidate for an admin.
+- Admin review queue at /admin/company-reviews (staff only, second in-component guard): "Use this one" applies one entity (one real source request) or "Dismiss" stores nothing.
+
+Real-database verification (jobhunter, 2026-12-02)
+- `companies:discover --source=wikidata --country=EG --limit=5` (one real SPARQL request): 5 companies imported with provenance, e.g. EgyptAir Cargo (Q1319130), discovery_source=wikidata, 0 jobs each.
+- Acceptance check: all 5 absent from Currently hiring (0 overlap with the hiring set), searchable in All companies.
+
+Tests (real MySQL): Pest 241 passed (1286 assertions). New PhaseD2 tests (6): shared name with no distinguishing data goes to review and stores nothing; website-host or country disambiguation auto-applies; GLEIF shared legal name picked by country or review; admin pick applies and resolves; Wikidata discovery imports no-job companies with provenance, visible in All, absent from hiring; GLEIF discovery imports legal entities with LEI. Playwright phaseD2 6 steps (tabs, badges, 403 for candidates, admin queue, dismiss, mobile fit); full E2E regression suite re-run green. Screenshots pD2-*.png (fixture data, test DB).
+
+Limits
+- Discovery is manual only; no scheduled discovery. The Wikidata country query returns what WDQS has: country can be empty when the item lacks a headquarters-country statement.
+
 ## Phase E: Notifications (2026-12-02)
 
 **Built and tested. Email currently goes to the log mailer (MAIL_MAILER=log): messages are written to the server log, not delivered, until the user supplies SMTP account details. The settings page says this.**

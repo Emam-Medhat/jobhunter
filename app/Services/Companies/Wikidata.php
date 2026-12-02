@@ -26,15 +26,18 @@ class Wikidata
         return array_values(array_filter($out, fn ($r) => $r['qid'] !== '' && $r['label'] !== ''));
     }
 
+    /** All candidates whose label matches the company name exactly (ignoring case and punctuation). */
+    public static function matches(string $name): array
+    {
+        $want = self::norm($name);
+
+        return array_values(array_filter(self::search($name), fn ($c) => self::norm($c['label']) === $want));
+    }
+
     /** Picks the candidate whose label matches the company name exactly (ignoring case and punctuation), or null. */
     public static function match(string $name): ?array
     {
-        $want = self::norm($name);
-        foreach (self::search($name) as $c) {
-            if (self::norm($c['label']) === $want) { return $c; }
-        }
-
-        return null;
+        return self::matches($name)[0] ?? null;
     }
 
     /**

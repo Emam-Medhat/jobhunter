@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Company extends Model
 {
-    protected $fillable = ['name', 'normalized_name', 'website', 'country', 'city', 'industry', 'description', 'employee_count', 'founded_year', 'legal_name', 'entity_status', 'wikidata_qid', 'wikidata_enriched_at', 'lei', 'gleif_enriched_at'];
+    protected $fillable = ['name', 'normalized_name', 'website', 'country', 'city', 'industry', 'description', 'employee_count', 'founded_year', 'legal_name', 'entity_status', 'wikidata_qid', 'wikidata_enriched_at', 'lei', 'gleif_enriched_at', 'discovery_source', 'discovered_at'];
 
     protected function casts(): array
     {

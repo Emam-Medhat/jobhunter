@@ -72,6 +72,18 @@ class E2eSeed extends Command
             'wikidata_qid' => 'Q100', 'wikidata_enriched_at' => now(), 'lei' => '529900T8BM49AURSDO55', 'gleif_enriched_at' => now(),
         ])->save();
 
+        // Phase D2 fixtures: a discovered company with no jobs (independent company discovery) and a pending enrichment review.
+        \App\Models\Company::create([
+            'name' => 'Fixture Discovered Holding', 'normalized_name' => \App\Services\Sources\Normalizer::company('Fixture Discovered Holding'),
+            'country' => 'Egypt', 'wikidata_qid' => 'Q999', 'wikidata_enriched_at' => now(),
+            'discovery_source' => 'wikidata', 'discovered_at' => now(),
+        ]);
+        \App\Models\CompanyEnrichmentReview::create([
+            'company_id' => \App\Models\Company::where('normalized_name', 'nile fixture')->first()->id,
+            'source' => 'wikidata', 'status' => 'pending', 'reason' => 'Several entities share this name and nothing distinguishes them (no website, no country).',
+            'candidates' => [['qid' => 'Q111', 'label' => 'Nile Fixture (ship company)', 'country' => 'United Kingdom'], ['qid' => 'Q222', 'label' => 'Nile Fixture', 'country' => 'Egypt']],
+        ]);
+
         // Phase E fixture: one unread database notification for the candidate (mail goes to the log mailer in testing).
         $u->notify(new \App\Notifications\FollowUpDue([['title' => 'Fixture Senior Laravel Engineer', 'company' => 'Gulf Fixture Tech', 'next_action' => 'Send thank-you email', 'due' => '2026-12-01']]));
 

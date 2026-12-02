@@ -89,4 +89,5 @@ Route::middleware(['auth', 'active', 'verified', 'staff'])->prefix('admin')->nam
     Route::get('/ai-usage', AdminAiUsage::class)->name('ai-usage');
     Route::get('/job-intelligence', AdminJobIntel::class)->name('job-intelligence');
     Route::get('/audit-logs', AuditLogs::class)->name('audit');
+    Route::get('/company-reviews', \App\Livewire\Admin\AdminCompanyReviews::class)->name('company-reviews');
 });
