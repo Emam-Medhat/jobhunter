@@ -353,6 +353,15 @@ Limits
 - The schedule entries are registered but only run where cron calls schedule:run; on this server that is not yet set up.
 - No push or SMS channels. No per-job alerts ("tell me when X appears") yet.
 
+## Phase I - Monetisation (plans, subscriptions, invoices) - DONE
+
+- Migration 2026_12_02_140000_phaseI_monetisation: plans, subscriptions, invoices (additive, real DB applied).
+- PlanSeeder: free (0cr/3cvs/ATS-AI only), pro (50cr/10cvs/all), premium (200cr/100cvs/all); all price_cents NULL by design - no final prices, no real payments (per user directive).
+- App\\Services\\Billing\\Billing: planFor (unseeded-safe unrestricted default), allows, maxCvs, assign (cancels previous, grants monthly credits once), issueInvoice, markPaid, void.
+- Enforcement: AiTasks plan-gate before credits; Cvs::saveCv max-CV check.
+- UI: admin /admin/plans + /admin/invoices (Livewire), candidate /plan (MyPlan); nav items added.
+- Tests: tests/Feature/PhaseIBillingTest.php 10 passed (42 assertions); full Pest 273 passed (1453 assertions). E2E phasei 5 steps PASS. Full E2E regression pending (next run).
+
 ## Phase H: Security and reliability (2026-12-02)
 
 **Audit complete with real evidence; backup and restore verified for real. Full detail in docs/SECURITY_AUDIT.md and docs/PRODUCTION_READINESS.md (Implemented / Tested / Production Verified / Blocked).**

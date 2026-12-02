@@ -77,6 +77,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/settings/notifications', \App\Livewire\Candidate\NotificationSettings::class)->name('settings.notifications');
     Route::get('/notifications', \App\Livewire\Candidate\Notifications::class)->name('notifications');
     Route::get('/settings/privacy', Privacy::class)->name('settings.privacy');
+    Route::get('/plan', \App\Livewire\Candidate\MyPlan::class)->name('my-plan');
 });
 
 Route::middleware(['auth', 'active', 'verified', 'staff'])->prefix('admin')->name('admin.')->group(function () {
@@ -96,4 +97,6 @@ Route::middleware(['auth', 'active', 'verified', 'staff'])->prefix('admin')->nam
     Route::get('/failed-jobs', \App\Livewire\Admin\FailedJobs::class)->name('failed-jobs');
     Route::get('/source-health', \App\Livewire\Admin\SourceHealth::class)->name('source-health');
     Route::get('/usage', \App\Livewire\Admin\Usage::class)->name('usage');
+    Route::get('/plans', \App\Livewire\Admin\Plans::class)->name('plans');
+    Route::get('/invoices', \App\Livewire\Admin\Invoices::class)->name('invoices');
 });

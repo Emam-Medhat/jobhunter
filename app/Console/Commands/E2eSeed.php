@@ -84,6 +84,11 @@ class E2eSeed extends Command
             'candidates' => [['qid' => 'Q111', 'label' => 'Nile Fixture (ship company)', 'country' => 'United Kingdom'], ['qid' => 'Q222', 'label' => 'Nile Fixture', 'country' => 'Egypt']],
         ]);
 
+        // Phase I fixtures: plans catalogue, one pro subscription + one open invoice for the candidate (test DB only).
+        $this->call('db:seed', ['--class' => \Database\Seeders\PlanSeeder::class, '--force' => true]);
+        $proSub = \App\Services\Billing\Billing::assign($u, \App\Models\Plan::where('code', 'pro')->first(), \App\Models\User::where('email', 'e2e-admin@example.test')->value('id'));
+        \App\Services\Billing\Billing::issueInvoice($proSub, 'E2E fixture invoice');
+
         // Phase G fixtures: one pending queue job, one failed job, scheduler run history, AI usage, source health metrics (test DB only).
         \Illuminate\Support\Facades\DB::table('jobs_queue')->insert(['queue' => 'default', 'payload' => json_encode(['displayName' => 'App\\Jobs\\FixtureQueuedJob']), 'attempts' => 0, 'created_at' => time() - 600, 'available_at' => time() + 3600]);   // future available_at: the E2E queue worker must not consume this fixture
         \Illuminate\Support\Facades\DB::table('failed_jobs')->insert(['uuid' => (string) \Illuminate\Support\Str::uuid(), 'connection' => 'database', 'queue' => 'default', 'payload' => json_encode(['displayName' => 'App\\Jobs\\FixtureFailedJob']), 'exception' => 'RuntimeException: fixture failure for E2E', 'failed_at' => now()]);

@@ -29,6 +29,11 @@ class Cvs extends Component
     {
         $this->resetErrorBag();
         $this->validate(['file' => 'required|file|max:5120', 'label' => 'nullable|string|max:120']);
+        $max = \App\Services\Billing\Billing::maxCvs(Auth::user());
+        if (Cv::where('user_id', Auth::id())->count() >= $max) {
+            $this->addError('file', "Your plan allows up to {$max} CVs.");
+            return;
+        }
         $cv = CvStore::store(Auth::user(), $this->file, $this->label ?: null);
         AuditLogger::log('cv.uploaded', Auth::user(), ['cv_id' => $cv->id, 'version' => $cv->version]);
         $this->reset(['file', 'label']);

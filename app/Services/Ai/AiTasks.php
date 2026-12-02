@@ -54,6 +54,7 @@ class AiTasks
 
         $today = AiResult::where('user_id', $user->id)->where('created_at', '>=', now()->startOfDay())->whereIn('status', ['queued', 'running', 'ok', 'failed'])->count();
         if ($today >= AnalysisService::dailyLimit()) { throw ValidationException::withMessages(['ai' => 'Daily AI limit reached ('.AnalysisService::dailyLimit().'). Try again tomorrow.']); }
+        if (! \App\Services\Billing\Billing::allows($user, $feature)) { throw ValidationException::withMessages(['ai' => 'Your plan does not include this feature.']); }
         if (! AiCredits::canAfford($user->id, $feature)) { throw ValidationException::withMessages(['ai' => 'Not enough AI credits for this request.']); }
         $base = ['user_id' => $user->id, 'feature' => $feature, 'cv_id' => $cv->id, 'job_id' => $job?->id, 'input_hash' => self::hash($feature, $cv, $job, $extra, $jobIds), 'meta' => ['extra' => $extra, 'job_ids' => $jobIds]];
         if (! AiManager::configured()) { return AiResult::create($base + ['status' => 'not_configured', 'error' => 'AI is not set up on this server yet.']); }

@@ -12,7 +12,7 @@ Status values are only what has been verified. "Built" means the code and tests 
 | F | Market intelligence | Built and tested. See STATUS.md. |
 | G | Admin intelligence (health, queue, scheduler, failed jobs, source health, AI provider health, usage) | Built and tested; scheduler recorder verified with a real schedule:run on jobhunter. Cron entry still needed on the server. See STATUS.md. |
 | H | Security and reliability audit, backup/restore | Closed as audited and tested: docs/SECURITY_AUDIT.md + docs/PRODUCTION_READINESS.md; backup+restore verified for real on a scratch DB. Cron/supervisor/off-site backup still need the server. |
-| I | Monetisation infrastructure (no prices, no real payments) | Planned |
+| I | Monetisation: plans, subscriptions, internal invoicing, credits/limits enforcement | DONE (commit below; prices NULL, no real payments) |
 | J | Global UX (Arabic RTL, dark mode, accessibility) | Planned |
 
 ## Standing rules

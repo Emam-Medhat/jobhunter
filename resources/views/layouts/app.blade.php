@@ -14,13 +14,14 @@
         $item('dashboard', 'Dashboard', 'home'), $item('jobs', 'Jobs', 'briefcase'), $item('matches', 'Recommended jobs', 'star'),
         $item('applications', 'Applications', 'merge'), $item('companies', 'Companies', 'globe', 'companies*'), $item('market', 'Market', 'list'), $item('cvs', 'My CVs', 'file', 'cvs*'), $item('profile', 'My profile', 'user'),
     ];
-    $account = [$item('settings.security', 'Security', 'lock'), $item('settings.notifications', 'Notifications', 'star'), $item('settings.privacy', 'Privacy & data', 'shield')];
+    $account = [$item('settings.security', 'Security', 'lock'), $item('settings.notifications', 'Notifications', 'star'), $item('my-plan', 'My plan', 'star'), $item('settings.privacy', 'Privacy & data', 'shield')];
     $admin = [
         $item('admin.overview', 'Overview', 'grid'), $item('admin.users', 'Users', 'users'), $item('admin.sources', 'Sources', 'globe'),
         $item('admin.credentials', 'Credentials', 'key'), $item('admin.settings', 'System settings', 'sliders'),
         $item('admin.merges', 'Merged jobs', 'merge'), $item('admin.job-intelligence', 'Job intelligence', 'grid'), $item('admin.ai-usage', 'AI usage', 'sliders'), $item('admin.company-reviews', 'Company reviews', 'globe'), $item('admin.audit', 'Audit logs', 'list'),
         $item('admin.health', 'System health', 'grid'), $item('admin.queue', 'Queue', 'list'), $item('admin.scheduler', 'Scheduler', 'list'),
         $item('admin.failed-jobs', 'Failed jobs', 'list'), $item('admin.source-health', 'Source health', 'globe'), $item('admin.usage', 'Usage', 'grid'),
+        $item('admin.plans', 'Plans', 'list'), $item('admin.invoices', 'Invoices', 'list'),
     ];
 @endphp
 <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle menu" data-testid="nav-toggle">
