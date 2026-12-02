@@ -60,7 +60,7 @@ class E2eSeed extends Command
             'salary_min' => 8000, 'salary_max' => 12000, 'salary_currency' => 'USD', 'published_at' => now()->subHours(3),
             'description' => '<p onclick="window.__xss=1">Build <b>great</b> APIs.</p><script>window.__xss=1</script><img src=x onerror="window.__xss=1">']));
         $ing->ingest($gh, $base(102, ['title' => 'Fixture Junior Support Agent', 'company_name' => 'Nile Fixture', 'published_at' => now()->subHours(5)]));
-        $ing->ingest($gh, $base(103, ['title' => 'Fixture Remote Saudi Analyst', 'company_name' => 'Riyadh Fixture', 'location' => 'Remote - Saudi Arabia', 'workplace_type' => 'remote', 'published_at' => now()->subHours(6)]));
+        $ing->ingest($gh, $base(103, ['title' => 'Fixture Remote Saudi Analyst', 'company_name' => 'Riyadh Fixture', 'location' => 'Remote - Saudi Arabia', 'workplace_type' => 'remote', 'description' => '<p>Analyse data for our team. This role is remote within Saudi Arabia only.</p>', 'published_at' => now()->subHours(6)]));
         $ing->ingest($gh, $base(104, ['title' => 'Fixture Unknown Location Clerk', 'company_name' => 'Nowhere Fixture', 'location' => '', 'workplace_type' => 'onsite', 'published_at' => now()->subHours(7)]));
         foreach (range(1, 24) as $i) { $ing->ingest($gh, $base($i, [])); }
 

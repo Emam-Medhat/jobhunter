@@ -93,7 +93,7 @@ try {
     await page.fill('input[type=search]', '');
     await waitCount(page, '27 jobs');
     await page.check('input[aria-label="Remote only"]');
-    await waitCount(page, '1 job'); // only the confirmed Saudi remote; Dubai remote is location_only (Phase A rule)
+    await waitCount(page, '1 job'); // only the explicitly-allowed Saudi remote; Dubai remote is location_only (Phase A rule)
     assert.ok(!(await card(page, 'Fixture Senior Laravel Engineer').isVisible().catch(() => false)));
     await page.uncheck('input[aria-label="Remote only"]');
     await page.getByTestId('gulf-only').uncheck();
@@ -144,6 +144,9 @@ try {
     const body = await page.innerText('main, .content, body');
     assert.match(body, /Published/); assert.match(body, /Source: Greenhouse boards|Greenhouse boards/);
     assert.match(body, /USD 8,000 to 12,000/);
+    assert.ok(await page.getByTestId('eligibility').isVisible()); assert.match(await page.getByTestId('eligibility').innerText(), /not confirmed by the employer/);
+    assert.match(await page.getByTestId('completeness').innerText(), /\/100/); assert.match(await page.getByTestId('quality').innerText(), /\/100/); assert.ok(await page.getByTestId('verified').isVisible());
+    await page.screenshot({ path: shots + '/pA-job-detail.png', fullPage: true });
     assert.equal(await page.locator('[data-testid=sources] a', { hasText: 'View original posting' }).getAttribute('href'), 'https://boards.example.test/fx101');
     assert.match(await page.locator('[data-testid=description]').innerHTML(), /<b>great<\/b>/);
     assert.equal(await page.evaluate(() => window.__xss), undefined);

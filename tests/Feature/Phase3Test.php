@@ -189,7 +189,7 @@ it('USAJOBS needs both key and email before it counts as configured', function (
 
 it('Gulf & Egypt Only keeps the 7 countries and confirmed-eligibility remote jobs, hides unknown and other, deletes nothing', function () {
     foreach (['Egypt', 'Saudi Arabia', 'United Arab Emirates', 'Oman', 'Qatar', 'Kuwait', 'Bahrain'] as $c) { mkjob(['title' => "G $c", 'country' => $c]); }
-    mkjob(['title' => 'Remote UAE', 'country' => 'United Arab Emirates', 'location' => 'Remote - UAE', 'workplace_type' => 'remote']);
+    mkjob(['title' => 'Remote UAE', 'country' => 'United Arab Emirates', 'location' => 'Remote - UAE', 'description' => '<p>This role is remote within the UAE.</p>', 'workplace_type' => 'remote']);
     mkjob(['title' => 'Remote worldwide', 'country' => null, 'city' => null, 'location' => 'Worldwide', 'workplace_type' => 'remote']);
     mkjob(['title' => 'Remote US', 'country' => 'United States', 'city' => null, 'workplace_type' => 'remote']);
     mkjob(['title' => 'Unknown place', 'company_name' => 'Nowhere Co', 'country' => null, 'city' => null, 'location' => '']);

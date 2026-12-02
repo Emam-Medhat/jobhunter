@@ -3,10 +3,10 @@
 use App\Services\Jobs\RemoteEligibility as R;
 
 it('reads an explicit eligible-country restriction as explicit', function () {
-    expect(R::classify('Remote - UAE', 'Join our team.'))->toBe('explicit')
-        ->and(R::classify('Remote, KSA; Remote, UAE', ''))->toBe('explicit')
-        ->and(R::classify('Remote', 'This role is remote within Egypt only.'))->toBe('explicit')
-        ->and(R::classify('Dubai', 'You must be based in the UAE to apply.'))->toBe('explicit');
+    expect(R::classify('Remote - UAE', 'Join our team.'))->toBe('country_mentioned')
+        ->and(R::classify('Remote, KSA; Remote, UAE', ''))->toBe('country_mentioned')
+        ->and(R::classify('Remote', 'This role is remote within Egypt only.'))->toBe('explicit_allowed')
+        ->and(R::classify('Dubai', 'You must be based in the UAE to apply.'))->toBe('explicit_allowed');
 });
 
 it('reads an explicit contradictory restriction as contradicted even when a Gulf place is mentioned', function () {

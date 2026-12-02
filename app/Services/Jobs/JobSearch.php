@@ -51,8 +51,8 @@ class JobSearch
             }
         }
         if ($f['gulf_only']) { $q->whereIn('jobs.country', self::GULF_EGYPT); }
-        // Gulf & Egypt Only + Remote shows only jobs whose posting confirms the remote work is open in the target countries (user decision 2026-12-02).
-        if ($f['gulf_only'] && $f['remote']) { $q->where('jobs.remote_eligibility', 'confirmed_target'); }
+        // Gulf & Egypt Only + Remote shows only jobs whose description explicitly says candidates in the target countries may do the remote work (text reading, not employer-verified; user decision 2026-12-02, narrowed 2026-12-02).
+        if ($f['gulf_only'] && $f['remote']) { $q->where('jobs.remote_eligibility', 'explicit_allowed'); }
         if (isset($f['country'])) { $q->where('jobs.country', $f['country']); }
         if (isset($f['city'])) { $q->where('jobs.city', $f['city']); }
         if ($f['remote']) { $q->where('jobs.workplace_type', 'remote'); }

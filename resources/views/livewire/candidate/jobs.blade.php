@@ -23,7 +23,7 @@
         <button type="button" wire:click="resetFilters">Reset</button>
     </form>
     <p class="muted" data-testid="result-count">{{ $jobs->total() }} {{ \Illuminate\Support\Str::plural('job', $jobs->total()) }}</p>
-    <p class="muted"><small>Country, city and level are inferred from the posting text when the source does not provide them. Salary filters only match jobs that state a salary. "Gulf &amp; Egypt Only" keeps jobs whose location is in one of the seven countries. Combined with Remote only, it shows only jobs whose posting says the remote work is open there. The sources have no eligibility field, so this is read from the posting text: always check the original posting.</small></p>
+    <p class="muted"><small>Country, city and level are inferred from the posting text when the source does not provide them. Salary filters only match jobs that state a salary. "Gulf &amp; Egypt Only" keeps jobs whose location is in one of the seven countries. Combined with Remote only, it shows only jobs whose description explicitly says candidates in those countries may do the remote work. A remote label such as "Remote - UAE" alone is not enough. The sources have no eligibility field, so this is read from the text and is not confirmed by the employer: always check the original posting.</small></p>
     @if($jobs->count())<div class="job-grid">@endif
     @forelse($jobs as $job)
         @php($st = $states[$job->id] ?? null)
