@@ -7,7 +7,15 @@
         @empty<tr><td colspan="10" class="muted">No AI requests recorded yet.</td></tr>@endforelse
     </tbody></table></div></div>
     <div class="card"><h2>Failures by kind</h2>
-        @forelse($errors as $e)<p>{{ $e->provider }}: {{ $e->error_kind }} x {{ $e->n }}</p>@empty<p class="muted">None.</p>@endforelse</div>
+        @forelse($failures as $e)<p>{{ $e->provider }}: {{ $e->error_kind }} x {{ $e->n }}</p>@empty<p class="muted">None.</p>@endforelse</div>
     <div class="card"><h2>Recent requests</h2>
         @forelse($recent as $r)<p>{{ $r->created_at }} · {{ $r->feature }} · {{ $r->provider }} · {{ $r->outcome }}@if($r->error_kind) ({{ $r->error_kind }})@endif @if($r->fallback)· fallback @endif· {{ $r->latency_ms }} ms</p>@empty<p class="muted">None.</p>@endforelse</div>
+    <div class="card" data-testid="ai-features"><h2>Features (30 days)</h2>
+        @forelse($results as $r)<p>{{ \App\Services\Ai\Features\AiFeatures::LABELS[$r->feature] ?? $r->feature }}: {{ $r->n }} requests, {{ $r->ok }} ok, {{ $r->failed }} failed, {{ $r->credits }} credits charged</p>@empty<p class="muted">None.</p>@endforelse</div>
+    <div class="card" data-testid="ai-credits"><h2>AI credits</h2>
+        <p class="muted">Internal balance, not money. Enter a negative number to remove credits.</p>
+        @if($message)<p role="status" class="ok">{{ $message }}</p>@endif
+        <form wire:submit="grant"><label>User email <input type="email" wire:model="grantEmail" aria-label="User email"></label> <label>Credits <input type="number" wire:model="grantAmount" aria-label="Credits"></label> <button type="submit">Apply</button>
+        @error('grantEmail')<p class="error">{{ $message }}</p>@enderror @error('grantAmount')<p class="error">{{ $message }}</p>@enderror</form>
+        @foreach($credits as $c)<p>{{ $c->created_at }} · {{ $c->email }} · {{ $c->delta > 0 ? '+' : '' }}{{ $c->delta }} → {{ $c->balance_after }} · {{ $c->reason }}</p>@endforeach</div>
 </div>

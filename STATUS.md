@@ -204,15 +204,27 @@ Tests: Pest 122 passed, 485 assertions (MySQL). Playwright E2E: 7/7, 8/8, 14/14 
 
 Evidence: additive migration `2026_12_02_040000` applied to the real DB. Jobs 3,689 before and after; checksum over title, description, location, country, salary_min/max/currency and max(updated_at) identical. Backfill `--all` updated 3,689, the next plain run updated 0. Pest 184 passed (932 assertions); Playwright phase3 14, jobs-page 7, admin 8, phase4 10, screens run (desktop and mobile, no overflow).
 
-## Phase B: AI Career (in progress)
+## Phase B: AI Career (2026-12-02)
 
-**B1 done: multi-provider core (2026-12-02)**
-- Existing OpenAI, Anthropic and Gemini adapters were kept (no rebuild). Added in AiManager: a provider chain (active provider, then admin-chosen fallbacks; only providers with a saved key), `complete()` with automatic fallback on any provider failure, `check()` for one named provider.
-- New table `ai_usage_logs` (additive): per attempt provider, model, outcome, error kind, chain position, fallback flag, tokens, latency, estimated cost. No prompts, CV text or keys are stored (tested).
-- Cost tracking: estimated only from per-million-token prices an admin enters on System settings. No prices are built in (they change and were not verified). Calls without a price show "not priced".
-- Admin: fallback and price fields and per-provider "Check with a real request" buttons on /admin/settings; new /admin/ai-usage (30-day totals, failures by kind, recent requests). `php artisan ai:check --provider=` runs one real request.
-- CV analysis and CV optimisation jobs now go through `complete()`, so they get fallback and usage logging.
-- Tests: Pest 191 passed (981 assertions). All provider HTTP in tests is mocked (Http::fake): this proves our chain, fallback, logging and cost code, NOT that any real provider works.
-- **Integration verification status: no provider verified live. No key is saved. `ai:check` on the real DB correctly reports no provider selected. Live verification waits for the user's keys.**
+**Built and tested. NOT verified with any real provider (no key exists on this server).**
 
-**B remaining:** AI reranking of matches, rules-based ATS check, interview prep, answer assistance.
+What exists
+- Multi-provider core: OpenAI, Anthropic and Gemini adapters (kept from Phase 4), provider chain with automatic fallback, per-attempt usage log (tokens, latency, estimated cost; no prompts, CV text or keys), admin fallback/price settings, per-provider real-check buttons and `ai:check --provider=`, /admin/ai-usage (totals, failures, features, credits ledger).
+- Stored, reusable results: table `ai_results` keyed by user, feature and an input hash (CV data, job text, prompt version, optional question). The same input returns the stored answer with no new request and no charge; a changed CV or job gives a new request. Results are private to the user.
+- Credits: internal balance (not money), off by default, admin-set cost per feature, admin adjustments in a ledger. A charge happens only in the same transaction that saves a valid answer, once per result (unique ledger row). Failed, retried, invalid or not-configured requests never charge. Low balance and the daily limit block the request before any provider call.
+- Features: free rules-based ATS readiness check (works now, runs locally, does not simulate any vendor ATS); free local skills-gap list (from our known skill list); AI ATS review, AI skills-gap plan, interview preparation, application assistant (cover letter and optional form answer; text only, nothing is sent or submitted); AI reranking of the user's top 15 matches (never changes the match score). Pages: /jobs/{id}/ai and a card on /matches.
+- Data protection: CV and job text go to the provider only inside a JSON "untrusted data" block under a fixed rules prompt. Answers are validated against a strict schema, extra fields are dropped, tags are stripped, text is length-capped, an invented number in a cover letter refuses the whole answer, a rerank with an unknown or repeated job id is refused. Cover letters flag unfamiliar names.
+- Existing CV analysis and CV optimisation now also go through the chain.
+
+Tests (real MySQL): Pest 210 passed (1098 assertions), including each adapter's success and 401/429/503/bad-JSON handling through the manager, credit rules, reuse, privacy, prompt-injection and validator cases. Playwright phaseb 7 steps (free checks, "AI not set up" path, admin settings, credits grant and overdraw refusal, access control), phase4 10 and admin 8 still pass. **All provider HTTP in tests is mocked. This proves our code paths, not that any real provider works.**
+
+Per-provider verification status
+- OpenAI: not verified live. Needs a key.
+- Anthropic: not verified live. Needs a key.
+- Gemini: not verified live. Needs a key.
+- Resume analysis, AI ATS review, reranking, skills-gap plan, interview prep and application assistant are **not** declared complete until one real provider run succeeds and its output is checked.
+
+Limits
+- Model names are defaults and may need updating when the user picks them. Prices are not built in.
+- Provider health is derived from the usage log (success and failure counts per provider); there is no background pinger, to avoid spending tokens.
+- The concurrent edge: if a balance drops below the cost between request and completion, the answer is saved and charged 0.

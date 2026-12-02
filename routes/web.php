@@ -55,6 +55,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
     Route::get('/jobs', Jobs::class)->name('jobs');
     Route::get('/jobs/{job}', JobDetail::class)->whereNumber('job')->name('jobs.show');
+    Route::get('/jobs/{job}/ai', \App\Livewire\Candidate\JobAi::class)->whereNumber('job')->name('jobs.ai');
     Route::get('/profile', ProfileForm::class)->name('profile');
     Route::get('/matches', \App\Livewire\Candidate\Matches::class)->name('matches');
     Route::get('/cvs', \App\Livewire\Candidate\Cvs::class)->name('cvs');

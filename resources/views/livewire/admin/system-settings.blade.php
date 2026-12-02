@@ -20,6 +20,11 @@
                 <label>{{ $n }} input <input type="number" step="any" min="0" wire:model="prices.{{ $k }}.in" aria-label="{{ $n }} input price"></label>
                 <label>{{ $n }} output <input type="number" step="any" min="0" wire:model="prices.{{ $k }}.out" aria-label="{{ $n }} output price"></label>
             @endforeach
+            <label class="inline"><input type="checkbox" wire:model="creditsOn" aria-label="Use AI credits"> Use internal AI credits (off: nothing is charged or limited by credits)</label>
+            <p class="muted">Credits are an internal balance, not money. A request is charged only after a valid answer is saved: failed requests cost nothing.</p>
+            @foreach(\App\Services\Ai\AiCredits::FEATURES as $f => $d)
+                <label>{{ \App\Services\Ai\Features\AiFeatures::LABELS[$f] }} costs <input type="number" min="0" max="1000" wire:model="creditCosts.{{ $f }}" aria-label="Credits {{ $f }}"> credits</label>
+            @endforeach
             <label>AI analyses per user per day <input type="number" min="0" max="100" wire:model="dailyLimit" aria-label="Daily limit"></label>
             @error('models.*')<p class="error">{{ $message }}</p>@enderror
         </fieldset>

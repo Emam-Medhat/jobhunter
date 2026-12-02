@@ -27,7 +27,7 @@
         @endforeach
         @if($records->count() > 1)<p class="muted">Listed by {{ $records->count() }} sources and shown once.</p>@endif
     </section>
-    <p><a href="{{ route('jobs.tailor', $job) }}" data-testid="tailor-for-job">Tailor my CV for this job</a></p>
+    <p><a href="{{ route('jobs.tailor', $job) }}" data-testid="tailor-for-job">Tailor my CV for this job</a> &middot; <a href="{{ route('jobs.ai', $job) }}" data-testid="ai-tools">AI career tools</a></p>
     <p class="actions">
         <button type="button" wire:click="toggle('saved')" data-action="saved" aria-pressed="{{ $state?->saved ? 'true' : 'false' }}">{{ $state?->saved ? 'Saved' : 'Save' }}</button>
         <button type="button" wire:click="toggle('favorite')" data-action="favorite" aria-pressed="{{ $state?->favorite ? 'true' : 'false' }}">{{ $state?->favorite ? 'Favorited' : 'Favorite' }}</button>

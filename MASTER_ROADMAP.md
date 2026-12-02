@@ -1,0 +1,31 @@
+# Master roadmap
+
+Status values are only what has been verified. "Built" means the code and tests exist; "verified live" means a real external call succeeded and its result was stored.
+
+| Phase | Area | Status |
+|---|---|---|
+| A | Job Intelligence | Closed, commit 4276432 (approved). |
+| B | AI Career | Built, awaiting live provider verification. See STATUS.md. |
+| C | Applications (kanban) | Next |
+| D | Companies directory (Wikidata, GLEIF; OpenCorporates report only) | Planned |
+| E | Notifications (log mailer; SMTP waits for account details) | Planned |
+| F | Market intelligence | Planned |
+| G | Admin (monitoring, failed jobs UI) | Planned |
+| H | Security and reliability (backup/restore, rate limiters, 2FA recovery) | Planned |
+| I | Monetisation infrastructure (no prices, no real payments) | Planned |
+| J | Global UX (Arabic RTL, dark mode, accessibility) | Planned |
+
+## Standing rules
+- Additive migrations only. No jobs deleted. All sources disabled by default.
+- No mock counts as proof of a real integration. Real MySQL tests. STATUS.md updated and one commit per phase.
+- No paid or destructive action without the user's approval. No real payments before approval.
+
+## Needs the user's action
+- AI provider keys (/admin/credentials) and provider choice (/admin/settings); then run the check button or `php artisan ai:check --provider=<name>`.
+- AI prices per million tokens (from each provider's own price page) if cost estimates are wanted.
+- SMTP account details (Phase E).
+- Review config/fx.php rates, or choose a rate provider.
+- Review the 14 global Greenhouse/Lever boards.
+- USAJOBS and Jooble keys.
+- OpenCorporates decision after the cost/licence/coverage report.
+- Plan prices, payment provider and any live payment approval (Phase I).
