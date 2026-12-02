@@ -75,6 +75,9 @@ class E2eSeed extends Command
         // Phase E fixture: one unread database notification for the candidate (mail goes to the log mailer in testing).
         $u->notify(new \App\Notifications\FollowUpDue([['title' => 'Fixture Senior Laravel Engineer', 'company' => 'Gulf Fixture Tech', 'next_action' => 'Send thank-you email', 'due' => '2026-12-01']]));
 
+        // Phase F fixture: a real snapshot computed from the fixture jobs (no external calls).
+        \App\Services\Market\MarketStats::snapshot();
+
         $this->info('E2E fixtures ready (fake HTTP, test DB).');
 
         return self::SUCCESS;

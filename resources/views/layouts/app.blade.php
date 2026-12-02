@@ -12,7 +12,7 @@
     $item = fn ($route, $label, $icon, $match = null) => ['route' => $route, 'label' => $label, 'icon' => $icon, 'match' => $match ?? $route];
     $main = [
         $item('dashboard', 'Dashboard', 'home'), $item('jobs', 'Jobs', 'briefcase'), $item('matches', 'Recommended jobs', 'star'),
-        $item('applications', 'Applications', 'merge'), $item('companies', 'Companies', 'globe', 'companies*'), $item('cvs', 'My CVs', 'file', 'cvs*'), $item('profile', 'My profile', 'user'),
+        $item('applications', 'Applications', 'merge'), $item('companies', 'Companies', 'globe', 'companies*'), $item('market', 'Market', 'list'), $item('cvs', 'My CVs', 'file', 'cvs*'), $item('profile', 'My profile', 'user'),
     ];
     $account = [$item('settings.security', 'Security', 'lock'), $item('settings.notifications', 'Notifications', 'star'), $item('settings.privacy', 'Privacy & data', 'shield')];
     $admin = [

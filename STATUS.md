@@ -294,3 +294,21 @@ Limits
 - Email is not delivered: MAIL_MAILER=log until the user supplies SMTP details (host, port, username, from address; the password goes in /admin/credentials, never in chat).
 - The schedule entries are registered but only run where cron calls schedule:run; on this server that is not yet set up.
 - No push or SMS channels. No per-job alerts ("tell me when X appears") yet.
+
+## Phase F: Market intelligence (2026-12-02)
+
+**Built and tested. Every figure is a count or average over our own jobs table; no external calls, no AI.**
+
+What exists
+- Table `market_snapshots` (additive migration 2026_12_02_100000): active job count, payload, computed_at.
+- MarketStats: overview (jobs by country, workplace-type share, companies with most open roles, new jobs per week for the last 4 weeks, counting discoveries including now-expired jobs), skills demand (active job texts naming each known skill, using the exact same Text::skills extraction the matching and skills-gap features use), salary benchmarks per normalized title (stated-period USD estimates only, titles with fewer than 2 such jobs excluded).
+- `market:snapshot` command stores a snapshot. Page /market renders the latest snapshot: overview cards, skills table, salary table or an honest "not enough salary data yet". Admin-only "Compute snapshot now" button (candidate gets 403).
+
+Real-DB verification: migration applied; market:snapshot on the real DB computed snapshot #1 from 3,689 active jobs: 25 skills (top: aws 940, gcp 844, go 510, sql 466, git 358), countries led by India 109, Canada 105, Egypt 51, Brazil 51, Cyprus 48. Salary benchmarks: 0, verified correct, because no normalized title has 2 or more jobs with a stated period and salary (the most common case is 1). The page shows "Not enough salary data yet" rather than inventing numbers.
+
+Tests (real MySQL): Pest 235 passed (1247 assertions). New Phase F tests: snapshot counts (countries, workplace, companies, weekly new including expired discoveries), skills demand through the real extraction, salary benchmark rules (min-2-per-title, real min/median/max through the model's salary derivation from stated salary + period text), page rendering, admin compute vs candidate 403, command, guest redirect. Playwright phasef 4 steps (snapshot rendering, mobile fit, admin compute button, guest redirect); screens desktop+mobile no overflow with /market added. Screenshots pF-market.png, pF-market-mobile.png (E2E fixture data, test DB).
+
+Limits
+- Snapshots are on demand; no schedule is registered yet (a weekly schedule can be added once the user wants trend lines).
+- Salary benchmarks need more salary-stating jobs before they separate titles.
+- Skills demand reflects our sources' current mix (all sources are disabled; the 3,689 jobs came from the initial import).

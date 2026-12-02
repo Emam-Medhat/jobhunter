@@ -9,7 +9,7 @@ Status values are only what has been verified. "Built" means the code and tests 
 | C | Applications (kanban) | Built and tested. See STATUS.md. |
 | D | Companies directory (Wikidata, GLEIF; OpenCorporates report only) | Built; Wikidata + GLEIF verified with real fetches. OpenCorporates report ready, decision open. |
 | E | Notifications (log mailer; SMTP waits for account details) | Built and tested. Email delivery awaits SMTP details. |
-| F | Market intelligence | Planned |
+| F | Market intelligence | Built and tested. See STATUS.md. |
 | G | Admin (monitoring, failed jobs UI) | Planned |
 | H | Security and reliability (backup/restore, rate limiters, 2FA recovery) | Planned |
 | I | Monetisation infrastructure (no prices, no real payments) | Planned |

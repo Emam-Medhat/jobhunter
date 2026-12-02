@@ -59,6 +59,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/applications', \App\Livewire\Candidate\Applications::class)->name('applications');
     Route::get('/companies', \App\Livewire\Candidate\Companies::class)->name('companies');
     Route::get('/companies/{company}', \App\Livewire\Candidate\CompanyDetail::class)->whereNumber('company')->name('companies.show');
+    Route::get('/market', \App\Livewire\Candidate\Market::class)->name('market');
     Route::get('/profile', ProfileForm::class)->name('profile');
     Route::get('/matches', \App\Livewire\Candidate\Matches::class)->name('matches');
     Route::get('/cvs', \App\Livewire\Candidate\Cvs::class)->name('cvs');
