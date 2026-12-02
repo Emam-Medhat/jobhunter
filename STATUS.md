@@ -203,3 +203,16 @@ Tests: Pest 122 passed, 485 assertions (MySQL). Playwright E2E: 7/7, 8/8, 14/14 
 5. **Job details** show completeness, quality, salary as stated with period, USD estimate with rate source/date, eligibility with evidence, and last verified.
 
 Evidence: additive migration `2026_12_02_040000` applied to the real DB. Jobs 3,689 before and after; checksum over title, description, location, country, salary_min/max/currency and max(updated_at) identical. Backfill `--all` updated 3,689, the next plain run updated 0. Pest 184 passed (932 assertions); Playwright phase3 14, jobs-page 7, admin 8, phase4 10, screens run (desktop and mobile, no overflow).
+
+## Phase B: AI Career (in progress)
+
+**B1 done: multi-provider core (2026-12-02)**
+- Existing OpenAI, Anthropic and Gemini adapters were kept (no rebuild). Added in AiManager: a provider chain (active provider, then admin-chosen fallbacks; only providers with a saved key), `complete()` with automatic fallback on any provider failure, `check()` for one named provider.
+- New table `ai_usage_logs` (additive): per attempt provider, model, outcome, error kind, chain position, fallback flag, tokens, latency, estimated cost. No prompts, CV text or keys are stored (tested).
+- Cost tracking: estimated only from per-million-token prices an admin enters on System settings. No prices are built in (they change and were not verified). Calls without a price show "not priced".
+- Admin: fallback and price fields and per-provider "Check with a real request" buttons on /admin/settings; new /admin/ai-usage (30-day totals, failures by kind, recent requests). `php artisan ai:check --provider=` runs one real request.
+- CV analysis and CV optimisation jobs now go through `complete()`, so they get fallback and usage logging.
+- Tests: Pest 191 passed (981 assertions). All provider HTTP in tests is mocked (Http::fake): this proves our chain, fallback, logging and cost code, NOT that any real provider works.
+- **Integration verification status: no provider verified live. No key is saved. `ai:check` on the real DB correctly reports no provider selected. Live verification waits for the user's keys.**
+
+**B remaining:** AI reranking of matches, rules-based ATS check, interview prep, answer assistance.

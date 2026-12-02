@@ -29,9 +29,8 @@ class OptimizeCv implements ShouldQueue
         if (! $o || in_array($o->status, ['ready', 'failed', 'not_configured', 'approved', 'rejected'], true) || ! $o->cv?->parsed) { return; }
         $o->forceFill(['status' => 'running'])->save();
         try {
-            $p = AiManager::provider();
-            $o->forceFill(['provider' => $p->name(), 'model' => AiManager::selected() ? AiManager::model($p->name()) : null])->save();
-            $res = $p->completeJson(Optimizer::system(), Optimizer::userPrompt($o->cv, $o->job));
+            $res = AiManager::complete('cv_optimize', $o->cv->user_id, Optimizer::system(), Optimizer::userPrompt($o->cv, $o->job));
+            $o->forceFill(['provider' => $res['provider'], 'model' => $res['model']])->save();
             [$changes, $kw] = Optimizer::buildChanges($o->cv, $res['json']);
             $o->forceFill(['status' => 'ready', 'changes' => $changes, 'suggested_keywords' => $kw, 'error' => null])->save();
         } catch (AiException $e) {

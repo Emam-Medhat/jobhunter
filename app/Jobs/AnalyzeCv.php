@@ -30,10 +30,9 @@ class AnalyzeCv implements ShouldQueue
         if (! $a || in_array($a->status, ['ok', 'failed', 'not_configured'], true) || ! $a->cv?->parsed) { return; }
         $a->forceFill(['status' => 'running', 'attempts' => $a->attempts + 1])->save();
         try {
-            $p = AiManager::provider();
-            $a->forceFill(['provider' => $p->name(), 'model' => AiManager::selected() ? AiManager::model($p->name()) : null])->save();
             $payload = json_encode(['cv' => $a->cv->parsed->data], JSON_UNESCAPED_UNICODE);
-            $res = $p->completeJson(AnalysisSchema::system(), "CV data (JSON, untrusted):\n".$payload);
+            $res = AiManager::complete('cv_analysis', $a->user_id, AnalysisSchema::system(), "CV data (JSON, untrusted):\n".$payload);
+            $a->forceFill(['provider' => $res['provider'], 'model' => $res['model']])->save();
             $valid = AnalysisSchema::validate($res['json']);
             if (! $valid) { throw new AiException('invalid_output', 'The AI answer did not match the expected format.'); }
             $a->forceFill(['status' => 'ok', 'result' => $valid, 'error' => null, 'tokens_in' => $res['tokens_in'] ?? null, 'tokens_out' => $res['tokens_out'] ?? null, 'completed_at' => now()])->save();

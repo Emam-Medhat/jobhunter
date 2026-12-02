@@ -11,6 +11,15 @@
             @foreach(['openai' => 'OpenAI', 'anthropic' => 'Anthropic', 'gemini' => 'Gemini'] as $k => $n)
                 <label>{{ $n }} model <input type="text" wire:model="models.{{ $k }}" aria-label="{{ $n }} model"> <span class="muted">key: {{ $keys[$k] ? 'saved' : 'not set' }}</span></label>
             @endforeach
+            <p class="muted">Fallback order: if the active provider fails, the next one ticked here is tried. A provider is used only if its key is saved.</p>
+            @foreach(['openai' => 'OpenAI', 'anthropic' => 'Anthropic', 'gemini' => 'Gemini'] as $k => $n)
+                <label class="inline"><input type="checkbox" value="{{ $k }}" wire:model="fallback" aria-label="Fallback {{ $n }}"> {{ $n }} as fallback</label>
+            @endforeach
+            <p class="muted">Price per million tokens in USD, from the provider's own price page. Leave empty if unknown: costs then show as "not priced". No prices are built in.</p>
+            @foreach(['openai' => 'OpenAI', 'anthropic' => 'Anthropic', 'gemini' => 'Gemini'] as $k => $n)
+                <label>{{ $n }} input <input type="number" step="any" min="0" wire:model="prices.{{ $k }}.in" aria-label="{{ $n }} input price"></label>
+                <label>{{ $n }} output <input type="number" step="any" min="0" wire:model="prices.{{ $k }}.out" aria-label="{{ $n }} output price"></label>
+            @endforeach
             <label>AI analyses per user per day <input type="number" min="0" max="100" wire:model="dailyLimit" aria-label="Daily limit"></label>
             @error('models.*')<p class="error">{{ $message }}</p>@enderror
         </fieldset>
@@ -23,4 +32,12 @@
         </fieldset>
         <button type="submit">Save settings</button>
     </form>
+    <section class="card"><h2>Check a provider with a real request</h2>
+        <p class="muted">Sends one tiny fixed prompt (no user data) and uses a few tokens. A provider counts as working only after this succeeds.</p>
+        @foreach(['openai' => 'OpenAI', 'anthropic' => 'Anthropic', 'gemini' => 'Gemini'] as $k => $n)
+            <button type="button" wire:click="check('{{ $k }}')" @disabled(! $keys[$k]) data-testid="check-{{ $k }}">Check {{ $n }}</button>
+        @endforeach
+        @if($checkResult)<p role="status" data-testid="check-result">{{ $checkResult }}</p>@endif
+        <p><a href="{{ route('admin.ai-usage') }}">AI usage and cost</a></p>
+    </section>
 </div>

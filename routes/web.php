@@ -3,6 +3,7 @@
 use App\Livewire\Admin\AuditLogs;
 use App\Livewire\Admin\Credentials as AdminCredentials;
 use App\Livewire\Admin\Merges as AdminMerges;
+use App\Livewire\Admin\AiUsage as AdminAiUsage;
 use App\Livewire\Admin\JobIntelligence as AdminJobIntel;
 use App\Livewire\Admin\Overview;
 use App\Livewire\Admin\Sources as AdminSources;
@@ -78,6 +79,7 @@ Route::middleware(['auth', 'active', 'verified', 'staff'])->prefix('admin')->nam
     Route::get('/credentials', AdminCredentials::class)->name('credentials');
     Route::get('/settings', \App\Livewire\Admin\SystemSettings::class)->name('settings');
     Route::get('/merges', AdminMerges::class)->name('merges');
+    Route::get('/ai-usage', AdminAiUsage::class)->name('ai-usage');
     Route::get('/job-intelligence', AdminJobIntel::class)->name('job-intelligence');
     Route::get('/audit-logs', AuditLogs::class)->name('audit');
 });

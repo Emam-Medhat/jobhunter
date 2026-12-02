@@ -12,22 +12,22 @@ use Illuminate\Console\Command;
  */
 class AiCheck extends Command
 {
-    protected $signature = 'ai:check';
+    protected $signature = 'ai:check {--provider= : openai, anthropic or gemini (default: the selected provider)}';
     protected $description = 'Send one tiny fixed request to the configured AI provider to verify real connectivity';
 
     public function handle(): int
     {
-        if (! AiManager::configured()) {
-            $this->error('No AI provider is configured. Enter a key on /admin/credentials and choose the provider on /admin/settings.');
+        $p = $this->option('provider') ?: AiManager::selected();
+        if (! $p || ! isset(AiManager::PROVIDERS[$p])) {
+            $this->error('No provider selected. Enter a key on /admin/credentials, choose the provider on /admin/settings, or pass --provider=.');
 
             return self::FAILURE;
         }
-        $p = AiManager::selected();
         $this->line("Provider: $p, model: ".AiManager::model($p));
         try {
-            $r = AiManager::provider()->completeJson('Reply with a JSON object only.', 'Return {"ok": true}.');
+            $r = AiManager::check($p);
         } catch (AiException $e) {
-            $this->error('FAILED ('.$e->getCode().'): '.$e->getMessage());
+            $this->error('FAILED ('.$e->kind.'): '.$e->getMessage());
 
             return self::FAILURE;
         }
