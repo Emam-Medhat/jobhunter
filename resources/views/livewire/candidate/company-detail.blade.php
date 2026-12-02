@@ -1,0 +1,48 @@
+<div>
+    <p><a href="{{ route('companies') }}">&larr; All companies</a></p>
+    <h1>{{ $company->name }}</h1>
+    @if($message)<p role="status" class="notice" data-testid="company-message">{{ $message }}</p>@endif
+
+    <section class="card" data-testid="company-profile">
+        <h2>Profile</h2>
+        <dl style="display:grid;grid-template-columns:max-content 1fr;gap:4px 16px">
+            @if($company->legal_name)<dt class="muted">Legal name</dt><dd>{{ $company->legal_name }}</dd>@endif
+            @if($company->country)<dt class="muted">Country</dt><dd>{{ $company->country }}</dd>@endif
+            @if($company->city)<dt class="muted">City</dt><dd>{{ $company->city }}</dd>@endif
+            @if($company->industry)<dt class="muted">Industry</dt><dd>{{ $company->industry }}</dd>@endif
+            @if($company->employee_count)<dt class="muted">Employees</dt><dd>{{ number_format($company->employee_count) }}</dd>@endif
+            @if($company->founded_year)<dt class="muted">Founded</dt><dd>{{ $company->founded_year }}</dd>@endif
+            @if($company->entity_status)<dt class="muted">Registration status</dt><dd>{{ $company->entity_status }}</dd>@endif
+            @if($company->website)<dt class="muted">Website</dt><dd><a href="{{ $company->website }}" target="_blank" rel="noopener noreferrer nofollow">{{ $company->website }}</a></dd>@endif
+            @if($company->description)<dt class="muted">About</dt><dd>{{ $company->description }}</dd>@endif
+        </dl>
+        @if(!$company->wikidata_qid && !$company->lei && !$company->country && !$company->website)
+            <p class="muted">No profile data yet. Profiles are filled from Wikidata and GLEIF only when the name matches exactly.</p>
+        @endif
+        <p class="muted">
+            Sources:
+            @if($company->wikidata_qid)<a href="https://www.wikidata.org/wiki/{{ $company->wikidata_qid }}" target="_blank" rel="noopener noreferrer">Wikidata {{ $company->wikidata_qid }}</a> (CC0), checked {{ $company->wikidata_enriched_at?->toDayDateTimeString() }}@else Wikidata: not checked @endif
+            ·
+            @if($company->lei)<a href="https://search.gleif.org/#/record/{{ $company->lei }}" target="_blank" rel="noopener noreferrer">GLEIF LEI {{ $company->lei }}</a> (CC0), checked {{ $company->gleif_enriched_at?->toDayDateTimeString() }}@else GLEIF: not checked @endif
+        </p>
+        @if($isAdmin)
+            <p data-testid="admin-lookup">
+                <button type="button" wire:click="lookup('wikidata')" data-testid="lookup-wikidata">Look up in Wikidata</button>
+                <button type="button" wire:click="lookup('gleif')" data-testid="lookup-gleif">Look up in GLEIF</button>
+                <span class="muted">Makes one real request to the chosen public API.</span>
+            </p>
+        @endif
+    </section>
+
+    <section data-testid="company-jobs">
+        <h2>Open jobs at {{ $company->name }} ({{ $jobs->count() }})</h2>
+        @forelse($jobs as $j)
+            <article class="card" style="margin-bottom:10px">
+                <h3 style="margin:0"><a href="{{ route('jobs.show', $j) }}">{{ $j->title }}</a></h3>
+                <p class="muted" style="margin:4px 0 0">{{ $j->location ?: 'Location not stated' }} · {{ ucfirst($j->workplace_type ?? 'onsite') }}@if($j->published_at) · posted {{ $j->published_at->diffForHumans() }}@endif</p>
+            </article>
+        @empty
+            <p class="muted">No open jobs from this company right now.</p>
+        @endforelse
+    </section>
+</div>

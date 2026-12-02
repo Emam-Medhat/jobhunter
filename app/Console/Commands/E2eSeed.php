@@ -64,6 +64,14 @@ class E2eSeed extends Command
         $ing->ingest($gh, $base(104, ['title' => 'Fixture Unknown Location Clerk', 'company_name' => 'Nowhere Fixture', 'location' => '', 'workplace_type' => 'onsite', 'published_at' => now()->subHours(7)]));
         foreach (range(1, 24) as $i) { $ing->ingest($gh, $base($i, [])); }
 
+        // Phase D fixture: a pre-enriched company profile (fixture values, test DB only; no real API call is made in E2E).
+        \App\Models\Company::where('normalized_name', 'gulf fixture tech')->first()?->forceFill([
+            'country' => 'United Arab Emirates', 'city' => 'Dubai', 'industry' => 'software industry', 'website' => 'https://gulf-fixture.example',
+            'description' => 'fixture software company', 'employee_count' => 250, 'founded_year' => 2018,
+            'legal_name' => 'Gulf Fixture Tech LLC', 'entity_status' => 'ISSUED',
+            'wikidata_qid' => 'Q100', 'wikidata_enriched_at' => now(), 'lei' => '529900T8BM49AURSDO55', 'gleif_enriched_at' => now(),
+        ])->save();
+
         $this->info('E2E fixtures ready (fake HTTP, test DB).');
 
         return self::SUCCESS;

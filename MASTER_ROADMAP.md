@@ -7,7 +7,7 @@ Status values are only what has been verified. "Built" means the code and tests 
 | A | Job Intelligence | Closed, commit 4276432 (approved). |
 | B | AI Career | Built, awaiting live provider verification. See STATUS.md. |
 | C | Applications (kanban) | Built and tested. See STATUS.md. |
-| D | Companies directory (Wikidata, GLEIF; OpenCorporates report only) | Planned |
+| D | Companies directory (Wikidata, GLEIF; OpenCorporates report only) | Built; Wikidata + GLEIF verified with real fetches. OpenCorporates report ready, decision open. |
 | E | Notifications (log mailer; SMTP waits for account details) | Planned |
 | F | Market intelligence | Planned |
 | G | Admin (monitoring, failed jobs UI) | Planned |
@@ -27,5 +27,5 @@ Status values are only what has been verified. "Built" means the code and tests 
 - Review config/fx.php rates, or choose a rate provider.
 - Review the 14 global Greenhouse/Lever boards.
 - USAJOBS and Jooble keys.
-- OpenCorporates decision after the cost/licence/coverage report.
+- OpenCorporates decision: report is ready at docs/OPENCORPORATES_REPORT.md (recommendation: do not subscribe).
 - Plan prices, payment provider and any live payment approval (Phase I).

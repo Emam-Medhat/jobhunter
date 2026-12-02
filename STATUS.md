@@ -249,3 +249,30 @@ Limits
 - No drag and drop; the stage select does the moving.
 - No reminders are sent for due follow-ups yet; that is Phase E (notifications).
 - No import from email or calendar.
+
+## Phase D: Companies directory (2026-12-02)
+
+**Built and tested. Wikidata and GLEIF integrations verified with real fetches that wrote real rows (3 companies, 2026-12-02, evidence below).**
+
+Licence verification first, as agreed
+- GLEIF: LEI Data Terms of Use, section II.3: "The data available through the Access Service are provided under the CC0 licence" (https://www.gleif.org/en/meta/lei-data-terms-of-use). Verified by reading the page on 2026-12-02.
+- Wikidata: CC0 (https://www.wikidata.org/wiki/Wikidata:Copyright).
+- Both pages still show source attribution links on every company profile anyway.
+
+What exists
+- Companies table extended (additive migration 2026_12_02_080000): country, city, industry, description, employee_count, founded_year, legal_name, entity_status, wikidata_qid (+checked-at), lei (+checked-at).
+- Wikidata client (wbsearchentities + wbgetentities, descriptive User-Agent): only an exact label match (case/punctuation-insensitive) is accepted, so we never attach the wrong company. GLEIF client (public lei-records API, keyless): the legal name must match after stripping legal suffixes (LLC, Inc, GmbH...). A fuzzy or partial match stores nothing.
+- CompanyEnricher fills EMPTY fields only, in a transaction; 429 raises RateLimitedException and stores nothing (shared SourceHttp rule: 429 is never retried, Retry-After is surfaced).
+- /companies directory (job counts, country, badges, search) and /companies/{id} (profile, per-source attribution with links and check dates, open jobs). Admin-only "Look up in Wikidata / GLEIF" buttons make one real request each.
+- `companies:enrich --source=both --limit=N` manual command (never scheduled; 1s pause between companies; stops on 429).
+
+Real verification (not mocked): `companies:enrich --limit=3 --source=both` against the real APIs on the real DB. Stored: Databricks (Wikidata Q18350420: website, US, San Francisco, software industry, 4000 employees, 2013; GLEIF LEI 984500E549A1FDC76F73, ACTIVE), MongoDB (Q1165204: website, 2009; LEI 549300TPTG69WKWE1Z37, US, Wilmington, ACTIVE), Datadog (Q16248637: US, New York City, IT performance management, 2010; LEI 549300F6JNO0KRPO1K63, ACTIVE). All other companies are not enriched yet; enrichment only ever runs on demand.
+
+Tests (real MySQL): Pest 222 passed (1184 assertions). New Phase D tests: Wikidata parse + exact-match rule + empty-only fill + 'already' skip, GLEIF parse + suffix-insensitive match, 429 stores nothing, directory and detail rendering with attribution and open jobs (expired jobs excluded), candidate 403 on admin lookup buttons, admin lookup writes with exactly 3 HTTP requests, guest redirect. All provider HTTP in tests is mocked; the live proof is the real run above. Playwright phased 6 steps (directory, search, detail + attribution + access control, admin buttons, mobile fit, guest redirect); screens desktop+mobile no overflow, /companies added. Screenshots pD-company.png, pD-companies-mobile.png, ui-desktop-companies.png (E2E fixture data, test DB).
+
+OpenCorporates: report only, at docs/OPENCORPORATES_REPORT.md. Terms read 2026-12-02: free use is personal-only or journalists/NGOs/academics; a commercial platform needs a paid plan (Essentials £2,250/yr, 500 calls/mo). Recommendation: do not subscribe; CC0 sources cover the need. Decision left to the user.
+
+Limits
+- Enrichment is exact-match only, so many companies will never match (startups, spelling variants). That is deliberate: no wrong data beats more data.
+- No scheduled re-verification; profiles go stale until someone re-runs the command.
+- GLEIF city/country come from the legal address, which can be a registered agent's address, not the real HQ.
