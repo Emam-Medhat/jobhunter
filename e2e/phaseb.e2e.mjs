@@ -76,7 +76,9 @@ try {
     await page.waitForSelector('text=is now 5');
     await page.fill('input[aria-label="Credits"]', '-9'); await page.click('button:has-text("Apply")');
     await page.waitForSelector('text=cannot go below 0');
-    assert.match(await page.getByTestId('ai-usage-table').innerText(), /No AI requests recorded yet/);
+    // The Phase G E2E fixture seeds one failed gemini call; the table must render it with its honest "not priced" marker.
+    assert.match(await page.getByTestId('ai-usage-table').innerText(), /gemini/);
+    assert.match(await page.getByTestId('ai-usage-table').innerText(), /not priced/);
     await page.screenshot({ path: shots + '/pB-ai-usage.png', fullPage: true });
   });
   assert.deepEqual(errors, []);

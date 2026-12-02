@@ -10,7 +10,7 @@ Status values are only what has been verified. "Built" means the code and tests 
 | D | Companies directory + independent discovery (Wikidata, GLEIF; OpenCorporates report only) | Closed: directory, enrichment with shared-name review guard, and independent discovery verified with real fetches (5 no-job EG companies imported with provenance). OpenCorporates report ready, decision open. |
 | E | Notifications (log mailer; SMTP waits for account details) | Built and tested. Email delivery awaits SMTP details. |
 | F | Market intelligence | Built and tested. See STATUS.md. |
-| G | Admin (monitoring, failed jobs UI) | Planned |
+| G | Admin intelligence (health, queue, scheduler, failed jobs, source health, AI provider health, usage) | Built and tested; scheduler recorder verified with a real schedule:run on jobhunter. Cron entry still needed on the server. See STATUS.md. |
 | H | Security and reliability (backup/restore, rate limiters, 2FA recovery) | Planned |
 | I | Monetisation infrastructure (no prices, no real payments) | Planned |
 | J | Global UX (Arabic RTL, dark mode, accessibility) | Planned |
@@ -27,5 +27,6 @@ Status values are only what has been verified. "Built" means the code and tests 
 - Review config/fx.php rates, or choose a rate provider.
 - Review the 14 global Greenhouse/Lever boards.
 - USAJOBS and Jooble keys.
-- OpenCorporates decision: report is ready at docs/OPENCORPORATES_REPORT.md (recommendation: do not subscribe).
+- OpenCorporates: officially deferred by the user (2026-12-02, Telegram 47579301); no subscription, no paid calls.
+- Cron entry on the server (`* * * * * php artisan schedule:run`) so the registered schedule actually fires (Phase G).
 - Plan prices, payment provider and any live payment approval (Phase I).

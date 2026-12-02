@@ -6,6 +6,8 @@
             <td>{{ $r->cost === null ? 'not priced' : number_format($r->cost, 4) }}@if($r->unpriced > 0 && $r->cost !== null) <small class="muted">({{ $r->unpriced }} calls not priced)</small>@endif</td></tr>
         @empty<tr><td colspan="10" class="muted">No AI requests recorded yet.</td></tr>@endforelse
     </tbody></table></div></div>
+    <div class="card" data-testid="ai-provider-health"><h2>Provider health (most recent call)</h2>
+        @forelse($providerHealth as $provider => $r)<p>{{ $provider }}: last call {{ $r->created_at }} · {{ $r->outcome }}@if($r->error_kind) ({{ $r->error_kind }})@endif · {{ $r->latency_ms }} ms</p>@empty<p class="muted">No AI requests recorded yet; providers are unverified until real keys are entered and ai:check runs.</p>@endforelse</div>
     <div class="card"><h2>Failures by kind</h2>
         @forelse($failures as $e)<p>{{ $e->provider }}: {{ $e->error_kind }} x {{ $e->n }}</p>@empty<p class="muted">None.</p>@endforelse</div>
     <div class="card"><h2>Recent requests</h2>

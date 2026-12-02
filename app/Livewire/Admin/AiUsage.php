@@ -39,6 +39,10 @@ class AiUsage extends Component
         $credits = DB::table('ai_credit_ledger')->join('users', 'users.id', '=', 'ai_credit_ledger.user_id')->orderByDesc('ai_credit_ledger.id')->limit(15)->get(['users.email', 'delta', 'balance_after', 'reason', 'ai_credit_ledger.created_at']);
         $results = DB::table('ai_results')->where('created_at', '>=', $since)->groupBy('feature')->selectRaw("feature, COUNT(*) n, SUM(status='ok') ok, SUM(status='failed') failed, SUM(credits_charged) credits")->get();
 
-        return view('livewire.admin.ai-usage', ['credits' => $credits, 'results' => $results, 'rows' => $rows, 'failures' => $errors, 'recent' => $recent]);
+        // Provider health: the most recent call per provider with its outcome (Phase G).
+        $lastByProvider = DB::table('ai_usage_logs')->selectRaw('provider, MAX(id) last_id')->groupBy('provider')->pluck('last_id', 'provider');
+        $providerHealth = DB::table('ai_usage_logs')->whereIn('id', $lastByProvider->values())->get()->keyBy('provider');
+
+        return view('livewire.admin.ai-usage', ['credits' => $credits, 'results' => $results, 'rows' => $rows, 'failures' => $errors, 'recent' => $recent, 'providerHealth' => $providerHealth]);
     }
 }

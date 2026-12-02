@@ -296,24 +296,6 @@ Tests (real MySQL): Pest 241 passed (1286 assertions). New PhaseD2 tests (6): sh
 Limits
 - Discovery is manual only; no scheduled discovery. The Wikidata country query returns what WDQS has: country can be empty when the item lacks a headquarters-country statement.
 
-## Phase E: Notifications (2026-12-02)
-
-**Built and tested. Email currently goes to the log mailer (MAIL_MAILER=log): messages are written to the server log, not delivered, until the user supplies SMTP account details. The settings page says this.**
-
-What exists
-- Tables (additive migration 2026_12_02_090000): Laravel `notifications` and `notification_preferences` (per user: digest off/daily/weekly, follow-up reminders on/off, database channel on/off, email channel on/off, last digest time).
-- MatchesDigest: top 5 new matches since the last digest (only active jobs; expired are excluded); sends nothing when nothing is new; the cursor prevents resending. FollowUpDue: due/overdue application follow-ups from the Phase C tracker (terminal stages and archived cards excluded).
-- Channels per the user's preferences: on-site (database) and email. Users with no preference row get the documented defaults (digest daily, both channels on).
-- Pages: /notifications (own list, mark all read, unread highlighted) and /settings/notifications (digest frequency, reminder toggle, channel toggles, email test-mode note). Nav item under Account.
-- `notifications:send --kind=daily|weekly|followups|all` plus schedule entries: daily 08:00, weekly Monday 08:00, follow-ups 07:30. The scheduler only fires when cron runs schedule:run on the server.
-
-Tests (real MySQL): Pest 230 passed (1220 assertions). New Phase E tests: defaults, digest selects only new matches of active jobs and does not resend, off means off, channel selection, follow-up rules (due-only, terminal/archived excluded, per-user), real mail template rendering with the real match data, settings save, list isolation between users, mark-all-read, command, guest redirects. Notification::fake is used for behavior tests; the mail template test renders the real MailMessage HTML. Playwright phasee 5 steps (settings + test-mode note, persistence, seeded notification + mark-all-read, mobile fit, guest redirect); screens desktop+mobile no overflow with both new pages; phasec regression 6 steps still pass. Screenshots pE-notif-settings.png, pE-notifications.png (E2E fixture data, test DB).
-
-Limits
-- Email is not delivered: MAIL_MAILER=log until the user supplies SMTP details (host, port, username, from address; the password goes in /admin/credentials, never in chat).
-- The schedule entries are registered but only run where cron calls schedule:run; on this server that is not yet set up.
-- No push or SMS channels. No per-job alerts ("tell me when X appears") yet.
-
 ## Phase F: Market intelligence (2026-12-02)
 
 **Built and tested. Every figure is a count or average over our own jobs table; no external calls, no AI.**
@@ -331,3 +313,42 @@ Limits
 - Snapshots are on demand; no schedule is registered yet (a weekly schedule can be added once the user wants trend lines).
 - Salary benchmarks need more salary-stating jobs before they separate titles.
 - Skills demand reflects our sources' current mix (all sources are disabled; the 3,689 jobs came from the initial import).
+
+## Phase G: Admin intelligence (2026-12-02)
+
+**Built, tested, and verified against the real database. Every page reads the live system or real tables; no mock data is shown as real.**
+
+Built (all staff-only, second in-component guard after the staff middleware; Livewire::test bypasses route middleware so the component guard is load-bearing)
+- System health (/admin/health): live DB round-trip timing, queue pending/reserved/failed from the queue tables, last recorded scheduler run, storage disk free, runtime (PHP/Laravel/env/cache/session/queue driver).
+- Queue monitoring (/admin/queue): pending/reserved/failed counts, oldest pending age, pending list with job names, recent batches.
+- Scheduler monitoring (/admin/scheduler): the registered schedule (sources:dispatch, jobs:expire, 3 notification digests) against real recorded runs in the new scheduled_task_runs table; failures over 7 days; explicit warning when no run was ever recorded (cron not installed).
+- Scheduler run recorder: ScheduledTaskFinished/Failed/Skipped event listeners write scheduled_task_runs on every real run.
+- Failed jobs (/admin/failed-jobs): list with exception, retry (queue:retry by UUID) and forget (queue:forget), both audit-logged.
+- Source monitoring (/admin/source-health): per-source 14-day runs/successes/failures/rate-limited/fetched/created/rejected from source_health_metrics, plus state, credentials and backoff.
+- AI provider monitoring: AI usage page gained a provider-health card (most recent call per provider: outcome, error kind, latency). Cost/token analytics already there from Phase B (per provider/model calls, tokens, latency, estimated cost, unpriced count).
+- Platform usage + operational report (/admin/usage): totals (users/candidates, jobs, companies, applications by stage, CVs, notifications, AI calls) and daily series for 14 days (signups, jobs ingested, applications, notifications, AI calls).
+
+Real-database verification (jobhunter, 2026-12-02): migration applied; `php artisan schedule:run` executed for real and two `sources:dispatch` runs were recorded by the listener (status finished, real durations) — proof the recorder works against the real schedule, not a mock.
+
+Tests (real MySQL): Pest 250 passed (1323 assertions). New PhaseG tests (9): event listener records finished+skipped with real duration/exit code; health page measures the real DB and a real queue row, staff-only; queue monitor shows a real pending job; scheduler monitor lists registered schedule + recorded run and warns when empty; failed-job retry and forget with audit-log entries; source health shows real metrics; usage aggregates real rows; AI provider health card. Playwright phaseg 8 steps (403 for candidates on all six pages, real fixture values on each page, mobile fit) + full E2E regression re-run green (jobs-page, admin, phase3, phase4, phaseb, phasec, phased, phaseD2, phasee, phasef, screens). Screenshots pG-*.png (fixture data, test DB).
+
+Limits
+- Cron is not installed on this server, so the schedule only runs when someone calls schedule:run manually; the scheduler page says so plainly. Needs the user's server cron entry.
+- Failed-job retry re-queues the job payload as-is; a job that failed for a permanent reason will fail again.
+
+
+**Built and tested. Email currently goes to the log mailer (MAIL_MAILER=log): messages are written to the server log, not delivered, until the user supplies SMTP account details. The settings page says this.**
+
+What exists
+- Tables (additive migration 2026_12_02_090000): Laravel `notifications` and `notification_preferences` (per user: digest off/daily/weekly, follow-up reminders on/off, database channel on/off, email channel on/off, last digest time).
+- MatchesDigest: top 5 new matches since the last digest (only active jobs; expired are excluded); sends nothing when nothing is new; the cursor prevents resending. FollowUpDue: due/overdue application follow-ups from the Phase C tracker (terminal stages and archived cards excluded).
+- Channels per the user's preferences: on-site (database) and email. Users with no preference row get the documented defaults (digest daily, both channels on).
+- Pages: /notifications (own list, mark all read, unread highlighted) and /settings/notifications (digest frequency, reminder toggle, channel toggles, email test-mode note). Nav item under Account.
+- `notifications:send --kind=daily|weekly|followups|all` plus schedule entries: daily 08:00, weekly Monday 08:00, follow-ups 07:30. The scheduler only fires when cron runs schedule:run on the server.
+
+Tests (real MySQL): Pest 230 passed (1220 assertions). New Phase E tests: defaults, digest selects only new matches of active jobs and does not resend, off means off, channel selection, follow-up rules (due-only, terminal/archived excluded, per-user), real mail template rendering with the real match data, settings save, list isolation between users, mark-all-read, command, guest redirects. Notification::fake is used for behavior tests; the mail template test renders the real MailMessage HTML. Playwright phasee 5 steps (settings + test-mode note, persistence, seeded notification + mark-all-read, mobile fit, guest redirect); screens desktop+mobile no overflow with both new pages; phasec regression 6 steps still pass. Screenshots pE-notif-settings.png, pE-notifications.png (E2E fixture data, test DB).
+
+Limits
+- Email is not delivered: MAIL_MAILER=log until the user supplies SMTP details (host, port, username, from address; the password goes in /admin/credentials, never in chat).
+- The schedule entries are registered but only run where cron calls schedule:run; on this server that is not yet set up.
+- No push or SMS channels. No per-job alerts ("tell me when X appears") yet.

@@ -90,4 +90,10 @@ Route::middleware(['auth', 'active', 'verified', 'staff'])->prefix('admin')->nam
     Route::get('/job-intelligence', AdminJobIntel::class)->name('job-intelligence');
     Route::get('/audit-logs', AuditLogs::class)->name('audit');
     Route::get('/company-reviews', \App\Livewire\Admin\AdminCompanyReviews::class)->name('company-reviews');
+    Route::get('/health', \App\Livewire\Admin\Health::class)->name('health');
+    Route::get('/queue', \App\Livewire\Admin\QueueMonitor::class)->name('queue');
+    Route::get('/scheduler', \App\Livewire\Admin\SchedulerMonitor::class)->name('scheduler');
+    Route::get('/failed-jobs', \App\Livewire\Admin\FailedJobs::class)->name('failed-jobs');
+    Route::get('/source-health', \App\Livewire\Admin\SourceHealth::class)->name('source-health');
+    Route::get('/usage', \App\Livewire\Admin\Usage::class)->name('usage');
 });

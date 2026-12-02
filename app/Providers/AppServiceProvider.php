@@ -33,5 +33,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('search', fn (Request $r) => Limit::perMinute(60)->by($key($r)));
         RateLimiter::for('ai', fn (Request $r) => Limit::perMinute(10)->by($key($r)));
         RateLimiter::for('applications', fn (Request $r) => Limit::perMinute(30)->by($key($r)));
+
+        // Phase G: record every scheduled command run for the admin scheduler monitor.
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Console\Events\ScheduledTaskFinished::class, [\App\Services\Admin\ScheduledTaskRecorder::class, 'finished']);
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Console\Events\ScheduledTaskFailed::class, [\App\Services\Admin\ScheduledTaskRecorder::class, 'failed']);
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Console\Events\ScheduledTaskSkipped::class, [\App\Services\Admin\ScheduledTaskRecorder::class, 'skipped']);
     }
 }

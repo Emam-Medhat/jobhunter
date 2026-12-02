@@ -84,6 +84,15 @@ class E2eSeed extends Command
             'candidates' => [['qid' => 'Q111', 'label' => 'Nile Fixture (ship company)', 'country' => 'United Kingdom'], ['qid' => 'Q222', 'label' => 'Nile Fixture', 'country' => 'Egypt']],
         ]);
 
+        // Phase G fixtures: one pending queue job, one failed job, scheduler run history, AI usage, source health metrics (test DB only).
+        \Illuminate\Support\Facades\DB::table('jobs_queue')->insert(['queue' => 'default', 'payload' => json_encode(['displayName' => 'App\\Jobs\\FixtureQueuedJob']), 'attempts' => 0, 'created_at' => time() - 600, 'available_at' => time() + 3600]);   // future available_at: the E2E queue worker must not consume this fixture
+        \Illuminate\Support\Facades\DB::table('failed_jobs')->insert(['uuid' => (string) \Illuminate\Support\Str::uuid(), 'connection' => 'database', 'queue' => 'default', 'payload' => json_encode(['displayName' => 'App\\Jobs\\FixtureFailedJob']), 'exception' => 'RuntimeException: fixture failure for E2E', 'failed_at' => now()]);
+        \App\Models\ScheduledTaskRun::create(['command' => 'jobs:expire', 'status' => 'finished', 'started_at' => now()->subMinutes(5), 'finished_at' => now()->subMinutes(5)->addMilliseconds(120), 'duration_ms' => 120, 'exit_code' => 0]);
+        \App\Models\ScheduledTaskRun::create(['command' => 'sources:dispatch', 'status' => 'skipped', 'finished_at' => now()->subMinute()]);
+        \Illuminate\Support\Facades\DB::table('ai_usage_logs')->insert(['feature' => 'check', 'provider' => 'gemini', 'outcome' => 'failed', 'error_kind' => 'rate_limited', 'attempt' => 1, 'fallback' => false, 'latency_ms' => 210, 'created_at' => now()->subHour()]);
+        $src = \App\Models\Source::first();
+        if ($src) { \Illuminate\Support\Facades\DB::table('source_health_metrics')->updateOrInsert(['source_id' => $src->id, 'day' => now()->toDateString()], ['runs' => 2, 'successes' => 2, 'failures' => 0, 'rate_limited' => 0, 'fetched' => 12, 'created' => 1, 'rejected' => 11, 'updated_at' => now()]); }
+
         // Phase E fixture: one unread database notification for the candidate (mail goes to the log mailer in testing).
         $u->notify(new \App\Notifications\FollowUpDue([['title' => 'Fixture Senior Laravel Engineer', 'company' => 'Gulf Fixture Tech', 'next_action' => 'Send thank-you email', 'due' => '2026-12-01']]));
 
