@@ -352,3 +352,24 @@ Limits
 - Email is not delivered: MAIL_MAILER=log until the user supplies SMTP details (host, port, username, from address; the password goes in /admin/credentials, never in chat).
 - The schedule entries are registered but only run where cron calls schedule:run; on this server that is not yet set up.
 - No push or SMS channels. No per-job alerts ("tell me when X appears") yet.
+
+## Phase H: Security and reliability (2026-12-02)
+
+**Audit complete with real evidence; backup and restore verified for real. Full detail in docs/SECURITY_AUDIT.md and docs/PRODUCTION_READINESS.md (Implemented / Tested / Production Verified / Blocked).**
+
+Verified
+- RBAC: 16 admin pages walked as guest (denied), candidate (403) and staff (200); every admin component also has an in-component guard.
+- Rate limiting: real limiter hits asserted (login 5/min per email+ip); register/search/ai/applications limiters registered; CV download throttled; sources honor 429/Retry-After (Phase 2).
+- XSS/CSRF/SQLi: sanitizer allow-list tested with script/onerror/onclick/iframe probes; PreventRequestForgery confirmed in the web group (PHPUnit self-disables CSRF, so this assertion is structural); injection probes on search return a normal page with the jobs table intact.
+- CV storage: private disk, random names, owner-only download (404 for others), nosniff, file deleted with the record.
+- Isolation: CVs, applications, notifications, job states tested user-vs-user.
+- Queue failure recovery: a real queue:work pass on the real database queue fails the probe job into failed_jobs; queue:retry re-queues it.
+- Error logging: real file-channel write and read-back. External tracker awaits the user's choice.
+- Index audit: information_schema check over 10 hot columns; it caught one wrong assumption (no jobs.source_id column exists; the relation table source_job_records is indexed on both FKs) - the audit list was corrected instead of passing a fake check.
+- Backup: scripts/backup.sh (mysqldump --single-transaction, gzipped, backups/ gitignored). Restore verification: the real dump was restored into a separate scratch database; exact count matches on jobs (3,689), companies (118), users, applications, scheduled_task_runs, migrations (26), and a content MD5 over 200 job titles matched. Scratch database dropped afterwards.
+
+Tests (real MySQL): Pest 263 passed (1411 assertions), +13 Phase H tests. Full Playwright regression re-run green (all 11 scripts, screens 56 pages no overflow). No UI was added in this phase, so no new E2E script.
+
+Blocked (needs the user's action): server cron entry, queue worker supervisor, scheduled/off-site backup destination, SMTP, AI keys, external error tracker choice, load test target.
+
+Known dev-only incident: zombie mysqld processes from killed runs twice grabbed the dev socket; cleaned up and mysqld now runs detached. No data impact (counts verified after restart).

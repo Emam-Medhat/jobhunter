@@ -1,0 +1,59 @@
+# Production readiness report (Phase H, 2026-12-02)
+
+Status levels, per the user's instruction:
+- **Implemented**: code exists.
+- **Tested**: automated tests on the real MySQL database prove it (Pest 263 passed / E2E suite green at the Phase H commit).
+- **Production Verified**: proven on the live jobhunter database or with a real external call whose result was stored.
+- **Blocked**: needs the user's action; cannot be finished without it.
+
+## Core platform
+| Area | Status | Evidence |
+|---|---|---|
+| Job ingestion (Remotive, Remote OK, Greenhouse rows 1-24, Lever rows 1-24) | Production Verified | Phase 2: real fetches wrote 3,689 real jobs to jobhunter; 429/Retry-After honored |
+| USAJOBS, Jooble | Blocked | Need API keys from the user |
+| 14 global Greenhouse/Lever boards | Blocked | Awaiting the user's review of docs/COMPANY_LIST.md rows beyond 24 |
+| Search, filters, job detail, saved states | Tested | Pest + Playwright phase3/phase4 |
+| Job intelligence (Phase A) | Tested | Real MySQL tests; commit 4276432 approved |
+| Companies directory + independent discovery | Production Verified | Real Wikidata/GLEIF fetches wrote rows; 5 no-job companies imported with provenance |
+| Market intelligence (Phase F) | Production Verified | Snapshot #1 computed from real jobs; verified correct |
+| Applications tracker (Phase C) | Tested | Nothing is ever sent to employers by design |
+| Notifications (Phase E) | Implemented + Tested | Digest/follow-up logic tested; delivery Blocked on SMTP details |
+| AI Career (Phase B) | Implemented + Tested with mock AI | Blocked for production: no provider keys; mock AI is not proof of a provider |
+| AI cost/token analytics | Tested | ai_usage_logs real; costs "not priced" until the user enters prices |
+| Admin intelligence (Phase G) | Tested + Production Verified (scheduler recorder) | Real schedule:run recorded 2 runs on jobhunter |
+
+## Security and reliability (Phase H)
+| Item | Status | Evidence |
+|---|---|---|
+| RBAC / authorization | Tested | 16-page matrix: guest denied, candidate 403, staff OK; in-component guards |
+| Rate limiting | Tested | Real limiter hits asserted (login 5/min); limiter registry test |
+| XSS | Tested | Sanitizer allow-list + browser E2E with a hostile description |
+| CSRF | Tested (structural) | PreventRequestForgery in web group; PHPUnit self-disable makes behavioral assertion impossible |
+| SQL injection | Tested | Injection probes on search; parameter binding throughout |
+| CV storage security | Tested | Private disk, random names, owner-only 404 download, nosniff, delete-on-model-delete |
+| User data isolation | Tested | CVs, applications, notifications, job states |
+| 2FA | Tested | TOTP challenge, encrypted secret at rest, recovery codes |
+| Database backup | Production Verified | scripts/backup.sh; real dump taken 2026-12-02 (3.7 MB gz) |
+| Restore verification | Production Verified | Restored into a separate scratch DB; counts + content MD5 matched; scratch dropped |
+| Scheduled/off-site backup | Blocked | Needs server cron and a backup destination from the user |
+| Queue failure recovery | Tested | Real queue:work failure → failed_jobs → retry re-queues |
+| Error logging | Tested | Real file-channel write/read; external tracker Blocked (user's choice) |
+| Index audit | Tested | information_schema check on 10 hot columns; one wrong assumption (jobs.source_id) caught and corrected |
+| Performance (baseline) | Implemented | 3,689 jobs; jobs page indexes present; no load test run — see below |
+
+## Operations
+| Item | Status | Evidence |
+|---|---|---|
+| Scheduler | Implemented | Registered in routes/console.php; runs recorded. Blocked for production: server cron entry missing |
+| Queue workers | Implemented | queue:work required; no supervisor/systemd unit on this server (Blocked: server setup) |
+| SMTP email | Blocked | Awaiting account details |
+| AI provider keys | Blocked | /admin/credentials + ai:check |
+| Payments (Phase I) | Not started; approval required before any real payment | Per standing rule |
+
+## Honest gaps (not covered by any test)
+- No load/stress test has been run; performance at 100k+ jobs is unproven.
+- No third-party penetration test; the audit above is self-run.
+- The E2E suite runs on fixture data in jobhunter_test, never on jobhunter.
+
+## Known incidents during this phase
+- Zombie mysqld processes from killed runs twice grabbed the dev socket; cleaned up; mysqld now runs detached via setsid. Dev-only, no data impact (verified counts after restart).
