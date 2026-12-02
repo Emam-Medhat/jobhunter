@@ -6,7 +6,7 @@ Status values are only what has been verified. "Built" means the code and tests 
 |---|---|---|
 | A | Job Intelligence | Closed, commit 4276432 (approved). |
 | B | AI Career | Built, awaiting live provider verification. See STATUS.md. |
-| C | Applications (kanban) | Next |
+| C | Applications (kanban) | Built and tested. See STATUS.md. |
 | D | Companies directory (Wikidata, GLEIF; OpenCorporates report only) | Planned |
 | E | Notifications (log mailer; SMTP waits for account details) | Planned |
 | F | Market intelligence | Planned |

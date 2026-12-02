@@ -51,7 +51,7 @@ for (const [vp, size] of Object.entries(sizes)) {
       await page.goto(base + '/matches'); await page.waitForSelector('article', { timeout: 20000 });
       jobId = (await page.locator('article[data-match]').first().getAttribute('data-match'));
     }
-    for (const [n, p] of [['dashboard', '/dashboard'], ['jobs', '/jobs'], ['job-detail', `/jobs/${jobId}`], ['recommended', '/matches'], ['my-cvs', '/cvs'], ['cv-review', `/cvs/${cvId}`], ['cv-optimize', `/cvs/${cvId}/optimize?job=${jobId}`], ['profile', '/profile'], ['security', '/settings/security'], ['privacy', '/settings/privacy']]) await shoot(page, vp, n, p);
+    for (const [n, p] of [['dashboard', '/dashboard'], ['jobs', '/jobs'], ['job-detail', `/jobs/${jobId}`], ['recommended', '/matches'], ['my-cvs', '/cvs'], ['cv-review', `/cvs/${cvId}`], ['cv-optimize', `/cvs/${cvId}/optimize?job=${jobId}`], ['applications', '/applications'], ['profile', '/profile'], ['security', '/settings/security'], ['privacy', '/settings/privacy']]) await shoot(page, vp, n, p);
     if (vp === 'mobile') {
       await page.goto(base + '/dashboard');
       assert.equal(await page.locator('.sidebar').evaluate(e => e.getBoundingClientRect().right <= 0), true, 'menu closed by default on mobile');

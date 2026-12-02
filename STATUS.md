@@ -228,3 +228,24 @@ Limits
 - Model names are defaults and may need updating when the user picks them. Prices are not built in.
 - Provider health is derived from the usage log (success and failure counts per provider); there is no background pinger, to avoid spending tokens.
 - The concurrent edge: if a balance drops below the cost between request and completion, the answer is saved and charged 0.
+
+## Phase C: Applications tracker (2026-12-02)
+
+**Built and tested. It records what the user did; it never contacts an employer and never submits an application anywhere.**
+
+What exists
+- Tables `applications` (unique per user and job; keeps a copy of title, company, location and link so a removed posting leaves the record intact; `job_id` goes null on delete, no cascade) and `application_events` (created / stage_changed / updated history, notes capped at 500 chars).
+- Stages: wishlist, applied, screening, interview, offer, hired, rejected, withdrawn. `applied_at` is set the first time a card reaches "applied".
+- `ApplicationTracker`: fromJob (once per job), manual add, move with history, details update (notes, next step, due date), archive/restore. `safeUrl` keeps only valid http(s) links; a `javascript:` or `data:` link is stored as null, so no stored link can be a script.
+- Page /applications: kanban board with per-stage columns and counts, a stage select per card, a details panel (notes, next step, due date, full history), archive/restore, and a "N follow-ups due" notice for cards due today or overdue (hired/rejected/withdrawn cards do not count).
+- Job page: "Track in my applications" button (adds as wishlist; repeatable clicks return the same card). Marking a job as applied also creates/moves the card to "applied".
+- The page header states: moving a card only records it here; nothing is sent to employers and no application is submitted for you.
+
+Tests (real MySQL): Pest 215 passed (1143 assertions). New Phase C tests cover: stage validation, one card per job, history events, applied_at, safeUrl rejecting javascript:/data: links, posting deletion leaving the record, the kanban page (add, move, details, due notice, archive/restore, validation errors), authorization (another user's card is invisible and move/open return 404), and the job page track + mark-as-applied flow with Http::assertNothingSent. Playwright phasec 6 steps (track from job page, kanban move persists, details + due notice, javascript: link not rendered, archive/show-archived, mobile width fits, guest redirected to login). Regression: jobs-page 7, admin 8, phase3 14, phase4 10, phaseb 7, screens desktop+mobile no overflow, /applications added to screens.
+
+Evidence: additive migration `2026_12_02_070000` applied to the real DB (applications, application_events). Screenshots pC-applications.png, pC-applications-mobile.png, ui-desktop-applications.png, ui-mobile-applications.png (E2E fixture data, test DB).
+
+Limits
+- No drag and drop; the stage select does the moving.
+- No reminders are sent for due follow-ups yet; that is Phase E (notifications).
+- No import from email or calendar.

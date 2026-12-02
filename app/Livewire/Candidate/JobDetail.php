@@ -22,8 +22,20 @@ class JobDetail extends Component
     {
         abort_unless(in_array($what, ['saved', 'favorite', 'applied'], true), 422);
         $s = JobUserState::firstOrCreate(['user_id' => Auth::id(), 'job_id' => $this->job->id]);
-        if ($what === 'applied') { $s->applied_at = $s->applied_at ? null : now(); } else { $s->$what = ! $s->$what; }
+        if ($what === 'applied') {
+            $s->applied_at = $s->applied_at ? null : now();
+            if ($s->applied_at) { \App\Services\Applications\ApplicationTracker::move(\App\Services\Applications\ApplicationTracker::fromJob(Auth::user(), $this->job, 'applied'), 'applied'); }
+        } else { $s->$what = ! $s->$what; }
         $s->save();
+    }
+
+    public ?string $trackMessage = null;
+
+    /** Adds this job to the user's own tracker. Records only; nothing is sent to the employer. */
+    public function track(): void
+    {
+        $a = \App\Services\Applications\ApplicationTracker::fromJob(Auth::user(), $this->job);
+        $this->trackMessage = 'In your applications as '.\App\Models\Application::STAGES[$a->stage].'.';
     }
 
     public function render()
