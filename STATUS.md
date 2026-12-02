@@ -177,3 +177,20 @@ Tests: Pest 122 passed, 485 assertions (MySQL). Playwright E2E: 7/7, 8/8, 14/14 
 - Evidence (2026-12-01): Pest on MySQL 171 passed, 835 assertions (one earlier run showed a single failure in Phase4MatchingTest while a leftover E2E queue worker was still running on the shared test DB; it passed 3 times alone and 2 times in full runs after the stray processes were killed). Playwright: jobs-page 7, admin 8, phase3 14, phase4 10 steps passed.
 - New e2e/screens.e2e.mjs opens 22 pages on desktop (1366 px) and mobile (390 px, touch, 2x): welcome, login, register, forgot-password, reset-password, dashboard, jobs, job detail, recommended jobs, my CVs, CV review, CV optimise, profile, security, privacy, and 7 admin pages. Every page returned 200 with no horizontal overflow and no JS errors; the mobile menu is closed by default, opens and closes. Screenshots are saved as ui-<desktop|mobile>-<page>.png.
 - Not checked: the verify-email and two-factor challenge pages (they need an unverified user or an active 2FA session; they share the guest layout and were not opened). Browsers tested: Chrome only (desktop and a mobile viewport emulation, not a physical phone). Right-to-left (Arabic) layout is not designed or tested.
+
+## Phase A: Job Intelligence (2026-12-02)
+
+**Done and verified**
+- Migration `2026_12_02_030000_phaseA_job_intelligence` (additive, nullable columns only): remote_eligibility (+reason, at), quality_score/details, salary_period/basis, salary_min/max_usd_year. Applied to the real DB `jobhunter`: 3,689 jobs before and after; a checksum over title, description, location, country and salary_max and the max(updated_at) were identical before and after the backfill.
+- Real backfill (`jobs:backfill-intelligence`, idempotent, writes only the new columns): remote_eligibility = confirmed_target 5, location_only 26, other_regions 6, unknown 928, null (not remote) 2,724. Average completeness score 72; 41 jobs have a detected salary period (26 of them assumed yearly).
+- "Gulf & Egypt Only" + Remote now shows confirmed_target only. All Jobs and the other modes keep everything. No jobs were deleted.
+- Admin page /admin/job-intelligence (staff only): eligibility counts, freshness, completeness distribution, per-source reliability from recorded runs, recent import runs.
+- Tests: Pest 181 passed (893 assertions) on MySQL jobhunter_test. Playwright: phase3 14 steps passed (assertion updated: Dubai-remote is location_only, so only the confirmed Saudi remote job shows). Screens run produced the new admin page screenshot (desktop and mobile).
+
+**Limits**
+- Remote eligibility is read from posting text; "confirmed_target" means the text names one of the 7 countries, not that the employer verified it.
+- The quality score measures completeness only.
+- config/fx.php rates are fixed approximations, not live and not reviewed (reviewed = null). USD salary figures are estimates; unknown currencies get none.
+- The job detail page does not show the score or a USD estimate yet.
+- Source reliability is based on very few recorded runs (all sources are disabled).
+- The screenshot shows E2E fixture data from the test DB, not real jobs.

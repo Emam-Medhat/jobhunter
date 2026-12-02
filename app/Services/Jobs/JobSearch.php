@@ -50,8 +50,9 @@ class JobSearch
                 $q->where(fn ($w) => $w->where('jobs.title', 'like', '%'.self::like($term).'%')->orWhere('jobs.company_name', 'like', '%'.self::like($term).'%'));
             }
         }
-        // Remote jobs count only when their own location names one of these countries; remote with no or other country is not assumed global-eligible here.
         if ($f['gulf_only']) { $q->whereIn('jobs.country', self::GULF_EGYPT); }
+        // Gulf & Egypt Only + Remote shows only jobs whose posting confirms the remote work is open in the target countries (user decision 2026-12-02).
+        if ($f['gulf_only'] && $f['remote']) { $q->where('jobs.remote_eligibility', 'confirmed_target'); }
         if (isset($f['country'])) { $q->where('jobs.country', $f['country']); }
         if (isset($f['city'])) { $q->where('jobs.city', $f['city']); }
         if ($f['remote']) { $q->where('jobs.workplace_type', 'remote'); }

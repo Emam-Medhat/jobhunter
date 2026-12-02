@@ -51,4 +51,21 @@ class RemoteEligibility
 
         return 'location_only';
     }
+
+    public const VALUES = ['confirmed_target', 'location_only', 'other_regions', 'unknown'];
+
+    /** Stored value. NULL when the job is not remote. [value, reason] */
+    public static function value(?string $workplaceType, ?string $location, ?string $description): array
+    {
+        $isRemote = $workplaceType === 'remote' || (bool) preg_match('/remote/i', (string) $location);
+        if (! $isRemote) { return [null, null]; }
+
+        return match (self::classify($location, $description)) {
+            'explicit' => ['confirmed_target', 'Posting ties remote work to a Gulf or Egypt country'],
+            'contradicted' => ['other_regions', 'Posting restricts the role to another region'],
+            'mixed' => ['other_regions', 'Gulf office; remote locations listed are other regions'],
+            'location_only' => ['location_only', 'Gulf or Egypt place named, but nothing says who may work remotely'],
+            default => ['unknown', 'No Gulf or Egypt place named'],
+        };
+    }
 }

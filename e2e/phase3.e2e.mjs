@@ -93,7 +93,8 @@ try {
     await page.fill('input[type=search]', '');
     await waitCount(page, '27 jobs');
     await page.check('input[aria-label="Remote only"]');
-    await waitCount(page, '2 jobs'); // Dubai remote + Saudi remote
+    await waitCount(page, '1 job'); // only the confirmed Saudi remote; Dubai remote is location_only (Phase A rule)
+    assert.ok(!(await card(page, 'Fixture Senior Laravel Engineer').isVisible().catch(() => false)));
     await page.uncheck('input[aria-label="Remote only"]');
     await page.getByTestId('gulf-only').uncheck();
     await waitCount(page, '30 jobs');

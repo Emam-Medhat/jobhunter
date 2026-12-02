@@ -65,7 +65,7 @@ for (const [vp, size] of Object.entries(sizes)) {
     }
     await page.context().clearCookies();
     await login(page, 'e2e-admin@example.test');
-    for (const [n, p] of [['admin-overview', '/admin'], ['admin-users', '/admin/users'], ['admin-sources', '/admin/sources'], ['admin-credentials', '/admin/credentials'], ['admin-settings', '/admin/settings'], ['admin-merges', '/admin/merges'], ['admin-audit', '/admin/audit-logs']]) await shoot(page, vp, n, p);
+    for (const [n, p] of [['admin-overview', '/admin'], ['admin-users', '/admin/users'], ['admin-sources', '/admin/sources'], ['admin-credentials', '/admin/credentials'], ['admin-settings', '/admin/settings'], ['admin-merges', '/admin/merges'], ['admin-job-intelligence', '/admin/job-intelligence'], ['admin-audit', '/admin/audit-logs']]) await shoot(page, vp, n, p);
   } catch (e) { console.error('FAIL', vp, e.message); process.exitCode = 1; await page.screenshot({ path: `${out}/ui-${vp}-FAILURE.png`, fullPage: true }).catch(() => {}); }
   await ctx.close();
 }
