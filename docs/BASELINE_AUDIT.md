@@ -26,7 +26,7 @@ Method: read the repo (24 commits; 16 migrations; 21 models; about 45 service cl
 | D | Profiles, career page monitoring, provenance, verification timestamps | MISSING | no provenance columns, no pages |
 | E Notifications | email, digests, alerts, preferences | MISSING | no Mail/Notification classes, no templates, no preferences table. MAIL_MAILER is the log mailer: real SMTP never tested |
 | F Market | salary insights, skills demand, trends, regional comparison, progress analytics | MISSING | data exists to build on (3k jobs) but no aggregation, and much of it is thin or unlabelled |
-| G Admin | source health | PARTIAL | Sources page; | 
+| G Admin | Source health | PARTIAL | Sources page with status, failures, retry-after and limits. No history charts, no alerts |
 | G | AI provider health | PARTIAL | settings page + ai:check only; no usage/error dashboard |
 | G | Job quality analytics, failed jobs/retry UI, performance monitoring | MISSING | failed_jobs table exists (0 rows) but no UI; no queue depth view |
 | H Security | Ownership/authorization | IMPLEMENTED | policies, 404 on foreign CVs, browser-level checks, AuthorizationTest |
