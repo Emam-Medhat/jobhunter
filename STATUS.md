@@ -276,3 +276,21 @@ Limits
 - Enrichment is exact-match only, so many companies will never match (startups, spelling variants). That is deliberate: no wrong data beats more data.
 - No scheduled re-verification; profiles go stale until someone re-runs the command.
 - GLEIF city/country come from the legal address, which can be a registered agent's address, not the real HQ.
+
+## Phase E: Notifications (2026-12-02)
+
+**Built and tested. Email currently goes to the log mailer (MAIL_MAILER=log): messages are written to the server log, not delivered, until the user supplies SMTP account details. The settings page says this.**
+
+What exists
+- Tables (additive migration 2026_12_02_090000): Laravel `notifications` and `notification_preferences` (per user: digest off/daily/weekly, follow-up reminders on/off, database channel on/off, email channel on/off, last digest time).
+- MatchesDigest: top 5 new matches since the last digest (only active jobs; expired are excluded); sends nothing when nothing is new; the cursor prevents resending. FollowUpDue: due/overdue application follow-ups from the Phase C tracker (terminal stages and archived cards excluded).
+- Channels per the user's preferences: on-site (database) and email. Users with no preference row get the documented defaults (digest daily, both channels on).
+- Pages: /notifications (own list, mark all read, unread highlighted) and /settings/notifications (digest frequency, reminder toggle, channel toggles, email test-mode note). Nav item under Account.
+- `notifications:send --kind=daily|weekly|followups|all` plus schedule entries: daily 08:00, weekly Monday 08:00, follow-ups 07:30. The scheduler only fires when cron runs schedule:run on the server.
+
+Tests (real MySQL): Pest 230 passed (1220 assertions). New Phase E tests: defaults, digest selects only new matches of active jobs and does not resend, off means off, channel selection, follow-up rules (due-only, terminal/archived excluded, per-user), real mail template rendering with the real match data, settings save, list isolation between users, mark-all-read, command, guest redirects. Notification::fake is used for behavior tests; the mail template test renders the real MailMessage HTML. Playwright phasee 5 steps (settings + test-mode note, persistence, seeded notification + mark-all-read, mobile fit, guest redirect); screens desktop+mobile no overflow with both new pages; phasec regression 6 steps still pass. Screenshots pE-notif-settings.png, pE-notifications.png (E2E fixture data, test DB).
+
+Limits
+- Email is not delivered: MAIL_MAILER=log until the user supplies SMTP details (host, port, username, from address; the password goes in /admin/credentials, never in chat).
+- The schedule entries are registered but only run where cron calls schedule:run; on this server that is not yet set up.
+- No push or SMS channels. No per-job alerts ("tell me when X appears") yet.

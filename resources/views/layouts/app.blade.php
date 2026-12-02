@@ -14,7 +14,7 @@
         $item('dashboard', 'Dashboard', 'home'), $item('jobs', 'Jobs', 'briefcase'), $item('matches', 'Recommended jobs', 'star'),
         $item('applications', 'Applications', 'merge'), $item('companies', 'Companies', 'globe', 'companies*'), $item('cvs', 'My CVs', 'file', 'cvs*'), $item('profile', 'My profile', 'user'),
     ];
-    $account = [$item('settings.security', 'Security', 'lock'), $item('settings.privacy', 'Privacy & data', 'shield')];
+    $account = [$item('settings.security', 'Security', 'lock'), $item('settings.notifications', 'Notifications', 'star'), $item('settings.privacy', 'Privacy & data', 'shield')];
     $admin = [
         $item('admin.overview', 'Overview', 'grid'), $item('admin.users', 'Users', 'users'), $item('admin.sources', 'Sources', 'globe'),
         $item('admin.credentials', 'Credentials', 'key'), $item('admin.settings', 'System settings', 'sliders'),

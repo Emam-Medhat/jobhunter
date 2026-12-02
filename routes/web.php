@@ -73,6 +73,8 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         return \Illuminate\Support\Facades\Storage::disk(\App\Models\Cv::DISK)->download($cv->storage_path, $cv->original_name, ['X-Content-Type-Options' => 'nosniff']);
     })->whereNumber('cv')->middleware('throttle:60,1')->name('cvs.download');
     Route::get('/settings/security', Security::class)->name('settings.security');
+    Route::get('/settings/notifications', \App\Livewire\Candidate\NotificationSettings::class)->name('settings.notifications');
+    Route::get('/notifications', \App\Livewire\Candidate\Notifications::class)->name('notifications');
     Route::get('/settings/privacy', Privacy::class)->name('settings.privacy');
 });
 
