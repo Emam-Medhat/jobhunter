@@ -13,7 +13,7 @@ Status values are only what has been verified. "Built" means the code and tests 
 | G | Admin intelligence (health, queue, scheduler, failed jobs, source health, AI provider health, usage) | Built and tested; scheduler recorder verified with a real schedule:run on jobhunter. Cron entry still needed on the server. See STATUS.md. |
 | H | Security and reliability audit, backup/restore | Closed as audited and tested: docs/SECURITY_AUDIT.md + docs/PRODUCTION_READINESS.md; backup+restore verified for real on a scratch DB. Cron/supervisor/off-site backup still need the server. |
 | I | Monetisation: plans, subscriptions, internal invoicing, credits/limits enforcement | DONE (commit below; prices NULL, no real payments) |
-| J | Global UX (Arabic RTL, dark mode, accessibility) | Planned |
+| J | Global Companies Directory (per Telegram 48325348; supersedes UX here) | Design approved-pending his go; docs/PHASE_J_DESIGN.md |
 
 ## Standing rules
 - Additive migrations only. No jobs deleted. All sources disabled by default.
@@ -30,3 +30,4 @@ Status values are only what has been verified. "Built" means the code and tests 
 - OpenCorporates: officially deferred by the user (2026-12-02, Telegram 47579301); no subscription, no paid calls.
 - Cron entry on the server (`* * * * * php artisan schedule:run`) so the registered schedule actually fires (Phase G).
 - Plan prices, payment provider and any live payment approval (Phase I).
+| K | Global UX (Arabic RTL, dark mode, accessibility) - moved from J per Telegram 48325348 | Planned |
