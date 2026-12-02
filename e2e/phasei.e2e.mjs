@@ -27,6 +27,11 @@ try {
     assert.match(await page.getByTestId('my-invoices').innerText(), /INV-\d{4}-\d{4}/);
     assert.match(await page.getByTestId('my-invoices').innerText(), /not set/);
     await page.screenshot({ path: shots + '/pI-my-plan.png', fullPage: true });
+    // Item 2/3: every plan listed with limits, plus the rights and trial-credits notice.
+    const cmp = await page.getByTestId('plan-comparison').innerText();
+    assert.match(cmp, /Free/); assert.match(cmp, /Pro/); assert.match(cmp, /Premium/);
+    const rights = await page.getByTestId('plan-rights').innerText();
+    assert.match(rights, /Nothing is charged/); assert.match(rights, /trial\/test credits/);
   });
 
   await step('candidates are refused from plans and invoices admin pages', async () => {

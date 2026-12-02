@@ -360,7 +360,8 @@ Limits
 - App\\Services\\Billing\\Billing: planFor (unseeded-safe unrestricted default), allows, maxCvs, assign (cancels previous, grants monthly credits once), issueInvoice, markPaid, void.
 - Enforcement: AiTasks plan-gate before credits; Cvs::saveCv max-CV check.
 - UI: admin /admin/plans + /admin/invoices (Livewire), candidate /plan (MyPlan); nav items added.
-- Tests: tests/Feature/PhaseIBillingTest.php 10 passed (42 assertions); full Pest 273 passed (1453 assertions). E2E phasei 5 steps PASS. Full E2E regression pending (next run).
+- Follow-up: candidate /plan now also shows a Compare plans table (all plans with limits) and a Your rights notice; credits labelled trial credits (not real money) - user directive items 2 and 3.
+- Tests: PhaseIBillingTest 11 passed; full Pest 274 passed (1461 assertions). E2E phasei 5 steps PASS with comparison/rights assertions. Full E2E regression green: jobs-page 7, admin 8, phase3 14, phase4 10, phaseb 7, phasec 6, phased 6, phaseD2 6, phasee 5, phasef 4, phaseg 8, phasei 5, screens 56 pages no-overflow.
 
 ## Phase H: Security and reliability (2026-12-02)
 

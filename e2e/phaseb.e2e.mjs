@@ -74,7 +74,8 @@ try {
     await page.fill('input[aria-label="User email"]', 'e2e-candidate@example.test'); await page.fill('input[aria-label="Credits"]', '5');
     await page.click('button:has-text("Apply")');
     await page.waitForSelector('text=is now 5');
-    await page.fill('input[aria-label="Credits"]', '-9'); await page.click('button:has-text("Apply")');
+    // Candidate now holds pro-plan credits (Phase I fixture), so overdraw with an amount that always exceeds any balance.
+    await page.fill('input[aria-label="Credits"]', '-99999'); await page.click('button:has-text("Apply")');
     await page.waitForSelector('text=cannot go below 0');
     // The Phase G E2E fixture seeds one failed gemini call; the table must render it with its honest "not priced" marker.
     assert.match(await page.getByTestId('ai-usage-table').innerText(), /gemini/);

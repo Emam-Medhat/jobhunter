@@ -23,6 +23,7 @@ class MyPlan extends Component
             'credits' => AiCredits::enabled() ? AiCredits::balance($user->id) : null,
             'invoices' => Invoice::where('user_id', $user->id)->latest('id')->limit(20)->get(),
             'features' => \App\Services\Ai\Features\AiFeatures::LABELS,
+            'allPlans' => \App\Models\Plan::orderBy('id')->get(),
         ]);
     }
 }

@@ -123,3 +123,16 @@ it('the candidate plan page shows the current plan and own invoices only', funct
     $this->actingAs($a)->get('/plan')->assertSee('Pro')->assertSee($inv->number)->assertSee('Prices are not decided yet');
     $this->actingAs($b)->get('/plan')->assertSee('Free')->assertDontSee($inv->number);
 });
+
+it('the plan page shows every plan with limits and a clear rights and trial-credits notice', function () {
+    $u = makeUser('candidate');
+    $admin = makeUser('super_admin');
+    Billing::assign($u, Plan::where('code', 'pro')->first(), $admin->id);
+    $this->actingAs($u)->get('/plan')
+        ->assertOk()
+        ->assertSee('Compare plans')
+        ->assertSee('Free')->assertSee('Pro')->assertSee('Premium')
+        ->assertSee('trial credits')
+        ->assertSee('Your rights')
+        ->assertSee('Nothing is charged');
+});
