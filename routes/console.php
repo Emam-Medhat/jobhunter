@@ -16,3 +16,5 @@ Illuminate\Support\Facades\Schedule::command('jobs:expire')->dailyAt('03:30')->w
 Illuminate\Support\Facades\Schedule::command('notifications:send --kind=daily')->dailyAt('08:00')->withoutOverlapping();
 Illuminate\Support\Facades\Schedule::command('notifications:send --kind=weekly')->weeklyOn(1, '08:00')->withoutOverlapping();
 Illuminate\Support\Facades\Schedule::command('notifications:send --kind=followups')->dailyAt('07:30')->withoutOverlapping();
+Illuminate\Support\Facades\Schedule::command('notifications:send --kind=alerts-daily')->dailyAt('08:10')->withoutOverlapping();
+Illuminate\Support\Facades\Schedule::command('notifications:send --kind=alerts-weekly')->weeklyOn(1, '08:10')->withoutOverlapping();

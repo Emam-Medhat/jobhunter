@@ -8,6 +8,9 @@ use App\Models\NotificationPreference;
 use App\Models\User;
 use App\Notifications\FollowUpDue;
 use App\Notifications\MatchesDigest;
+use App\Notifications\SavedSearchAlert;
+use App\Models\SavedSearch;
+use App\Services\Jobs\JobSearch;
 
 /** Builds and sends the user-facing notifications. Sends nothing when there is nothing new. */
 class NotificationCenter
@@ -55,6 +58,35 @@ class NotificationCenter
             if (! $items) { return; }
             $u->notify(new FollowUpDue($items));
             $sent++;
+        });
+
+        return $sent;
+    }
+
+    /**
+     * Phase L: alert each saved search (of the given frequency) about jobs created since its last alert.
+     * Watermark: last_sent_at, falling back to the search's own creation time. Sends nothing when nothing new matches.
+     *
+     * @return int searches alerted
+     */
+    public static function sendSavedSearchAlerts(string $frequency, int $maxPerSearch = 5): int
+    {
+        abort_unless(in_array($frequency, ['daily', 'weekly'], true), 422);
+        $sent = 0;
+        SavedSearch::where('frequency', $frequency)->with('user')->chunk(100, function ($rows) use ($maxPerSearch, &$sent) {
+            foreach ($rows as $search) {
+                $u = $search->user;
+                if (! $u || $u->status !== 'active') { continue; }
+                $since = $search->last_sent_at ?? $search->created_at;
+                $jobs = JobSearch::query($search->filters ?? [])
+                    ->where('jobs.created_at', '>', $since)
+                    ->limit($maxPerSearch)->get()
+                    ->map(fn ($j) => ['title' => $j->title, 'company' => $j->company_name, 'url' => url('/jobs/'.$j->id)])->values()->all();
+                if (! $jobs) { $search->forceFill(['last_sent_at' => now()])->save(); continue; }
+                $u->notify(new SavedSearchAlert($search, $jobs));
+                $search->forceFill(['last_sent_at' => now()])->save();
+                $sent++;
+            }
         });
 
         return $sent;

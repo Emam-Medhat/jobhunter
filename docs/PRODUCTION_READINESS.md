@@ -72,3 +72,7 @@ Status levels, per the user's instruction:
 - Implemented + Tested: per-user theme (light/dark/system) + locale (en/ar) with middleware, RTL layout, dark palette incl. themed controls, skip link / aria-current / focus-visible / reduced-motion, /settings/appearance page. Full Pest 300 green; full E2E regression green incl. phasek (95 PASS, 56 screens zero overflow).
 - Production Verified: none needed - no external service involved (UI/UX only).
 - Limit: Arabic covers chrome (nav, labels, appearance page), not full page body copy.
+
+## Phase L close (Dec 3)
+- Implemented + Tested: saved searches (save from /jobs, manage on /saved-searches, per-user cap, owner-only access) and daily/weekly alerts through the existing notification channels, with watermark dedupe. Full Pest 308 green; full E2E regression green incl. phasel.
+- Production Verified: none - no external service involved. Alert DELIVERY depends on the server cron entry (still his action), same as all other schedules.

@@ -4,6 +4,7 @@ namespace App\Livewire\Candidate;
 
 use App\Models\Job;
 use App\Models\JobUserState;
+use App\Models\SavedSearch;
 use App\Services\Jobs\JobSearch;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
@@ -28,6 +29,31 @@ class Jobs extends Component
     #[Url] public string $source = '';
     #[Url] public string $sort = 'newest';
     #[Url] public string $view = 'all';   // all | saved | favorites | applied
+
+    public string $saveName = '';
+    public string $saveFrequency = 'daily';
+    public ?string $saveMessage = null;
+
+    /** Phase L: save the current filter set as a named search with an optional alert frequency. */
+    public function saveSearch(): void
+    {
+        $this->validate([
+            'saveName' => 'required|string|min:3|max:80',
+            'saveFrequency' => 'in:off,daily,weekly',
+        ], [], ['saveName' => 'name']);
+        if (SavedSearch::where('user_id', Auth::id())->count() >= SavedSearch::PER_USER_LIMIT) {
+            $this->saveMessage = __('You have reached the limit of :n saved searches.', ['n' => SavedSearch::PER_USER_LIMIT]);
+            return;
+        }
+        SavedSearch::create([
+            'user_id' => Auth::id(),
+            'name' => trim($this->saveName),
+            'filters' => $this->only(['q', 'country', 'city', 'remote', 'gulf_only', 'employment_type', 'experience_level', 'salary_min', 'company', 'source', 'sort']),
+            'frequency' => $this->saveFrequency,
+        ]);
+        $this->reset(['saveName']);
+        $this->saveMessage = __('Search saved. Alerts only list jobs that arrive after the previous alert.');
+    }
 
     public function updated($name): void
     {

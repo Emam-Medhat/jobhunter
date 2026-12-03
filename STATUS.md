@@ -418,3 +418,16 @@ Known dev-only incident: zombie mysqld processes from killed runs twice grabbed 
 - Tests: PhaseKUxTest 9 passed (37 assertions): columns+defaults, save+validation, RTL/Arabic chrome, LTR default, theme attribute, dark palette CSS, a11y basics, ar.json validity. Full Pest 300 passed (1563 assertions).
 - E2E: new phasek part 5 steps (appearance page + nav link; dark applies and persists with computed background rgb(14,18,32); Arabic RTL translated nav + no overflow desktop/mobile; skip link first tab stop + single aria-current; dark+RTL combined) - then full regression re-run green: 95 PASS lines across 15 parts + screens 56 pages zero overflow.
 - PHASE K CLOSED.
+
+## Phase L - Saved-search job alerts (user-approved proposal 1) - DONE (2026-12-03)
+
+- Migration 2026_12_03_090000_phaseL_saved_searches applied to real DB: saved_searches (user_id FK, name, filters json, frequency off/daily/weekly, last_sent_at watermark). Additive only.
+- Jobs page: "Save this search" form (name + frequency) stores the current filter set (the same raw input JobSearch sanitizes). Cap of 10 saved searches per user with an honest limit message.
+- /saved-searches page (nav > Saved searches): lists only the owner's searches, human filter summary, per-search frequency buttons (aria-pressed), delete (the user's own row only), View-results link back to /jobs with the filters in the query string.
+- Alerts: NotificationCenter::sendSavedSearchAlerts(daily|weekly) - for each search of that frequency, jobs created after last_sent_at (fallback: search creation) matching its filters via the real JobSearch; nothing new -> no notification, watermark still advances. Skips inactive users. SavedSearchAlert notification on the user's chosen channels (database + mail per NotificationPreference), subject "N new jobs match NAME", link to the filtered /jobs page.
+- Delivery: notifications:send --kind=alerts-daily (daily 08:10) and --kind=alerts-weekly (Mon 08:10) registered in the scheduler; --kind=all includes them. NOTE: like the other schedules, they only fire once he adds the server cron entry (his action list).
+- Notifications page renders the saved_search_alert kind (count, job lines, link to matching jobs).
+- Arabic: new strings added to lang/ar.json (saved searches, alert frequency, off/daily/weekly, etc.).
+- Tests: PhaseLSavedSearchTest 8 passed (42 assertions): isolation, save+validation, per-user cap, owner-only list/update/delete (404 on others' rows), matching + watermark + frequency gating, inactive-user skip, notifications page rendering, URL/summary builders. Full Pest 308 passed (1605 assertions).
+- E2E: new phasel part 5 steps - save from /jobs with a country filter; management page shows it with summary and filter-carrying link; a freshly ingested fixture job (new e2e:new-job support command, test-DB-guarded like e2e:seed, real ingestor) triggers `notifications:send --kind=alerts-daily` -> "1 searches alerted" -> the queued notification is processed by the real queue worker and renders on /notifications; a re-run sends 0 (watermark); frequency change (aria-pressed) + delete + empty state. Full E2E regression re-run green.
+- PHASE L CLOSED.

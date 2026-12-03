@@ -83,7 +83,7 @@ button[wire\:click*=delete],button[wire\:click*=Delete]{color:var(--danger);bord
 .tab{border-radius:999px;padding:.4rem 1rem;background:var(--control-bg);color:var(--ink-2);font-weight:500;white-space:nowrap}
 .tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 .actions{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 0}.actions button{padding:.35rem .8rem;font-size:.82rem;font-weight:500}
-.actions button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-2)}
+button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-2)}
 
 /* ---------- job cards (kanban-style grid) ---------- */
 .job-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem;align-items:start;margin:1rem 0}

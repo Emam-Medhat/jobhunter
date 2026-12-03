@@ -7,6 +7,10 @@
                 @if(($n->data['kind'] ?? '') === 'matches_digest')
                     <strong>New recommended jobs ({{ $n->data['count'] ?? 0 }})</strong>
                     <ul style="margin:6px 0 0">@foreach($n->data['matches'] ?? [] as $m)<li>{{ $m['title'] }} at {{ $m['company'] }} (match {{ $m['score'] }}%)</li>@endforeach</ul>
+                @elseif(($n->data['kind'] ?? '') === 'saved_search_alert')
+                    <strong>{{ $n->data['count'] ?? 0 }} new jobs match &quot;{{ $n->data['name'] ?? '' }}&quot;</strong>
+                    <ul style="margin:6px 0 0">@foreach($n->data['jobs'] ?? [] as $j)<li>{{ $j['title'] }} at {{ $j['company'] }}</li>@endforeach</ul>
+                    <p style="margin:4px 0 0"><a href="{{ $n->data['url'] ?? '/jobs' }}">View matching jobs</a></p>
                 @elseif(($n->data['kind'] ?? '') === 'followup_due')
                     <strong>Follow-ups due ({{ $n->data['count'] ?? 0 }})</strong>
                     <ul style="margin:6px 0 0">@foreach($n->data['items'] ?? [] as $i)<li>{{ $i['title'] }} at {{ $i['company'] }}: {{ $i['next_action'] }} (due {{ $i['due'] }})</li>@endforeach</ul>

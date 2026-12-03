@@ -22,6 +22,21 @@
         </select>
         <button type="button" wire:click="resetFilters">Reset</button>
     </form>
+    <form wire:submit="saveSearch" class="filters" data-testid="save-search-form" aria-label="{{ __('Save this search') }}">
+        <label>{{ __('Save this search') }}
+            <input type="text" wire:model="saveName" data-testid="save-search-name" placeholder="{{ __('Search name') }}" maxlength="80">
+        </label>
+        <label>{{ __('Alert frequency') }}
+            <select wire:model="saveFrequency" data-testid="save-search-frequency">
+                <option value="off">{{ __('Off') }}</option>
+                <option value="daily">{{ __('Daily') }}</option>
+                <option value="weekly">{{ __('Weekly') }}</option>
+            </select>
+        </label>
+        <button type="submit" data-testid="save-search-submit">{{ __('Save search') }}</button>
+        @if($saveMessage)<p role="status" class="muted" data-testid="save-search-message" style="align-self:center;margin:0">{{ $saveMessage }}</p>@endif
+        @error('saveName')<p role="alert" class="muted" style="align-self:center;margin:0">{{ $message }}</p>@enderror
+    
     <p class="muted" data-testid="result-count">{{ $jobs->total() }} {{ \Illuminate\Support\Str::plural('job', $jobs->total()) }}</p>
     <p class="muted"><small>Country, city and level are inferred from the posting text when the source does not provide them. Salary filters only match jobs that state a salary. "Gulf &amp; Egypt Only" keeps jobs whose location is in one of the seven countries. Combined with Remote only, it shows only jobs whose description explicitly says candidates in those countries may do the remote work. A remote label such as "Remote - UAE" alone is not enough. The sources have no eligibility field, so this is read from the text and is not confirmed by the employer: always check the original posting.</small></p>
     @if($jobs->count())<div class="job-grid">@endif
