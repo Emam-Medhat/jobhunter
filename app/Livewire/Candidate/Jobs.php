@@ -2,10 +2,14 @@
 
 namespace App\Livewire\Candidate;
 
+use App\Models\Company;
 use App\Models\Job;
+use App\Models\JobMatch;
 use App\Models\JobUserState;
 use App\Models\SavedSearch;
+use App\Models\User;
 use App\Services\Jobs\JobSearch;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
@@ -29,6 +33,8 @@ class Jobs extends Component
     #[Url] public string $source = '';
     #[Url] public string $sort = 'newest';
     #[Url] public string $view = 'all';   // all | saved | favorites | applied
+
+    public ?string $importMessage = null;
 
     public string $saveName = '';
     public string $saveFrequency = 'daily';
@@ -80,6 +86,50 @@ class Jobs extends Component
         $s->save();
     }
 
+    /** Real counts only. A card whose data is absent is not rendered at all - no invented figures. */
+    private function stats(): array
+    {
+        $out = [];
+        $jobs = Job::query()->where('status', 'active')->count();
+        if ($jobs > 0) {
+            $out[] = ['key' => 'jobs', 'label' => __('Active jobs'), 'value' => $jobs, 'icon' => 'briefcase'];
+        }
+        $companies = Company::query()->count();
+        if ($companies > 0) {
+            $out[] = ['key' => 'companies', 'label' => __('Companies'), 'value' => $companies, 'icon' => 'globe'];
+        }
+        $matches = JobMatch::query()->where('user_id', Auth::id())->count();
+        if ($matches > 0) {
+            $out[] = ['key' => 'matches', 'label' => __('Your matches'), 'value' => $matches, 'icon' => 'star'];
+        }
+        if (Auth::user()?->isStaff()) {
+            $users = User::query()->count();
+            if ($users > 0) {
+                $out[] = ['key' => 'users', 'label' => __('Users'), 'value' => $users, 'icon' => 'users'];
+            }
+        }
+
+        return $out;
+    }
+
+    /** Super admins can start the first real import here. Aggregators only: fast, real, and safe inside a request. */
+    public function runFirstImport(): void
+    {
+        abort_unless(Auth::user()?->hasRole(User::ROLE_SUPER_ADMIN), 403);
+        if (Job::query()->count() > 0) {
+            $this->importMessage = __('The catalogue already has jobs. Re-run the import from the terminal: php artisan jobs:first-import');
+
+            return;
+        }
+        $before = Job::query()->count();
+        Artisan::call('jobs:first-import', ['--boards' => 0]);
+        $after = Job::query()->count();
+        $this->importMessage = $after > $before
+            ? __('Imported :n real jobs from Remote OK and Remotive. For the company boards run php artisan jobs:first-import --boards=24 in the terminal.', ['n' => $after - $before])
+            : __('The import wrote nothing. Check /admin/source-health for the reason.');
+        $this->resetPage();
+    }
+
     public function render()
     {
         $uid = Auth::id();
@@ -98,6 +148,6 @@ class Jobs extends Component
         $catalogueEmpty = Job::query()->count() === 0;
         $isStaff = (bool) Auth::user()?->isStaff();
 
-        return view('livewire.candidate.jobs', ['jobs' => $jobs, 'states' => $states, 'options' => JobSearch::options(), 'catalogueEmpty' => $catalogueEmpty, 'isStaff' => $isStaff]);
+        return view('livewire.candidate.jobs', ['jobs' => $jobs, 'states' => $states, 'options' => JobSearch::options(), 'catalogueEmpty' => $catalogueEmpty, 'isStaff' => $isStaff, 'stats' => $this->stats()]);
     }
 }

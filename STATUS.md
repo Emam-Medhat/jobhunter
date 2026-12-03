@@ -497,3 +497,18 @@ Done in this slice:
 - Verified: Jobs page with 639 real jobs at 0 horizontal overflow in light, dark, RTL and 390px mobile.
 
 Still to do in Phase R (next slices): hero header + real SVG illustration, top search bar with Ctrl+K, stat cards from real counts only (hidden when the data is absent), functional "Run Import" button for super admins, sidebar "Upgrade to Premium" card, notification badge from real unread counts, one open-license icon set, then the same treatment on landing, job detail, dashboard, companies and profile.
+
+## Phase R2 - Jobs page to the mockup (2026-12-03)
+
+- Hero section with a hand-drawn SVG illustration (resources/views/partials/hero-jobs.blade.php, no third-party asset, no licence question).
+- Quick search bar at the top of the page with a Ctrl/Cmd+K focus shortcut, bound to the same `q` filter as the main search.
+- Stat cards driven by real counts only: active jobs, companies, the user's own match rows, and users for staff. A card is not rendered when its count is 0 - no placeholder numbers.
+- Functional "Run import" button for super admins on an empty catalogue: runs `jobs:first-import --boards=0` (Remote OK + Remotive, real fetch, seconds not minutes), reports how many real jobs landed, and refuses to run again once the catalogue has jobs or for any non-super-admin (403).
+- Sidebar plan card (real plan name from Billing::planFor, links to /my-plan) replacing the static upgrade banner.
+- New icon paths (search, bell, plus) in the single icon component; no icon font, no external icon dependency.
+- Tests: JobsPageDesignTest 5 passed (17 assertions): stats from real counts, all stats hidden with no data, import button staff-only + really creates jobs, no second import, hero/search/Ctrl+K present. Full Pest 346 passed (1758 assertions).
+- Verified on the real 639-job database: light and dark, 0 horizontal overflow, computed palette read from the page (sidebar #13132F, primary #6C4CF1, dark #8C74FF).
+
+Still open in Phase R: job detail redesign, skeletons, notification badge from real unread counts, sidebar icons audit, then landing, dashboard, companies, profile.
+
+Roadmap order changed by the user (9:43pm): the company/employer platform moves up to right after the application pipeline and before payments.

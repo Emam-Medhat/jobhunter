@@ -1,6 +1,34 @@
 <div>
-    <h1>Jobs</h1>
-    <p class="muted">Jobs come from public sources. Each listing links to the original posting. The platform never applies for you: you apply on the source site and can mark it as applied here.</p>
+    <div class="top-search">
+        <span class="search-icon"><x-icon name="search"/></span>
+        <input type="search" id="jobs-quick-search" wire:model.live.debounce.400ms="q" placeholder="{{ __('Search jobs, companies, or skills...') }}" aria-label="{{ __('Search jobs') }}">
+        <span class="kbd">Ctrl + K</span>
+    </div>
+    <script>
+        document.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') {
+                var el = document.getElementById('jobs-quick-search');
+                if (el) { e.preventDefault(); el.focus(); el.select(); }
+            }
+        });
+    </script>
+    <section class="hero" data-testid="jobs-hero">
+        <div class="hero-copy">
+            <h1>Jobs</h1>
+            <p class="muted">Real openings from public sources. Every listing links to the original posting, and the platform never applies for you.</p>
+        </div>
+        <div class="hero-art">@include('partials.hero-jobs')</div>
+    </section>
+    @if($stats)
+        <div class="stats" data-testid="jobs-stats">
+            @foreach($stats as $s)
+                <div class="stat-card" data-testid="stat-{{ $s['key'] }}">
+                    <span class="stat-icon"><x-icon :name="$s['icon']"/></span>
+                    <div class="stat-body"><span class="stat-value">{{ number_format($s['value']) }}</span><span class="stat-label">{{ $s['label'] }}</span></div>
+                </div>
+            @endforeach
+        </div>
+    @endif
     @if($catalogueEmpty)
         <div class="card" data-testid="empty-catalogue">
             <h2>No jobs in the catalogue yet</h2>
@@ -9,11 +37,16 @@
                 <p>Run the first import on the server. It uses the sources that need no key (Remote OK, Remotive, and the approved Greenhouse and Lever boards):</p>
                 <pre><code>php artisan jobs:first-import</code></pre>
                 <p class="muted">Then reload this page. Setup steps, the full source list and which ones need a key are in <code>INSTALL.md</code>. Per-source state is on <a href="{{ route('admin.sources') }}">Job sources</a>.</p>
+                <form wire:submit="runFirstImport" class="import-form">
+                    <button type="submit" data-testid="run-import">{{ __('Run import') }}</button>
+                    <small class="muted">{{ __('Fetches Remote OK and Remotive now. The company boards run from the terminal.') }}</small>
+                </form>
             @else
                 <p class="muted">An administrator still has to run the first import before jobs appear here.</p>
             @endif
         </div>
     @else
+    @if($importMessage)<p role="status" class="notice" data-testid="import-message">{{ $importMessage }}</p>@endif
     <nav class="tabs" aria-label="Job lists">
         @foreach(['all' => 'All jobs', 'saved' => 'Saved', 'favorites' => 'Favorites', 'applied' => 'Applied'] as $k => $label)
             <button type="button" wire:click="$set('view', '{{ $k }}')" data-view="{{ $k }}" @class(['tab', 'active' => $view === $k])>{{ $label }}</button>

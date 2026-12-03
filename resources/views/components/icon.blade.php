@@ -16,6 +16,9 @@ $paths = [
  'merge' => '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 8.5v7M8.5 6C14 6 12 12 15.5 12M8.5 18C14 18 12 12 15.5 12"/>',
  'list' => '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
  'menu' => '<path d="M4 6h16M4 12h16M4 18h16"/>',
+ 'search' => '<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>',
+ 'bell' => '<path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/>',
+ 'plus' => '<path d="M12 5v14M5 12h14"/>',
  'logout' => '<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>',
 ];
 @endphp
