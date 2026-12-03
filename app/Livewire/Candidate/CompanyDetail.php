@@ -3,6 +3,7 @@
 namespace App\Livewire\Candidate;
 
 use App\Models\Company;
+use App\Models\CompanyWatch;
 use App\Services\Companies\CompaniesHouse;
 use App\Services\Companies\CompanyEnricher;
 use App\Services\Companies\CompanyImporter;
@@ -71,9 +72,18 @@ class CompanyDetail extends Component
         $this->company->refresh();
     }
 
+    /** Phase N: watch/unwatch this company for new-job alerts. */
+    public function toggleWatch(): void
+    {
+        $w = CompanyWatch::where('user_id', Auth::id())->where('company_id', $this->company->id)->first();
+        if ($w) { $w->delete(); $this->message = __('Removed from your watched companies.'); }
+        else { CompanyWatch::create(['user_id' => Auth::id(), 'company_id' => $this->company->id]); $this->message = __('Watching. You will get a daily alert when this company posts new jobs.'); }
+    }
+
     public function render()
     {
         return view('livewire.candidate.company-detail', [
+            'watching' => CompanyWatch::where('user_id', Auth::id())->where('company_id', $this->company->id)->exists(),
             'jobs' => $this->company->jobs()->where('status', 'active')->orderByDesc('published_at')->limit(50)->get(),
             'isAdmin' => Auth::user()?->hasRole('super_admin') ?? false,
         ]);

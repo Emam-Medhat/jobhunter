@@ -62,5 +62,10 @@
   "Snooze 1 week": "أجّل أسبوعًا",
   "Snoozed for a week.": "تم التأجيل لمدة أسبوع.",
   "No follow-up scheduled": "لا يوجد متابعة مجدولة",
-  "No suggested follow-up for this stage.": "لا يوجد اقتراح متابعة لهذه المرحلة."
+  "No suggested follow-up for this stage.": "لا يوجد اقتراح متابعة لهذه المرحلة.",
+  "Watch this company": "راقب هذه الشركة",
+  "Watching": "تحت المراقبة",
+  "Daily alert when new jobs appear here.": "تنبيه يومي عند ظهور وظائف جديدة هنا.",
+  "Watching. You will get a daily alert when this company posts new jobs.": "تمت المراقبة. ستصلك تنبيهات يومية عندما تنشر هذه الشركة وظائف جديدة.",
+  "Removed from your watched companies.": "أُزيلت من الشركات التي تراقبها."
 }

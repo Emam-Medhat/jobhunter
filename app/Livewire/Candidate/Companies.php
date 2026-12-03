@@ -15,7 +15,7 @@ class Companies extends Component
     public const SIZE_BUCKETS = ['1-10' => [1, 10], '11-50' => [11, 50], '51-200' => [51, 200], '201-1000' => [201, 1000], '1000+' => [1001, null]];
 
     #[Url] public string $q = '';
-    #[Url] public string $view = 'hiring';   // hiring = companies with open jobs; all = everything we know
+    #[Url] public string $view = 'hiring';   // hiring = companies with open jobs; all = everything we know; watching = the user's watchlist (Phase N)
     #[Url] public string $country = '';
     #[Url] public string $city = '';
     #[Url] public string $industry = '';
@@ -25,6 +25,7 @@ class Companies extends Component
     {
         $rows = Company::query()
             ->withCount(['jobs' => fn ($j) => $j->where('status', 'active')])
+            ->when($this->view === 'watching', fn ($x) => $x->whereHas('watches', fn ($w) => $w->where('user_id', \Illuminate\Support\Facades\Auth::id())))
             ->when($this->view === 'hiring', fn ($x) => $x->has('jobs', '>', 0)->whereHas('jobs', fn ($j) => $j->where('status', 'active')))
             ->when($this->q !== '', fn ($x) => $x->where('name', 'like', '%'.str_replace(['%', '_'], '', $this->q).'%'))
             ->when($this->country !== '', fn ($x) => $x->where('country', $this->country))

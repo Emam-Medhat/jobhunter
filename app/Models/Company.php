@@ -13,6 +13,8 @@ class Company extends Model
         return ['wikidata_enriched_at' => 'datetime', 'gleif_enriched_at' => 'datetime', 'last_verified_at' => 'datetime', 'discovered_at' => 'datetime'];
     }
 
+    public function watches(): \Illuminate\Database\Eloquent\Relations\HasMany { return $this->hasMany(\App\Models\CompanyWatch::class); }
+
     public function jobs() { return $this->hasMany(Job::class); }
     public function careerPages() { return $this->hasMany(CompanyCareerPage::class); }
     public function sourceLinks() { return $this->hasMany(CompanySourceLink::class); }

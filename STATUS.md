@@ -443,3 +443,15 @@ Already present before this phase (honest baseline): manual next_action/next_act
   Note: one earlier full-suite attempt had a single transient failure that did not reproduce in three consecutive full runs; not captured before it cleared, watching for recurrence.
 - E2E: new phasem part 3 steps - add an application through the real form; Suggest fills the editor from the stage and Save persists; the card shows the follow-up and +1w snooze confirms. Full E2E regression re-run green.
 - PHASE M CLOSED. Nothing here contacts employers; the tracker only records what the user did.
+
+## Phase N - Company watchlists (user-approved proposal 3) - DONE (2026-12-03)
+
+- Migration 2026_12_03_100000_phaseN_company_watches applied to real DB: company_watches (user_id + company_id unique pair, last_sent_at watermark). Additive only.
+- Company page: "Watch this company" / "Watching" toggle (aria-pressed, one row per user-company pair).
+- Companies directory: new "Watching" tab listing only the companies the logged-in user watches.
+- Alerts: NotificationCenter::sendCompanyWatchAlerts - one notification per user listing new active jobs at watched companies created after each watch's watermark (fallback: when the watch was created); nothing new -> no notification; inactive users skipped; expired jobs never alerted. CompanyWatchAlert on the user's chosen channels, subject "N new jobs at companies you watch", links to the Watching tab.
+- Delivery: notifications:send --kind=watch-alerts, scheduled daily 08:20 (fires once he adds the server cron entry, same as all schedules).
+- Notifications page renders the company_watch_alert kind. Arabic translations added.
+- Tests: PhaseNWatchTest 6 passed (17 assertions): isolation, toggle on/off, Watching tab owner-scoping, alert matching (watched only, active jobs only, per-user grouping) + watermark dedupe, inactive-user skip, notifications rendering. Full Pest 320 passed (1643 assertions).
+- E2E: new phasen part 4 steps - watch from the company page; Watching tab lists it; a fresh fixture job at that company (e2e:new-job now takes a company argument, test-DB guarded, real ingestor) triggers watch-alerts ("1 users alerted") and renders on /notifications via the real queue worker; re-run sends 0 and unwatch resets the toggle. Full E2E regression re-run green.
+- PHASE N CLOSED.

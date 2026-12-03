@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Notifications\FollowUpDue;
 use App\Notifications\MatchesDigest;
 use App\Notifications\SavedSearchAlert;
+use App\Notifications\CompanyWatchAlert;
+use App\Models\CompanyWatch;
 use App\Models\SavedSearch;
 use App\Services\Jobs\JobSearch;
 
@@ -91,6 +93,37 @@ class NotificationCenter
                 if (! $jobs) { $search->forceFill(['last_sent_at' => now()])->save(); continue; }
                 $u->notify(new SavedSearchAlert($search, $jobs));
                 $search->forceFill(['last_sent_at' => now()])->save();
+                $sent++;
+            }
+        });
+
+        return $sent;
+    }
+
+    /**
+     * Phase N: one alert per user listing new jobs at their watched companies.
+     * Watermark per watch row (last_sent_at, falls back to when the watch was created). Nothing new -> no notification.
+     *
+     * @return int users alerted
+     */
+    public static function sendCompanyWatchAlerts(int $maxPerUser = 10): int
+    {
+        $sent = 0;
+        CompanyWatch::with(['user', 'company'])->orderBy('user_id')->chunk(200, function ($rows) use ($maxPerUser, &$sent) {
+            foreach ($rows->groupBy('user_id') as $userId => $watches) {
+                $u = $watches->first()->user;
+                if (! $u || $u->status !== 'active') { continue; }
+                $jobs = [];
+                foreach ($watches as $w) {
+                    if (! $w->company) { continue; }
+                    $new = $w->company->jobs()->where('status', 'active')
+                        ->where('jobs.created_at', '>', $w->last_sent_at ?? $w->created_at)
+                        ->orderByDesc('jobs.created_at')->limit(5)->get();
+                    foreach ($new as $j) { $jobs[] = ['company' => $w->company->name, 'title' => $j->title, 'url' => url('/jobs/'.$j->id)]; }
+                    $w->forceFill(['last_sent_at' => now()])->save();
+                }
+                if (! $jobs) { continue; }
+                $u->notify(new CompanyWatchAlert(array_slice($jobs, 0, $maxPerUser)));
                 $sent++;
             }
         });

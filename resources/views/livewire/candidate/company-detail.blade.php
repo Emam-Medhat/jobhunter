@@ -1,6 +1,7 @@
 <div>
     <p><a href="{{ route('companies') }}">&larr; All companies</a></p>
     <h1>{{ $company->name }}</h1>
+    <p><button type="button" wire:click="toggleWatch" aria-pressed="{{ $watching ? 'true' : 'false' }}" data-testid="watch-toggle">{{ $watching ? __('Watching') : __('Watch this company') }}</button> <span class="muted">{{ __('Daily alert when new jobs appear here.') }}</span></p>
     @if($message)<p role="status" class="notice" data-testid="company-message">{{ $message }}</p>@endif
 
     <section class="card" data-testid="company-profile">

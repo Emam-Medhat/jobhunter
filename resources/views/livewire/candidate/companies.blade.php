@@ -7,6 +7,7 @@
     <p data-testid="company-tabs">
         <button type="button" wire:click="$set('view', 'hiring')" class="{{ $view === 'hiring' ? '' : 'muted' }}" data-testid="tab-hiring">Currently hiring</button>
         <button type="button" wire:click="$set('view', 'all')" class="{{ $view === 'all' ? '' : 'muted' }}" data-testid="tab-all">All companies</button>
+        <button type="button" wire:click="$set('view', 'watching')" class="{{ $view === 'watching' ? '' : 'muted' }}" data-testid="tab-watching">Watching</button>
     </p>
     <form wire:submit.prevent style="margin-bottom:12px; display:flex; gap:8px; flex-wrap:wrap">
         <input type="search" wire:model.live.debounce.400ms="q" placeholder="Search companies" aria-label="Search companies" style="max-width:220px">

@@ -80,3 +80,7 @@ Status levels, per the user's instruction:
 ## Phase M close (Dec 3)
 - Implemented + Tested: stage-based follow-up suggestions, snooze, stale-application nudges inside the daily FollowUpDue. Full Pest 314 green; full E2E regression green incl. phasem.
 - Production Verified: none - no external service. Delivery depends on the server cron entry (his action), like all schedules.
+
+## Phase N close (Dec 3)
+- Implemented + Tested: company watch/unwatch, Watching directory tab, daily new-job alerts for watched companies with per-watch watermark dedupe. Full Pest 320 green; full E2E regression green incl. phasen.
+- Production Verified: none - no external service. Delivery depends on the server cron entry (his action), like all schedules.
