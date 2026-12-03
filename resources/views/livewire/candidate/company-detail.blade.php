@@ -29,6 +29,9 @@
             @if($company->lei)<a href="https://search.gleif.org/#/record/{{ $company->lei }}" target="_blank" rel="noopener noreferrer">GLEIF LEI {{ $company->lei }}</a> (CC0), checked {{ $company->gleif_enriched_at?->toDayDateTimeString() }}@else GLEIF: not checked @endif
             @if($company->ch_number) · <a href="https://find-and-update.company-information.service.gov.uk/company/{{ $company->ch_number }}" target="_blank" rel="noopener noreferrer">Companies House {{ $company->ch_number }}</a>@endif
             @if($company->sec_cik) · <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={{ $company->sec_cik }}" target="_blank" rel="noopener noreferrer">SEC EDGAR CIK {{ $company->sec_cik }}</a>@endif
+            @if($company->fr_siren) · <a href="https://annuaire-entreprises.data.gouv.fr/entreprise/{{ $company->fr_siren }}" target="_blank" rel="noopener noreferrer">SIREN {{ $company->fr_siren }}</a>@endif
+            @if($company->no_orgnr) · <a href="https://virksomhet.brreg.no/nb/oppslag/enheter/{{ $company->no_orgnr }}" target="_blank" rel="noopener noreferrer">Brønnøysund {{ $company->no_orgnr }}</a>@endif
+            @if($company->fi_ytunnus) · <a href="https://tietopalvelu.ytj.fi/yritys/{{ $company->fi_ytunnus }}" target="_blank" rel="noopener noreferrer">YTJ {{ $company->fi_ytunnus }}</a> (CC BY 4.0)@endif
         </p>
         <p class="muted" data-testid="company-honesty">This profile is compiled from the sources above and is not guaranteed complete or current; the registry pages linked are the authoritative record.</p>
         @if($isAdmin)
@@ -41,6 +44,9 @@
                 <input type="text" wire:model="registryId" placeholder="CIK / ticker / CH number" aria-label="Registry identifier" style="max-width:200px">
                 <button type="button" wire:click="importRegistry('sec_edgar')" data-testid="import-edgar">Import from SEC EDGAR</button>
                 <button type="button" wire:click="importRegistry('companies_house')" data-testid="import-ch">Import from Companies House</button>
+                <button type="button" wire:click="importRegistry('fr_annuaire')" data-testid="import-fr">Import from France (SIREN)</button>
+                <button type="button" wire:click="importRegistry('no_brreg')" data-testid="import-no">Import from Norway (org.nr)</button>
+                <button type="button" wire:click="importRegistry('fi_prh')" data-testid="import-fi">Import from Finland (YTJ)</button>
                 <span class="muted">One real request; uncertain matches go to the review queue, never auto-merged.</span>
             </p>
         @endif

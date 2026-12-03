@@ -5,6 +5,9 @@ namespace App\Livewire\Candidate;
 use App\Models\Company;
 use App\Models\CompanyWatch;
 use App\Services\Companies\CompaniesHouse;
+use App\Services\Companies\FinlandPrh;
+use App\Services\Companies\FranceAnnuaire;
+use App\Services\Companies\NorwayBrreg;
 use App\Services\Companies\CompanyEnricher;
 use App\Services\Companies\CompanyImporter;
 use App\Services\Companies\SecEdgar;
@@ -51,6 +54,18 @@ class CompanyDetail extends Component
                 $m = ctype_digit($id) ? SecEdgar::byCik($id) : SecEdgar::byTicker($id);
                 abort_unless($m, 422, 'No EDGAR record for '.$id);
                 $r = CompanyImporter::import(['legal_name' => $m['legal_name'], 'entity_status' => null, 'country' => $m['country'], 'city' => $m['city'], 'industry' => $m['industry']], 'sec_edgar', 'sec_cik', $m['cik']);
+            } elseif ($source === 'fr_annuaire') {
+                $m = FranceAnnuaire::bySiren($id);
+                abort_unless($m, 422, 'No French record for '.$id);
+                $r = CompanyImporter::import(['legal_name' => $m['legal_name'], 'entity_status' => $m['status'], 'country' => $m['country'], 'city' => $m['city'], 'industry' => $m['industry']], 'fr_annuaire', 'fr_siren', $m['siren']);
+            } elseif ($source === 'no_brreg') {
+                $m = NorwayBrreg::byOrgnr($id);
+                abort_unless($m, 422, 'No Norwegian record for '.$id);
+                $r = CompanyImporter::import(['legal_name' => $m['legal_name'], 'entity_status' => $m['status'], 'country' => $m['country'], 'city' => $m['city'], 'industry' => $m['industry']], 'no_brreg', 'no_orgnr', $m['orgnr']);
+            } elseif ($source === 'fi_prh') {
+                $m = FinlandPrh::byBusinessId($id);
+                abort_unless($m, 422, 'No Finnish record for '.$id);
+                $r = CompanyImporter::import(['legal_name' => $m['legal_name'], 'entity_status' => $m['status'], 'country' => $m['country'], 'city' => $m['city'], 'industry' => $m['industry']], 'fi_prh', 'fi_ytunnus', $m['business_id']);
             } else {
                 abort_unless(CompaniesHouse::configured(), 422, 'Companies House key not configured.');
                 $m = CompaniesHouse::profile($id);

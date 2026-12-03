@@ -24,6 +24,16 @@ Prepared per the user's item 5 before any Phase J code. Only real, verified fact
 | Crunchbase | Paid (pricing UNVERIFIED - not re-checked today) | Commercial licence required | Startup coverage; evaluate only if budget approved |
 | National registries (e.g. Egypt GAFI) | UNVERIFIED | No known public API (UNVERIFIED) | Would matter for local MENA employers; needs manual research |
 
+## Phase P additions (integrated 2026-12-03, all KEYLESS, verified with one real fetch + DB write each)
+
+| Source | Cost | Terms | Status |
+|---|---|---|---|
+| France: API Recherche d'entreprises (annuaire-entreprises.data.gouv.fr / INSEE Sirene) | Free, NO key (live-verified 2026-12-03) | French government open data (Etalab); exact rate limit UNVERIFIED (not in headers) - on-demand use only | Working: real import TotalEnergies Marketing France, SIREN 531680445 (company #120) |
+| Norway: Bronnoysund Register Centre, Enhetsregisteret open API (data.brreg.no) | Free, NO key (live-verified 2026-12-03) | Norwegian government open data (NLOD); rate limit UNVERIFIED - on-demand use only | Working: real import Equinor ASA, org.nr 923609016 (company #121) |
+| Finland: PRH open data YTJ API v3 (avoindata.prh.fi) | Free, NO key (live-verified 2026-12-03) | CC BY 4.0 per the API's own OpenAPI document (attribution required; the company page links the YTJ record); rate limit UNVERIFIED - on-demand use only | Working: real import Nokia Oyj, Business ID 0112038-9 (company #122) |
+
+Field-meaning verifications (official sources, 2026-12-03): Finnish Business ID status codes from PRH's own code list endpoint (STATUS3: 1 Pending, 2 Valid, 5 Invalidated); French etat_administratif A/F = active/closed (INSEE); Norwegian status derived from konkurs/underAvvikling flags. Human-page URLs verified live: annuaire-entreprises.data.gouv.fr/entreprise/{siren}, virksomhet.brreg.no/nb/oppslag/enheter/{orgnr} (HTTP 200), tietopalvelu.ytj.fi/yritys/{id} (HTTP 200).
+
 ## Recommendation
 1. Keep Wikidata + GLEIF as the enrichment backbone (free, CC0, already Working with real verified fetches).
 2. If more registry-grade coverage is wanted, add Companies House (free, official) as the next integration - it needs no paid approval.

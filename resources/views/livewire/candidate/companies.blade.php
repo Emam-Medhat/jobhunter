@@ -2,7 +2,7 @@
     <h1>Companies</h1>
     <p class="muted" data-testid="coverage-note">This directory is compiled from the sources shown below and is not complete: it covers companies behind jobs on this site plus companies discovered or imported from the named public sources, whether or not they are hiring. A company is only enriched or imported on an exact or reviewed match; uncertain matches wait in the admin review queue.</p>
     <p class="muted" data-testid="coverage-counts">{{ $companyTotal }} {{ \Illuminate\Support\Str::plural('company', $companyTotal) }} total
-        @foreach($sourceCounts as $k => $n) · {{ $n }} via {{ ['wikidata' => 'Wikidata', 'gleif' => 'GLEIF', 'companies_house' => 'Companies House', 'sec_edgar' => 'SEC EDGAR', 'job_ingest' => 'job sources'][$k] ?? $k }}@endforeach
+        @foreach($sourceCounts as $k => $n) · {{ $n }} via {{ ['wikidata' => 'Wikidata', 'gleif' => 'GLEIF', 'companies_house' => 'Companies House', 'sec_edgar' => 'SEC EDGAR', 'fr_annuaire' => 'annuaire-entreprises', 'no_brreg' => 'Brønnøysund', 'fi_prh' => 'YTJ/PRH', 'job_ingest' => 'job sources'][$k] ?? $k }}@endforeach
     </p>
     <p data-testid="company-tabs">
         <button type="button" wire:click="$set('view', 'hiring')" class="{{ $view === 'hiring' ? '' : 'muted' }}" data-testid="tab-hiring">Currently hiring</button>

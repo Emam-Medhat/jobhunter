@@ -91,6 +91,7 @@ class E2eSeed extends Command
 
         // Phase J fixtures: one registry-imported company (no HTTP - direct importer call, test DB only).
         \App\Services\Companies\CompanyImporter::import(['legal_name' => 'Registry Fixture Corp', 'entity_status' => 'active', 'country' => 'United States', 'city' => 'Austin', 'industry' => 'Software'], 'sec_edgar', 'sec_cik', '7777777');
+        \App\Services\Companies\CompanyImporter::import(['legal_name' => 'Nordic Fixture ASA', 'entity_status' => 'Active', 'country' => 'Norway', 'city' => 'Bergen', 'industry' => 'Shipping'], 'no_brreg', 'no_orgnr', '123456785');
 
         // Phase G fixtures: one pending queue job, one failed job, scheduler run history, AI usage, source health metrics (test DB only).
         \Illuminate\Support\Facades\DB::table('jobs_queue')->insert(['queue' => 'default', 'payload' => json_encode(['displayName' => 'App\\Jobs\\FixtureQueuedJob']), 'attempts' => 0, 'created_at' => time() - 600, 'available_at' => time() + 3600]);   // future available_at: the E2E queue worker must not consume this fixture

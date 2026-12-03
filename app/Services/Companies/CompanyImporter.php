@@ -26,8 +26,8 @@ class CompanyImporter
      */
     public static function import(array $data, string $sourceKey, string $idColumn, string $idValue): array
     {
-        abort_unless(in_array($sourceKey, ['companies_house', 'sec_edgar'], true), 422);
-        abort_unless(in_array($idColumn, ['ch_number', 'sec_cik'], true), 422);
+        abort_unless(in_array($sourceKey, ['companies_house', 'sec_edgar', 'fr_annuaire', 'no_brreg', 'fi_prh'], true), 422);
+        abort_unless(in_array($idColumn, ['ch_number', 'sec_cik', 'fr_siren', 'no_orgnr', 'fi_ytunnus'], true), 422);
         abort_unless(($data['legal_name'] ?? '') !== '', 422, 'registry record has no name');
 
         return DB::transaction(function () use ($data, $sourceKey, $idColumn, $idValue) {
@@ -59,7 +59,7 @@ class CompanyImporter
                 $c = new Company();
                 $c->name = $data['legal_name'];
                 $c->normalized_name = $norm;
-                $c->discovery_source = $sourceKey === 'companies_house' ? 'companies_house' : 'sec_edgar';
+                $c->discovery_source = $sourceKey;
                 $c->discovered_at = now();
                 $status = 'created';
             } else {
