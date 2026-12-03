@@ -47,6 +47,23 @@ class Applications extends Component
 
     public function archive(int $id, bool $on = true): void { ApplicationTracker::archive($this->mine($id), $on); if ($this->openId === $id) { $this->openId = null; } }
 
+    /** Phase M: fill the editor with the stage-based suggestion; the user still saves explicitly. */
+    public function suggestFollowUp(): void
+    {
+        $a = $this->mine((int) $this->openId);
+        $s = ApplicationTracker::suggest($a->stage);
+        $this->message = $s ? null : __('No suggested follow-up for this stage.');
+        if ($s) { $this->next_action = $s['next_action']; $this->next_action_at = $s['next_action_at']; }
+    }
+
+    /** Phase M: push the next step a week out. */
+    public function snooze(int $id): void
+    {
+        ApplicationTracker::snooze($this->mine($id));
+        $this->message = __('Snoozed for a week.');
+        if ($this->openId === $id) { $this->open($id); }
+    }
+
     public function render()
     {
         $q = Application::where('user_id', Auth::id())->with('job:id,status');

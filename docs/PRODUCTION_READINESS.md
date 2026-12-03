@@ -76,3 +76,7 @@ Status levels, per the user's instruction:
 ## Phase L close (Dec 3)
 - Implemented + Tested: saved searches (save from /jobs, manage on /saved-searches, per-user cap, owner-only access) and daily/weekly alerts through the existing notification channels, with watermark dedupe. Full Pest 308 green; full E2E regression green incl. phasel.
 - Production Verified: none - no external service involved. Alert DELIVERY depends on the server cron entry (still his action), same as all other schedules.
+
+## Phase M close (Dec 3)
+- Implemented + Tested: stage-based follow-up suggestions, snooze, stale-application nudges inside the daily FollowUpDue. Full Pest 314 green; full E2E regression green incl. phasem.
+- Production Verified: none - no external service. Delivery depends on the server cron entry (his action), like all schedules.

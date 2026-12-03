@@ -70,6 +70,27 @@ class ApplicationTracker
 
     public static function archive(Application $a, bool $on = true): void { $a->forceFill(['archived_at' => $on ? now() : null])->save(); self::log($a, 'updated', null, null, $on ? 'archived' : 'restored'); }
 
+    /** Phase M: suggested next step per stage (cadence from today). Null for stages where a follow-up makes no sense. */
+    public static function suggest(string $stage): ?array
+    {
+        $rules = [
+            'applied' => ['Follow up on your application', 7],
+            'screening' => ['Follow up with the recruiter', 5],
+            'interview' => ['Send a thank-you note and follow up', 2],
+            'offer' => ['Follow up on the offer', 3],
+        ];
+        if (! isset($rules[$stage])) { return null; }
+        [$action, $days] = $rules[$stage];
+
+        return ['next_action' => $action, 'next_action_at' => now()->addDays($days)->toDateString()];
+    }
+
+    /** Phase M: push the next step a week out, keeping the action text. */
+    public static function snooze(Application $a): Application
+    {
+        return self::update($a, ['next_action' => $a->next_action ?: 'Follow up', 'next_action_at' => now()->addDays(7)->toDateString()]);
+    }
+
     /** Only http(s) links are kept, so a stored link can never be a script URL. */
     public static function safeUrl(?string $u): ?string
     {

@@ -32,7 +32,7 @@ Status values are only what has been verified. "Built" means the code and tests 
 - Plan prices, payment provider and any live payment approval (Phase I).
 | K | Global UX (Arabic RTL, dark mode, accessibility) | DONE 2026-12-03 |
 | L | Saved-search job alerts (user-approved proposal 1) | DONE 2026-12-03 |
-| M | Application follow-up reminders (user-approved proposal 2) | NEXT |
-| N | Company watchlists (user-approved proposal 3) | PENDING |
+| M | Application follow-up reminders (user-approved proposal 2) | DONE 2026-12-03 |
+| N | Company watchlists (user-approved proposal 3) | NEXT |
 | O | Read-only API (user-approved proposal 4) | PENDING |
 | P | More free registries (user-approved proposal 5; keyless sources only) | PENDING |

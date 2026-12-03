@@ -55,8 +55,14 @@ class NotificationCenter
                 ->whereNotIn('stage', ['hired', 'rejected', 'withdrawn'])
                 ->orderBy('next_action_at')->limit(10)->get()
                 ->map(fn ($a) => ['title' => $a->title, 'company' => $a->company_name, 'next_action' => $a->next_action ?: 'Follow up', 'due' => $a->next_action_at->toDateString()])->all();
-            if (! $items) { return; }
-            $u->notify(new FollowUpDue($items));
+            $stale = Application::where('user_id', $u->id)->whereNull('archived_at')
+                ->whereNull('next_action_at')
+                ->whereIn('stage', ['applied', 'screening', 'interview', 'offer'])
+                ->where('updated_at', '<=', now()->subDays(7))
+                ->orderBy('updated_at')->limit(5)->get()
+                ->map(fn ($a) => ['title' => $a->title, 'company' => $a->company_name, 'stage' => \App\Models\Application::STAGES[$a->stage] ?? $a->stage, 'days' => (int) $a->updated_at->diffInDays(now())])->all();
+            if (! $items && ! $stale) { return; }
+            $u->notify(new FollowUpDue($items, $stale));
             $sent++;
         });
 

@@ -431,3 +431,15 @@ Known dev-only incident: zombie mysqld processes from killed runs twice grabbed 
 - Tests: PhaseLSavedSearchTest 8 passed (42 assertions): isolation, save+validation, per-user cap, owner-only list/update/delete (404 on others' rows), matching + watermark + frequency gating, inactive-user skip, notifications page rendering, URL/summary builders. Full Pest 308 passed (1605 assertions).
 - E2E: new phasel part 5 steps - save from /jobs with a country filter; management page shows it with summary and filter-carrying link; a freshly ingested fixture job (new e2e:new-job support command, test-DB-guarded like e2e:seed, real ingestor) triggers `notifications:send --kind=alerts-daily` -> "1 searches alerted" -> the queued notification is processed by the real queue worker and renders on /notifications; a re-run sends 0 (watermark); frequency change (aria-pressed) + delete + empty state. Full E2E regression re-run green.
 - PHASE L CLOSED.
+
+## Phase M - Application follow-up reminders (user-approved proposal 2) - DONE (2026-12-03)
+
+Already present before this phase (honest baseline): manual next_action/next_action_at per application and the daily FollowUpDue notification for due items. This phase extends it:
+- ApplicationTracker::suggest(stage): stage-based cadence - applied +7d "Follow up on your application", screening +5d, interview +2d "Send a thank-you note and follow up", offer +3d; nothing for wishlist/hired/rejected/withdrawn.
+- Applications board: "Suggest" button in the detail editor fills next step + due date (the user still saves explicitly - nothing is written until Save); "+1w" snooze on cards with a follow-up (keeps the action text, defaults to "Follow up", logs the update event); "No follow-up scheduled" hint on cards in active stages untouched for 7+ days.
+- FollowUpDue notification gains a "stale" section: active-stage applications (applied/screening/interview/offer) with no next step scheduled and untouched for 7+ days (up to 5), so the daily reminder also nudges about applications quietly going cold. Backward compatible (optional param).
+- Notifications page renders the stale section. Arabic translations added.
+- Tests: PhaseMFollowUpTest 5 passed (19 assertions): suggest rules per stage, suggest-does-not-save-until-Save, snooze ownership (404 for others) + text preserved + default text, stale detection rules (age, active stages only, wishlist excluded), notifications page rendering. Adjacent suites re-run green (Phase E notifications, Phase C applications). Full Pest 314 passed (1626 assertions).
+  Note: one earlier full-suite attempt had a single transient failure that did not reproduce in three consecutive full runs; not captured before it cleared, watching for recurrence.
+- E2E: new phasem part 3 steps - add an application through the real form; Suggest fills the editor from the stage and Save persists; the card shows the follow-up and +1w snooze confirms. Full E2E regression re-run green.
+- PHASE M CLOSED. Nothing here contacts employers; the tracker only records what the user did.

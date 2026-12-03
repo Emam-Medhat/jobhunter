@@ -57,5 +57,10 @@
   "never": "لم يُرسل بعد",
   "Delete": "حذف",
   "Deleted.": "تم الحذف.",
-  "No saved searches yet.": "لا توجد عمليات بحث محفوظة بعد."
+  "No saved searches yet.": "لا توجد عمليات بحث محفوظة بعد.",
+  "Suggest": "اقترح",
+  "Snooze 1 week": "أجّل أسبوعًا",
+  "Snoozed for a week.": "تم التأجيل لمدة أسبوع.",
+  "No follow-up scheduled": "لا يوجد متابعة مجدولة",
+  "No suggested follow-up for this stage.": "لا يوجد اقتراح متابعة لهذه المرحلة."
 }

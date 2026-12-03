@@ -14,6 +14,10 @@
                 @elseif(($n->data['kind'] ?? '') === 'followup_due')
                     <strong>Follow-ups due ({{ $n->data['count'] ?? 0 }})</strong>
                     <ul style="margin:6px 0 0">@foreach($n->data['items'] ?? [] as $i)<li>{{ $i['title'] }} at {{ $i['company'] }}: {{ $i['next_action'] }} (due {{ $i['due'] }})</li>@endforeach</ul>
+                    @if($n->data['stale'] ?? [])
+                        <strong>Waiting with no follow-up scheduled</strong>
+                        <ul style="margin:6px 0 0">@foreach($n->data['stale'] as $i)<li>{{ $i['title'] }} at {{ $i['company'] }} ({{ $i['stage'] }}, {{ $i['days'] }} days)</li>@endforeach</ul>
+                    @endif
                 @else
                     <strong>Notification</strong>
                 @endif
