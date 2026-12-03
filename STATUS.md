@@ -564,3 +564,14 @@ Next: loading skeletons, then the dashboard redesign.
 - Screenshot: /downloads/r6-dashboard.png (light), r6-dashboard-dark.png.
 
 Next in Phase R: loading skeletons, then the companies and profile pages.
+
+## Phase R7 - Companies directory (2026-12-03)
+
+- The companies directory now uses the same design system as jobs: page header, the honesty note about incomplete coverage, a segmented tab control (Currently hiring / All companies / Watching), a five-field filter panel (search, country, city, sector, size), a real result count, and a card grid.
+- Each card shows the company initial, name, country/city, a real open-job count (green when hiring, "not currently hiring" when not), the provenance chips (Wikidata, GLEIF, Companies House, SEC EDGAR, discovered-via) and links to the company page, website and careers page.
+- Every previous test hook kept: coverage-note, coverage-counts, company-tabs, tab-hiring, tab-all, tab-watching, filter-country, filter-size, company-list, and the article/h3 markup the E2E reads.
+- Tests: full Pest 363 passed (1835 assertions); phase J browser E2E 4/4 steps passed (coverage note and real source counts, registry company with source badge and not-hiring marker, filters, company page).
+- Verified on the real database: 104 hiring companies listed of 122 total, 3-column grid at 1440px and 1 column at 390px, active tab rgb(108,76,241) light / rgb(140,116,255) dark, card background rgb(255,255,255) / rgb(22,23,43), 0 horizontal overflow at both widths.
+- Screenshots: /downloads/r7-companies-light.png, r7-companies-light-full.png, r7-companies-dark.png, r7-companies-mobile.png.
+
+Next in Phase R: profile page, then loading skeletons.

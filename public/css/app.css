@@ -373,3 +373,35 @@ body.landing-body{background:radial-gradient(90% 60% at 8% -10%,#EFEAFF 0,transp
 .dash-app small{display:block}
 @media (max-width:900px){.dash-stats{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.dash-stats{grid-template-columns:1fr}.dash-head-actions{width:100%}.dash-head-actions .btn{flex:1}}
+
+/* ---------- P5: companies directory ---------- */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:.5rem}
+.page-head h1{margin:0 0 .15rem}
+.coverage{max-width:88ch;font-size:.86rem}
+.coverage-counts{font-size:.86rem}
+.co-toolbar{display:flex;justify-content:space-between;gap:1rem;margin:.9rem 0 .7rem;flex-wrap:wrap}
+.segmented{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:.22rem;gap:.15rem;box-shadow:var(--shadow)}
+.segmented button{border:0;background:transparent;border-radius:999px;padding:.45rem .95rem;font-size:.86rem;font-weight:600;color:var(--ink-2);box-shadow:none}
+.segmented button:hover{background:var(--control-bg-hover);color:var(--ink)}
+.segmented button.active{background:var(--accent);color:#fff}
+.segmented button.active:hover{background:var(--accent-2);color:#fff}
+.co-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.6rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.85rem .9rem;box-shadow:var(--shadow);margin-bottom:.6rem}
+.co-filters .field{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+.co-filters .field>span{font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.co-filters input,.co-filters select{width:100%;min-width:0}
+.co-result-count{font-size:.82rem;margin:.2rem 0 .7rem}
+.co-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:.8rem}
+.co-card{display:flex;flex-direction:column;gap:.6rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.95rem 1rem;box-shadow:var(--shadow);transition:transform var(--fast) var(--ease),border-color var(--fast) var(--ease),box-shadow var(--fast) var(--ease)}
+.co-card:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:var(--shadow-lg)}
+.co-card-head{display:flex;align-items:center;gap:.7rem}
+.co-logo{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:12px;background:linear-gradient(150deg,#8C74FF,#5B36E0);color:#fff;font-weight:800}
+.co-card-title{min-width:0;flex:1}
+.co-card-title h3{margin:0;font-size:.98rem}
+.co-card-title .muted{font-size:.82rem}
+.co-card-head .badge{flex:none}
+.badge.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.co-meta{display:flex;flex-wrap:wrap;gap:.35rem}
+.co-meta .chip{font-size:.73rem;padding:.12rem .5rem}
+.co-links{display:flex;gap:.9rem;font-size:.85rem;border-top:1px solid var(--line-2);padding-top:.55rem;margin-top:auto}
+@media (max-width:1100px){.co-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.co-filters{grid-template-columns:1fr 1fr}.co-grid{grid-template-columns:1fr}.segmented{width:100%;justify-content:space-between}.segmented button{flex:1;padding:.45rem .4rem;font-size:.8rem}}
