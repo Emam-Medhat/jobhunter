@@ -57,7 +57,8 @@ try {
     assert.match(await page.locator('.card').first().innerText(), /Fixture PHP Developer/);
     await page.locator('.card').first().getByRole('button', { name: 'Separate' }).last().click();
     await page.waitForFunction(() => /Record separated/.test(document.body.innerText));
-    await page.goto(base + '/jobs');
+    // Time-independent: search for the pair instead of assuming page-1 placement (filler fixtures drift newer as real time passes).
+    await page.goto(base + '/jobs?q=Fixture+PHP+Developer');
     await page.waitForSelector('article');
     assert.equal(await page.locator('article', { hasText: 'Fixture PHP Developer' }).count(), 2);
   });

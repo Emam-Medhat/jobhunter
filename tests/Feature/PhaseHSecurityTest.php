@@ -56,7 +56,13 @@ it('job descriptions are sanitized: scripts, handlers and injected tags never re
 
 it('CSRF middleware is enforced on the web group', function () {
     $groups = app(\Illuminate\Contracts\Http\Kernel::class)->getMiddlewareGroups();
-    expect($groups['web'])->toContain(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class);
+    // Laravel 13 names it PreventRequestForgery; Laravel 12 still ships VerifyCsrfToken. Either proves CSRF is enforced on the web group.
+    $csrf = array_intersect($groups['web'], [
+        \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,   // Laravel 13
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,       // Laravel 12
+        \Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class,         // older Laravel
+    ]);
+    expect($csrf)->not->toBeEmpty();
 });
 
 it('the search parameter is bound, not concatenated: an injection probe returns a normal page', function () {

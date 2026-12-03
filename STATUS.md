@@ -353,6 +353,15 @@ Limits
 - The schedule entries are registered but only run where cron calls schedule:run; on this server that is not yet set up.
 - No push or SMS channels. No per-job alerts ("tell me when X appears") yet.
 
+## PHP requirement lowered to 8.2 (user request, Telegram 52150502 + 52151018, Dec 3)
+- composer.json: php ^8.2, laravel/framework ^12.0 (was ^13), spatie/laravel-permission ^6.10, pest ^3 + plugin-laravel ^3 + phpunit ^11; config.platform.php pinned to 8.2.0 so every future dependency resolution stays 8.2-compatible.
+- Removed: laravel/pao (dev-only profiler, requires 8.3, unused in app code) and pest-plugin-livewire (unused; tests use the Livewire facade directly).
+- App code uses no 8.3-only syntax (checked: no typed class constants, no #[Override], no json_validate).
+- CSRF audit test now accepts ValidateCsrfToken (L12) or PreventRequestForgery (L13) - structural assertion only, as before.
+- Fixed a latent time-dependent admin e2e assertion (merge-separation check assumed page-1 placement; filler fixtures drift newer as real time passes). Now searches /jobs?q=Fixture+PHP+Developer. NOT a framework regression - verified same data/query, ranks moved by wall-clock.
+- Verified: Pest 274/274 (1461 assertions) on MySQL; FULL E2E regression green on Laravel 12: jobs-page 7, admin 8, phase3 14, phase4 10, phaseb 7, phasec 6, phased 6, phaseD2 6, phasee 5, phasef 4, phaseg 8, phasei 5, screens 56 pages.
+- Honest caveat: the dev box PHP is 8.3.12; 8.2 compatibility is guaranteed by composer platform pinning + dependency constraints + syntax audit, not by running on a real 8.2 binary (none available here).
+
 ## Phase I - Monetisation (plans, subscriptions, invoices) - DONE
 
 - Migration 2026_12_02_140000_phaseI_monetisation: plans, subscriptions, invoices (additive, real DB applied).
