@@ -512,3 +512,8 @@ Still to do in Phase R (next slices): hero header + real SVG illustration, top s
 Still open in Phase R: job detail redesign, skeletons, notification badge from real unread counts, sidebar icons audit, then landing, dashboard, companies, profile.
 
 Roadmap order changed by the user (9:43pm): the company/employer platform moves up to right after the application pipeline and before payments.
+
+### Phase R2 follow-up (dark form controls, pinned plan card)
+- Dark theme form controls moved from the leftover green-grey (#101C1A / #1A2A27 / #2C3F39) to the indigo-navy family: control background #1A1A33, hover #232345, inputs #12122A with #2E2E4E borders, chips #1E1E3A. Light controls are pure white now instead of the old cream.
+- Sidebar plan card and user block wrapped in `.sidebar-foot` (margin-top:auto + sticky bottom), so the plan card is visible without scrolling the sidebar.
+- Verified with computed styles from the live page: dark input background rgb(18,18,42), select rgb(18,18,42), chip rgb(30,30,58), plan card in view at 871px viewport height, 0 horizontal overflow.

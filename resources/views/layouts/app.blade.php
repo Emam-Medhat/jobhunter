@@ -45,6 +45,7 @@
                 @foreach($admin as $i)<a href="{{ route($i['route']) }}" @class(['active' => request()->routeIs($i['match'])]) @if(request()->routeIs($i['match'])) aria-current="page"@endif><x-icon :name="$i['icon']"/>{{ $i['label'] }}</a>@endforeach
             @endif
         </nav>
+        <div class="sidebar-foot">
         @php($sidebarPlan = \App\Services\Billing\Billing::planFor(auth()->user()))
         @if($sidebarPlan)
             <a class="upgrade-card" href="{{ route('my-plan') }}" data-testid="sidebar-plan">
@@ -56,6 +57,7 @@
             <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
             <div><strong>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->getRoleNames()->first() }}</small></div>
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="link" type="submit" title="Log out"><x-icon name="logout"/><span>{{ __('Log out') }}</span></button></form>
+        </div>
         </div>
     </aside>
     <main class="content" id="main">{{ $slot }}</main>

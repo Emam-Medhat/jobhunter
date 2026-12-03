@@ -17,7 +17,7 @@
   --shadow:0 1px 2px rgba(18,33,31,.05),0 6px 18px rgba(18,33,31,.06);
   --shadow-lg:0 14px 38px rgba(18,33,31,.14);
   --ring:0 0 0 3px rgba(108,76,241,.18);
-  --control-bg:#FFFDF9;--control-bg-hover:#F5EFE4;
+  --control-bg:#FFFFFF;--control-bg-hover:#F4F4FB;
   /* motion */
   --ease:cubic-bezier(.2,.7,.3,1);--fast:.16s;--slow:.28s;
   --side-w:256px;
@@ -179,7 +179,7 @@ body.guest{display:grid;place-items:center;min-height:100vh;padding:1.5rem;backg
   --clay:#FF7C9C;--clay-soft:#3A1A26;--amber:#F5B95C;--amber-soft:#3A2C14;
   --danger:#FF8A72;--danger-soft:#3A1D17;--ok:#5CC79B;--ok-soft:#123326;--warn:#E0B25E;--warn-soft:#3A2F12;--info-soft:#1B2745;
   --shadow:0 1px 2px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.35);--shadow-lg:0 16px 40px rgba(0,0,0,.55);
-  --ring:0 0 0 3px rgba(140,116,255,.24);--control-bg:#1A2A27;--control-bg-hover:#22352F;
+  --ring:0 0 0 3px rgba(140,116,255,.24);--control-bg:#1A1A33;--control-bg-hover:#232345;
 }
 @media (prefers-color-scheme: dark){
   :root[data-theme="system"]{
@@ -189,17 +189,17 @@ body.guest{display:grid;place-items:center;min-height:100vh;padding:1.5rem;backg
     --clay:#FF7C9C;--clay-soft:#3A1A26;--amber:#F5B95C;--amber-soft:#3A2C14;
     --danger:#FF8A72;--danger-soft:#3A1D17;--ok:#5CC79B;--ok-soft:#123326;--warn:#E0B25E;--warn-soft:#3A2F12;--info-soft:#1B2745;
     --shadow:0 1px 2px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.35);--shadow-lg:0 16px 40px rgba(0,0,0,.55);
-    --ring:0 0 0 3px rgba(140,116,255,.24);--control-bg:#1A2A27;--control-bg-hover:#22352F;
+    --ring:0 0 0 3px rgba(140,116,255,.24);--control-bg:#1A1A33;--control-bg-hover:#232345;
   }
 }
 :root[data-theme="dark"] body, :root[data-theme="system"] body{color-scheme:dark}
-:root[data-theme="dark"] input[type=text],:root[data-theme="dark"] input[type=email],:root[data-theme="dark"] input[type=password],:root[data-theme="dark"] input[type=number],:root[data-theme="dark"] input[type=url],:root[data-theme="dark"] input[type=date],:root[data-theme="dark"] input[type=search],:root[data-theme="dark"] input[type=tel],:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:#101C1A;color:var(--ink);border-color:#2C3F39}
+:root[data-theme="dark"] input[type=text],:root[data-theme="dark"] input[type=email],:root[data-theme="dark"] input[type=password],:root[data-theme="dark"] input[type=number],:root[data-theme="dark"] input[type=url],:root[data-theme="dark"] input[type=date],:root[data-theme="dark"] input[type=search],:root[data-theme="dark"] input[type=tel],:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:#12122A;color:var(--ink);border-color:#2E2E4E}
 @media (prefers-color-scheme: dark){
-  :root[data-theme="system"] input[type=text],:root[data-theme="system"] input[type=email],:root[data-theme="system"] input[type=password],:root[data-theme="system"] input[type=number],:root[data-theme="system"] input[type=url],:root[data-theme="system"] input[type=date],:root[data-theme="system"] input[type=search],:root[data-theme="system"] input[type=tel],:root[data-theme="system"] select,:root[data-theme="system"] textarea{background:#101C1A;color:var(--ink);border-color:#2C3F39}
+  :root[data-theme="system"] input[type=text],:root[data-theme="system"] input[type=email],:root[data-theme="system"] input[type=password],:root[data-theme="system"] input[type=number],:root[data-theme="system"] input[type=url],:root[data-theme="system"] input[type=date],:root[data-theme="system"] input[type=search],:root[data-theme="system"] input[type=tel],:root[data-theme="system"] select,:root[data-theme="system"] textarea{background:#12122A;color:var(--ink);border-color:#2E2E4E}
 }
 :root[data-theme="dark"] .notice{color:#F0D58A}
-:root[data-theme="dark"] .chip{background:#1E2E2A;color:var(--ink-2);border-color:#2C3F39}
-:root[data-theme="dark"] .job-grid>article:hover{border-color:#2C3F39}
+:root[data-theme="dark"] .chip{background:#1E1E3A;color:var(--ink-2);border-color:#2E2E4E}
+:root[data-theme="dark"] .job-grid>article:hover{border-color:#33335A}
 
 /* ---------- RTL (Arabic) ---------- */
 [dir=rtl] body{direction:rtl}
@@ -249,3 +249,6 @@ body.guest{display:grid;place-items:center;min-height:100vh;padding:1.5rem;backg
 .upgrade-card small{display:block;font-size:.72rem;color:#E4DDFF}
 :root[data-theme="dark"] .hero{background:linear-gradient(120deg,#16172B 0%,#1C1A3C 60%,#221E4A 100%)}
 @media (max-width:900px){.hero-art{display:none}.hero{padding:1.1rem}.top-search{margin-bottom:.7rem}}
+
+/* ---------- P1 follow-up: pinned sidebar footer ---------- */
+.sidebar-foot{margin-top:auto;position:sticky;bottom:0;display:flex;flex-direction:column;gap:.5rem;background:linear-gradient(180deg,transparent,var(--side) 28%);padding-top:.6rem}

@@ -27,6 +27,10 @@ const probe = await page.evaluate(() => {
     activeNav: cs('.sidebar nav a.active', 'backgroundImage').slice(0, 60),
     logo: cs('.logo', 'backgroundImage').slice(0, 60),
     tabsActive: cs('.tab.active', 'backgroundColor'),
+    inputBg: cs('#jobs-quick-search', 'backgroundColor'),
+    selectBg: cs('.filters select', 'backgroundColor'),
+    chipBg: cs('.chip', 'backgroundColor'),
+    planCardVisible: (() => { const el = document.querySelector('[data-testid=sidebar-plan]'); if (!el) return 'missing'; const r = el.getBoundingClientRect(); return r.bottom <= window.innerHeight + 1 ? 'in-view' : 'below-fold'; })(),
     overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
   };
 });
