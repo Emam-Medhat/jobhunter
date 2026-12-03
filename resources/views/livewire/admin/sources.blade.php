@@ -2,6 +2,16 @@
     <h1>Job sources</h1>
     <p class="muted">A source runs on schedule only when it is enabled here. Limits marked "provider" come from the provider's documentation. Limits marked "ours" are conservative choices we made and are not provider limits.</p>
     @if($message)<p role="status" class="notice" data-testid="source-message">{{ $message }}</p>@endif
+    @if($sources->isEmpty())
+        <p class="notice" role="status" data-testid="no-sources">No sources are seeded yet. Run <code>php artisan db:seed --class=SourceSeeder</code>, then <code>php artisan jobs:first-import</code>.</p>
+    @elseif($sources->every(fn ($s) => ! $s->last_success_at))
+        <div class="card" data-testid="first-import-hint">
+            <h2>Nothing has been fetched yet</h2>
+            <p class="muted">A fresh install has an empty job catalogue. One command loads real jobs from the sources that need no key: Remote OK, Remotive, and the approved Greenhouse and Lever boards.</p>
+            <pre><code>php artisan jobs:first-import</code></pre>
+            <p class="muted">It runs on demand only: nothing is scheduled and no source is enabled by it. USAJOBS and Jooble need your own key (add it under Credentials). Adzuna and EURES need provider approval before they can be used at all.</p>
+        </div>
+    @endif
     <table class="table"><thead><tr><th>Source</th><th>Status</th><th>Credentials</th><th>Limit</th><th>Last success</th><th>Last error</th><th>Next run</th><th></th></tr></thead><tbody>
     @foreach($sources as $s)
         <tr wire:key="src-{{ $s->id }}" data-source="{{ $s->key }}">

@@ -94,6 +94,10 @@ class Jobs extends Component
         $jobs = $query->with(['records.source'])->paginate(20);
         $states = JobUserState::where('user_id', $uid)->whereIn('job_id', $jobs->pluck('id'))->get()->keyBy('job_id');
 
-        return view('livewire.candidate.jobs', ['jobs' => $jobs, 'states' => $states, 'options' => JobSearch::options()]);
+        // A brand new install has an empty catalogue: say so plainly instead of "no jobs match".
+        $catalogueEmpty = Job::query()->count() === 0;
+        $isStaff = (bool) Auth::user()?->isStaff();
+
+        return view('livewire.candidate.jobs', ['jobs' => $jobs, 'states' => $states, 'options' => JobSearch::options(), 'catalogueEmpty' => $catalogueEmpty, 'isStaff' => $isStaff]);
     }
 }

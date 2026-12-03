@@ -1,6 +1,19 @@
 <div>
     <h1>Jobs</h1>
     <p class="muted">Jobs come from public sources. Each listing links to the original posting. The platform never applies for you: you apply on the source site and can mark it as applied here.</p>
+    @if($catalogueEmpty)
+        <div class="card" data-testid="empty-catalogue">
+            <h2>No jobs in the catalogue yet</h2>
+            <p class="muted">This install has not imported anything. Jobs are only stored after a real fetch from a public source, so a fresh database starts empty: no sample rows, no placeholder listings.</p>
+            @if($isStaff)
+                <p>Run the first import on the server. It uses the sources that need no key (Remote OK, Remotive, and the approved Greenhouse and Lever boards):</p>
+                <pre><code>php artisan jobs:first-import</code></pre>
+                <p class="muted">Then reload this page. Setup steps, the full source list and which ones need a key are in <code>INSTALL.md</code>. Per-source state is on <a href="{{ route('admin.sources') }}">Job sources</a>.</p>
+            @else
+                <p class="muted">An administrator still has to run the first import before jobs appear here.</p>
+            @endif
+        </div>
+    @else
     <nav class="tabs" aria-label="Job lists">
         @foreach(['all' => 'All jobs', 'saved' => 'Saved', 'favorites' => 'Favorites', 'applied' => 'Applied'] as $k => $label)
             <button type="button" wire:click="$set('view', '{{ $k }}')" data-view="{{ $k }}" @class(['tab', 'active' => $view === $k])>{{ $label }}</button>
@@ -67,4 +80,5 @@
     @endforelse
     @if($jobs->count())</div>@endif
     {{ $jobs->links() }}
+    @endif
 </div>

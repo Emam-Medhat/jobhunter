@@ -455,3 +455,32 @@ Already present before this phase (honest baseline): manual next_action/next_act
 - Tests: PhaseNWatchTest 6 passed (17 assertions): isolation, toggle on/off, Watching tab owner-scoping, alert matching (watched only, active jobs only, per-user grouping) + watermark dedupe, inactive-user skip, notifications rendering. Full Pest 320 passed (1643 assertions).
 - E2E: new phasen part 4 steps - watch from the company page; Watching tab lists it; a fresh fixture job at that company (e2e:new-job now takes a company argument, test-DB guarded, real ingestor) triggers watch-alerts ("1 users alerted") and renders on /notifications via the real queue worker; re-run sends 0 and unwatch resets the toggle. Full E2E regression re-run green.
 - PHASE N CLOSED.
+
+## Phase Q - Fresh-install data path (2026-12-03)
+
+Why: a fresh install showed no jobs at all. Migrations and seeders create schema only; the dev database held 3,689 jobs because importers had been run against it, and the SQL dump is not part of the repo. Nothing was broken in the ingestors: the path from "empty database" to "real jobs" was simply undocumented and had two gaps.
+
+What was wrong, precisely:
+- DatabaseSeeder did not call SourceSeeder or PlanSeeder, so a fresh install had zero source rows: `boards:import-approved` would fail on `Source::firstOrFail()` and the admin Sources page was empty.
+- `.env.example` pointed at SQLite, which cannot run this schema (FULLTEXT indexes).
+- No command ran the keyless sources end to end, and the Jobs page said "No active jobs match." on a brand new install, which reads like a filter problem instead of an empty catalogue.
+- Nothing told the operator which sources work without a key.
+
+What changed:
+- `jobs:first-import` (new): seeds the source rows and plan catalogue if missing, stores the approved board list, fetches Remote OK and Remotive once each, syncs the first N approved Greenhouse/Lever boards with a gap between requests, prints one row per source/board (outcome, fetched, new, merged, updated, rejected, failed), and marks a source `working` only where a real fetch wrote rows. Options: `--boards=N` (default 8), `--gap=5`, `--skip-aggregators`, `--dry-run`. On demand only: schedules nothing, enables nothing, calls no provider twice.
+- DatabaseSeeder now seeds SourceSeeder and PlanSeeder. Sources still arrive disabled.
+- Jobs page: a new full-width empty state. Staff see "No jobs in the catalogue yet" with the exact command; candidates see that an administrator has to import. Filters and the save-search form are hidden while the catalogue is empty, and the ordinary "No active jobs match." only appears when the catalogue has jobs but the filter matches none.
+- Admin Sources page: a first-run callout until a source has a real success, listing the keyless sources and naming the keyed ones (USAJOBS, Jooble) and the approval-gated ones (Adzuna, EURES).
+- `.env.example`: MySQL defaults instead of SQLite, plus SUPER_ADMIN_EMAIL/PASSWORD/NAME (the first super admin is still created only from the environment).
+- `composer run setup` now runs `migrate --seed --force`.
+- `scripts/fresh-install-check.sh` (new): prepare | import | all | drop against a throwaway database (`jobhunter_fresh`), refusing to touch `jobhunter` or `jobhunter_test`.
+- `INSTALL.md` (new in the repo): requirements, database, env, the one-command import, per-source key table, queue/cron notes, troubleshooting, test database.
+
+Real verification (not a mock):
+- Throwaway database `jobhunter_fresh`, created empty, `migrate --seed --force`, then `jobs:first-import` against the live providers: Remote OK 100 fetched/100 new, Remotive 15/14 new + 1 merged, careem 9, tamara 36, bybit 157 (152 new, 5 merged), scaleai 163, Yassir 119 (112 new, 7 merged), soum 29, strategicgears 6, global-cxm 18 - every outcome `success`, 0 rejected, 0 failed. Catalogue afterwards: 639 active jobs, all from real HTTP fetches.
+- Browser check on that same empty database: /jobs showed the new empty state with `php artisan jobs:first-import`; after the real import the same page showed 639 jobs. /admin/sources showed the first-run callout before the import and the per-source table after.
+- Screenshots: /downloads/fresh-before-jobs.png, /downloads/fresh-before-sources.png, /downloads/fresh-after-jobs.png, /downloads/fresh-after-sources.png.
+- Tests: tests/Feature/FirstImportTest.php 9 passed (30 assertions): seeding, keyless import, dry run calls nothing, second run does not duplicate, board sync marks the source working only after rows land, staff empty state, candidate empty state, filtered-empty state, admin first-run hint. Full Pest 341 passed (1741 assertions).
+- The dev database `jobhunter` was not touched (the dump path still applies); `jobhunter_fresh` is kept as the verified empty-then-imported example and can be dropped at any time.
+
+Limits, stated plainly: the 8 boards are the first eight approved rows; the full list is 24. Scheduled discovery is still off until an admin enables a source. USAJOBS, Jooble, Adzuna and EURES are still blocked exactly as before (keys / provider approval). SMTP, cron and the queue worker remain his action items, and none of them is needed for this import.

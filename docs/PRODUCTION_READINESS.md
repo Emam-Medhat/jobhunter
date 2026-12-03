@@ -84,3 +84,8 @@ Status levels, per the user's instruction:
 ## Phase N close (Dec 3)
 - Implemented + Tested: company watch/unwatch, Watching directory tab, daily new-job alerts for watched companies with per-watch watermark dedupe. Full Pest 320 green; full E2E regression green incl. phasen.
 - Production Verified: none - no external service. Delivery depends on the server cron entry (his action), like all schedules.
+
+## Phase Q close (Dec 3)
+- Implemented + Tested: `jobs:first-import` (keyless sources end to end), SourceSeeder + PlanSeeder in DatabaseSeeder, MySQL defaults in .env.example, staff/candidate empty-catalogue states on /jobs, first-run callout on /admin/sources, INSTALL.md, scripts/fresh-install-check.sh. Full Pest 341 green (1741 assertions).
+- Production Verified: a real run on an empty throwaway database wrote 639 jobs from Remote OK, Remotive and eight approved boards with zero failures, and the same install rendered the empty state before it and the populated list after it.
+- Still not verified: scheduled discovery (off by design until a source is enabled), the keyed sources, SMTP delivery, cron and queue worker (his action items).
