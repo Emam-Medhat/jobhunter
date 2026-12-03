@@ -517,3 +517,16 @@ Roadmap order changed by the user (9:43pm): the company/employer platform moves 
 - Dark theme form controls moved from the leftover green-grey (#101C1A / #1A2A27 / #2C3F39) to the indigo-navy family: control background #1A1A33, hover #232345, inputs #12122A with #2E2E4E borders, chips #1E1E3A. Light controls are pure white now instead of the old cream.
 - Sidebar plan card and user block wrapped in `.sidebar-foot` (margin-top:auto + sticky bottom), so the plan card is visible without scrolling the sidebar.
 - Verified with computed styles from the live page: dark input background rgb(18,18,42), select rgb(18,18,42), chip rgb(30,30,58), plan card in view at 871px viewport height, 0 horizontal overflow.
+
+## Phase R3 - Job detail page to the mockup (2026-12-03)
+
+- `resources/views/livewire/candidate/job-detail.blade.php` rebuilt: head card with the title, company, place, workplace/level badges and the primary "View original posting" button, then Save / Favorite / Mark as applied / Track in my applications as secondary buttons with the "nothing is submitted for you" line under them.
+- Two-column body: main column (About this role with the sanitised description, "Where this job was found" with one row per source record and the merged-source note, "More at this company" with up to 4 other active jobs), sticky aside (Job facts definition list: published, first seen, last seen, workplace, job type, level, country/city, salary, remote eligibility, completeness, quality, last verified; then Career tools).
+- New data on the page, from real queries only: `match` (the user's own JobMatch row and its score) and `similar` (other active jobs at the same company). No invented numbers; a missing match or salary renders "Not stated" / nothing.
+- Every existing test hook kept: expired-note, published, salary, salary-usd, eligibility, completeness, quality, verified, sources + data-source-record, track-app, track-message, tailor-for-job, ai-tools, description, data-action=saved/favorite/applied.
+- One E2E assertion relaxed to `/Published/i`: the fact labels are uppercase by CSS (`text-transform: uppercase`), so the rendered text reads PUBLISHED. The check still proves the published date is on the page.
+- Tests: full Pest 349 passed (1771 assertions). Phase 3 browser E2E 14/14 steps passed, including the detail page (source, dates, original link, safe description, merged sources) and the saved/favorite/applied buttons.
+- Verified on the real 3,682-job database (jobhunter_fresh): computed styles read from the live page - primary button rgb(108,76,241) light / rgb(140,116,255) dark, card background rgb(255,255,255) light / rgb(22,23,43) dark, body rgb(246,246,252) / rgb(12,12,26), aside position sticky on desktop and static under 900px, grid 729px + 360px, 0 horizontal overflow at 1440px and at 390px.
+- Screenshots: /downloads/r3-detail-light.png, r3-detail-dark.png, r3-detail-light-full.png, r3-detail-mobile.png (from the committed build, job 3674 - Staff Machine Learning Engineer at Spotify, a real Lever row).
+
+Still open in Phase R: loading skeletons, notification badge from real unread counts, sidebar icon audit, then landing, dashboard, companies and profile.

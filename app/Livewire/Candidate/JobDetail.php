@@ -40,9 +40,19 @@ class JobDetail extends Component
 
     public function render()
     {
+        $similar = \App\Models\Job::query()
+            ->where('status', 'active')
+            ->where('id', '!=', $this->job->id)
+            ->when($this->job->company_id, fn ($q) => $q->where('company_id', $this->job->company_id))
+            ->orderByDesc('last_seen_at')
+            ->limit(4)
+            ->get(['id', 'title', 'company_name', 'location', 'workplace_type']);
+
         return view('livewire.candidate.job-detail', [
             'records' => $this->job->records()->with('source')->orderBy('first_seen_at')->get(),
             'state' => JobUserState::where('user_id', Auth::id())->where('job_id', $this->job->id)->first(),
+            'match' => \App\Models\JobMatch::where('user_id', Auth::id())->where('job_id', $this->job->id)->first(),
+            'similar' => $similar,
         ]);
     }
 }

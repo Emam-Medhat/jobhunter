@@ -252,3 +252,26 @@ body.guest{display:grid;place-items:center;min-height:100vh;padding:1.5rem;backg
 
 /* ---------- P1 follow-up: pinned sidebar footer ---------- */
 .sidebar-foot{margin-top:auto;position:sticky;bottom:0;display:flex;flex-direction:column;gap:.5rem;background:linear-gradient(180deg,transparent,var(--side) 28%);padding-top:.6rem}
+
+/* ---------- P1: job detail ---------- */
+.crumb{margin:0 0 .6rem;font-size:.9rem}
+.job-head{padding:1.4rem 1.5rem}
+.job-head h1{margin-bottom:.2rem}
+.job-head-main .job-company{font-size:1rem}
+.job-head-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:.9rem 0 .4rem}
+.job-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px);gap:1.1rem;align-items:start}
+.job-aside{position:sticky;top:1rem;display:grid;gap:1rem}
+.job-aside .card{margin:0}
+.facts-stack{display:grid;grid-template-columns:1fr;gap:.1rem;background:transparent;border:0;box-shadow:none;padding:0}
+.facts-stack dt{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-top:.6rem}
+.facts-stack dd{margin:0;font-size:.92rem}
+.prose{line-height:1.65}
+.prose h1,.prose h2,.prose h3{margin:1rem 0 .4rem;font-size:1.02rem}
+.prose ul,.prose ol{padding-inline-start:1.2rem}
+.prose p{margin:.55rem 0}
+.similar{display:grid;gap:.55rem}
+.similar-item{display:block;border:1px solid var(--line);border-radius:var(--radius-sm);padding:.6rem .75rem;color:var(--ink);transition:border-color var(--fast) var(--ease),background var(--fast) var(--ease)}
+.similar-item:hover{text-decoration:none;border-color:var(--accent);background:var(--accent-soft)}
+.similar-item strong{display:block;font-size:.92rem}
+.similar-item span{font-size:.8rem}
+@media (max-width:1000px){.job-body{grid-template-columns:1fr}.job-aside{position:static}}

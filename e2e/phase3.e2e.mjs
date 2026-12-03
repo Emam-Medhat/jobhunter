@@ -142,7 +142,7 @@ try {
     await Promise.all([page.waitForURL(/\/jobs\/\d+$/), card(page, 'Fixture Senior Laravel Engineer').locator('h3 a').click()]);
     assert.ok(await page.locator('h1', { hasText: 'Fixture Senior Laravel Engineer' }).isVisible());
     const body = await page.innerText('main, .content, body');
-    assert.match(body, /Published/); assert.match(body, /Source: Greenhouse boards|Greenhouse boards/);
+    assert.match(body, /Published/i); assert.match(body, /Source: Greenhouse boards|Greenhouse boards/);
     assert.match(body, /USD 8,000 to 12,000/);
     assert.ok(await page.getByTestId('eligibility').isVisible()); assert.match(await page.getByTestId('eligibility').innerText(), /not confirmed by the employer/);
     assert.match(await page.getByTestId('completeness').innerText(), /\/100/); assert.match(await page.getByTestId('quality').innerText(), /\/100/); assert.ok(await page.getByTestId('verified').isVisible());
