@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Services\Applications;
+
+use App\Models\Application;
+use App\Models\Job;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+/** The user's own application tracker. It records what the user did; it never contacts an employer or submits anything. */
+class ApplicationTracker
+{
+    private static function log(Application $a, string $type, ?string $from = null, ?string $to = null, ?string $note = null): void
+    {
+        DB::table('application_events')->insert(['application_id' => $a->id, 'type' => $type, 'from_stage' => $from, 'to_stage' => $to, 'note' => $note ? mb_substr($note, 0, 500) : null, 'created_at' => now()]);
+    }
+
+    private static function stage(string $s): string
+    {
+        if (! isset(Application::STAGES[$s])) { throw ValidationException::withMessages(['stage' => 'Unknown stage.']); }
+
+        return $s;
+    }
+
+    /** Tracks a job for a user. Returns the existing row if the job is already tracked. */
+    public static function fromJob(User $user, Job $job, string $stage = 'wishlist', ?int $cvId = null): Application
+    {
+        $stage = self::stage($stage);
+        $existing = Application::where('user_id', $user->id)->where('job_id', $job->id)->first();
+        if ($existing) { return $existing; }
+        $a = Application::create(['user_id' => $user->id, 'job_id' => $job->id, 'cv_id' => $cvId, 'title' => mb_substr($job->title, 0, 190), 'company_name' => mb_substr($job->company_name, 0, 190), 'location' => $job->location ? mb_substr($job->location, 0, 190) : null,
+            'url' => self::safeUrl($job->application_url), 'stage' => $stage, 'applied_at' => $stage === 'applied' ? now()->toDateString() : null]);
+        self::log($a, 'created', null, $stage);
+
+        return $a;
+    }
+
+    public static function manual(User $user, array $in): Application
+    {
+        $v = validator($in, ['title' => 'required|string|max:190', 'company_name' => 'required|string|max:190', 'location' => 'nullable|string|max:190', 'url' => 'nullable|string|max:500', 'stage' => 'nullable|string'])->validate();
+        $stage = self::stage($v['stage'] ?? 'wishlist');
+        $a = Application::create(['user_id' => $user->id, 'title' => $v['title'], 'company_name' => $v['company_name'], 'location' => $v['location'] ?? null, 'url' => self::safeUrl($v['url'] ?? null), 'stage' => $stage, 'applied_at' => $stage === 'applied' ? now()->toDateString() : null]);
+        self::log($a, 'created', null, $stage);
+
+        return $a;
+    }
+
+    public static function move(Application $a, string $stage, ?string $note = null): Application
+    {
+        $stage = self::stage($stage);
+        if ($a->stage === $stage) { return $a; }
+        $from = $a->stage;
+        $a->stage = $stage;
+        if ($stage === 'applied' && ! $a->applied_at) { $a->applied_at = now()->toDateString(); }
+        $a->save();
+        self::log($a, 'stage_changed', $from, $stage, $note);
+
+        return $a;
+    }
+
+    public static function update(Application $a, array $in): Application
+    {
+        $v = validator($in, ['notes' => 'nullable|string|max:5000', 'next_action' => 'nullable|string|max:255', 'next_action_at' => 'nullable|date', 'applied_at' => 'nullable|date'])->validate();
+        $a->fill(array_map(fn ($x) => $x === '' ? null : $x, array_intersect_key($v, array_flip(['notes', 'next_action', 'next_action_at', 'applied_at']))))->save();
+        self::log($a, 'updated');
+
+        return $a;
+    }
+
+    public static function archive(Application $a, bool $on = true): void { $a->forceFill(['archived_at' => $on ? now() : null])->save(); self::log($a, 'updated', null, null, $on ? 'archived' : 'restored'); }
+
+    /** Phase M: suggested next step per stage (cadence from today). Null for stages where a follow-up makes no sense. */
+    public static function suggest(string $stage): ?array
+    {
+        $rules = [
+            'applied' => ['Follow up on your application', 7],
+            'screening' => ['Follow up with the recruiter', 5],
+            'interview' => ['Send a thank-you note and follow up', 2],
+            'offer' => ['Follow up on the offer', 3],
+        ];
+        if (! isset($rules[$stage])) { return null; }
+        [$action, $days] = $rules[$stage];
+
+        return ['next_action' => $action, 'next_action_at' => now()->addDays($days)->toDateString()];
+    }
+
+    /** Phase M: push the next step a week out, keeping the action text. */
+    public static function snooze(Application $a): Application
+    {
+        return self::update($a, ['next_action' => $a->next_action ?: 'Follow up', 'next_action_at' => now()->addDays(7)->toDateString()]);
+    }
+
+    /** Only http(s) links are kept, so a stored link can never be a script URL. */
+    public static function safeUrl(?string $u): ?string
+    {
+        $u = trim((string) $u);
+
+        return preg_match('#^https?://#i', $u) && filter_var($u, FILTER_VALIDATE_URL) ? mb_substr($u, 0, 500) : null;
+    }
+}

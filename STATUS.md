@@ -1,0 +1,457 @@
+# STATUS (Phase 1, updated 2026-12-01 13:47 EET)
+
+Sections 25 to 29 of the Master Prompt had not been received when this was written. Only sections 1 to 24 are covered.
+
+## Environment (measured)
+Ubuntu 22.04.5, unprivileged user, 1 CPU, 1.9 GB RAM, no Docker. PHP 8.3.12 (static CLI), Composer 2.11.3, MySQL 8.0.40 (user-space), Node 22.
+Laravel 13.44.1, Livewire 4.4, spatie/laravel-permission 8.5, pragmarx/google2fa 9.1, Pest 4.7.
+
+## Verified test results (real MySQL 8.0.40, database jobhunter_test)
+Command: `. ~/env.sh && cd ~/projects/globaljobhunter && . scripts/dev-mysql.sh && php vendor/bin/pest`
+Result:  Tests: 52 passed (194 assertions); Duration: 3.64s;
+Bugs the tests found and that were fixed: users created without an explicit status had a null status; admin suspend used mass assignment on a guarded column; account deletion re-inserted the user on logout; audit insert after delete broke a foreign key.
+
+## Database isolation (verified)
+- `jh_test` has ALL on jobhunter_test only. `jh_app` has ALL on jobhunter only.
+- Manual check as jh_test against jobhunter: SELECT gave ERROR 1044 Access denied; CREATE TABLE jobhunter.probe gave ERROR 1142 CREATE command denied; DELETE FROM jobhunter.users gave ERROR 1142 DELETE command denied.
+- Manual check as jh_app against jobhunter_test: ERROR 1044 Access denied.
+- Guards: tests/bootstrap.php (before boot) requires driver mysql, database jobhunter_test, user jh_test, local host. Setting DB_USERNAME=jh_app made the run refuse to start. tests/TestCase.php also refuses any database not ending in _test. tests/Feature/DatabaseIsolationTest.php asserts the cross-database denial inside the suite.
+- After the full test run the application database jobhunter still had 0 users.
+
+## Done in Phase 1
+Auth (register, login, logout, email verification, password reset, optional TOTP 2FA, password change), roles candidate/admin/super_admin with permissions, policies, candidate profile (all spec fields, experiences, education, certifications, skills, languages, preferences), admin foundation (overview, users with role change and suspend, audit logs), account data export and hard deletion, rate limits on login, register, reset, 2FA, verification resend, security headers, correlation ID, encrypted phone and work authorization and 2FA secret, Blade/Livewire layout and CSS.
+Tables: users (extended), user_profiles, skills, languages, candidate_profiles, candidate_preferences, candidate_experiences, candidate_educations, certifications, candidate_skills, candidate_languages, audit_logs, roles, permissions, model_has_roles, model_has_permissions, role_has_permissions, cache, cache_locks, sessions, password_reset_tokens, jobs_queue (renamed so `jobs` is free for job data), job_batches, failed_jobs, migrations.
+
+## Pending in Phase 1
+- 2FA recovery codes.
+- Candidate-visible CV upload (Phase 4).
+- Visual check of the UI in a browser: not done, only HTML output tested.
+- Mail delivery not tested against a real SMTP server (log mailer).
+- Named rate limiters for search, ai, applications are defined but not yet attached to routes (no such routes yet).
+- Admin per-user data access with audit logging is not built; policies deny staff access to candidate profiles.
+- Queue worker, scheduler and Supervisor config: Phase 2.
+
+## Blocked / unverified
+- Docker Compose: file written, never run.
+- Persistent MySQL: processes die when each command ends. Startup is scripts/dev-mysql.sh.
+- Production Nginx, PHP-FPM, Supervisor: not testable here.
+
+## Phase 2 (started 2026-12-01): source research
+Research report written: docs/SOURCE_RESEARCH.md. No integration code written. No source is Working. Waiting for the user to approve sources. Open items: Adzuna country list and licence, USAJOBS and Remote OK rate limits, Jooble full terms, EURES access request.
+
+## Phase 2: source approval (user approved Remotive, Remote OK, Greenhouse, Lever at 2026-12-01 2:01 PM)
+Migration for sources, companies, company_career_pages, jobs, source_job_records, source_scan_logs, duplicate_detection_logs added and run on MySQL (jobhunter and test DB via suite); no rows inserted. Company list of 38 verified boards written to docs/COMPANY_LIST.md, awaiting user approval. Company-specific discovery stays disabled. Adapters not started yet. Nothing Working yet. USAJOBS and Jooble to be prepared but disabled; Adzuna and EURES postponed.
+
+## Phase 2: source integration evidence (2026-12-01 ~2:08 PM Cairo)
+Tests: `php vendor/bin/pest` on MySQL jobhunter_test: 60 passed, 222 assertions (8 new mocked-HTTP tests: normalising, no unrelated merge, idempotent ingest, Remote OK legal row skipped, cross-source merge into one canonical job with 2 source records, failure counting, disabled source and invalid rows, run lock).
+Real retrieval (one request each, via `php artisan sources:run <key> --force`), stored in database jobhunter:
+- Remotive: scan log #1 success, fetched 16, created 15, updated 1 (one duplicate inside the feed merged by fingerprint). 16 source_job_records. Status set to working. Source remains disabled for scheduling; Remotive allows max about 4 fetches a day.
+- Remote OK: scan log #2 success, fetched 100, created 100. 100 source_job_records. Status set to working. Still disabled for scheduling.
+- jobs table now holds 115 real jobs from the two feeds (no fake data). Attribution text stored on the source rows; the UI must show "Source: Remotive/Remote OK" with the original link, not built yet.
+- Greenhouse, Lever: adapters NOT written yet. USAJOBS, Jooble: rows exist, disabled, pending credentials. Adzuna, EURES: approval_required, no adapter.
+- Dispatcher (30 s) and scheduling not built yet.
+
+## Pre-scheduling checks for Remotive and Remote OK (Dec 1, 2026, ~2:12 PM Cairo)
+
+Suite on MySQL (jobhunter_test): 69 passed, 260 assertions. Both sources remain `enabled=0` in jobhunter. Nothing is scheduled to run for them.
+
+1. Breakdown (from source_scan_logs and duplicate_detection_logs in jobhunter):
+   - Remotive scan 1: fetched 16, new 15, merged 1, updated 0, rejected 0.
+   - Remote OK scan 2: fetched 100, new 100, merged 0, updated 0, rejected 0.
+   - The old scan 1 row said "updated 1"; the duplicate log shows that row was a merge, so the row was corrected. Rejected counts did not exist then; the logs showed no rejections, and the Remote OK legal-notice row is skipped by the adapter, not counted. New columns merged_count and rejected_count apply to every scan from now on.
+   - Totals: 115 jobs, 116 source records, duplicate log 115 new and 1 merged.
+2. Attribution and original links: new candidate page /jobs (login required). Each job shows the source attribution text and a "View original posting" link (rel noopener noreferrer nofollow) for every source that lists it. Tested with Livewire and an HTTP request. Not checked in a real browser or visually.
+3. Expiry: `php artisan jobs:expire --days=14`, scheduled daily at 03:30. A job expires only if it is unseen for the cutoff and every source listing it has scanned successfully since it was last seen, so a failing source never expires jobs. Expired jobs are hidden from candidates and are reactivated when listed again. Four tests. Run on real data: 0 expired, as expected.
+4. Idempotency: mocked HTTP, three repeated runs of the same feed give the same job and record counts, and the second run shows 0 new, 0 merged, 3 updated. No real refetch was made, to respect Remotive's limit.
+5. Rate limits and intervals: SourceDispatcher checks enabled, status=working, poll interval (360 min), minimum request gap, a Remotive cap of 4 requests per rolling 24 h, and a cache lock per source. Tested with mocked HTTP: disabled sources send no request, a second dispatch inside the interval sends nothing. `schedule:list` shows sources:dispatch every 30 seconds. Not verified: the numeric Remote OK and USAJOBS rate limits (provider docs give none), so those are conservative defaults of my own.
+6. Sources stay disabled: confirmed in the sources table (all 8 enabled=0).
+
+Still not done: Greenhouse and Lever adapters (company discovery blocked until the user approves the 38-company list, no company is enabled), USAJOBS and Jooble adapter code (keys must come through a vault), admin reversal of merges, source_health_metrics and aggregation_runs tables, an admin page to enable sources.
+
+## Greenhouse/Lever adapters, limits, merge reversal, admin pages, browser E2E (Dec 1, 2026, ~2:37 PM Cairo)
+
+Verified:
+- Unit/feature suite on MySQL jobhunter_test: 81 passed, 327 assertions.
+- Browser E2E (Playwright core driving system Google Chrome 157, app served with APP_ENV=testing on jobhunter_test, fixture data via fake HTTP): 7 of 7 steps passed. Run with `scripts/e2e.sh`. Covers login redirect, sign-in, job list, a job merged from two sources showing both attribution lines and both original links (rel noopener noreferrer nofollow, target _blank), a single-source job link, live search, and a 403 on /admin/sources for a candidate. Screenshot inspected: attribution and links render correctly. The admin pages have no browser test yet (only Livewire tests).
+- The E2E seeder refuses to run unless APP_ENV=testing and the database is jobhunter_test. After the run, jobhunter still had 115 jobs, 0 users and 0 enabled sources.
+- Greenhouse and Lever adapters: tested with mocked HTTP only (ingest, original links, case-sensitive Lever slug, EU host, unapproved board refused with no request, dispatcher never builds an adapter for unapproved or disabled boards). Their status stays pending_credentials. They are NOT marked working because no real fetch was done. No company is stored, approved or enabled.
+- Rate limits: configurable per source (max_requests_per_day, poll interval, request gap). Labelled in the DB and admin UI: only Remotive is "documented" (about 4 calls a day advised, more than 2 per minute blocked, per provider docs found in research). Everything else is "ours".
+- HTTP 429: not retried, Retry-After parsed (seconds or HTTP date), 1 hour fallback, source paused even for forced runs, scan log outcome rate_limited. Tested with mocked responses. Not seen against a real provider.
+- Merge reversal: tested. Record id, external id, links, source and first_seen kept; merge history kept, a reversed row and an audit entry added; a later scan does not re-merge.
+- Admin /admin/sources and /admin/merges: Livewire-tested. Enable is refused for approval-required sources, missing credentials, no verified fetch, and Greenhouse/Lever with no approved board.
+- All 8 sources enabled=0.
+
+Unverified / not done:
+- Greenhouse and Lever real fetches (blocked on the user approving the 38-company list).
+- USAJOBS and Jooble adapter code (keys must come through a vault link, not chat).
+- Numeric rate limits for Remote OK, USAJOBS, Jooble, Greenhouse, Lever (none found in docs).
+- source_health_metrics and aggregation_runs tables.
+- Docker Compose is untested.
+- The sidebar brand still shows "Laravel" (APP_NAME not set).
+
+## USAJOBS and Jooble adapters, health metrics, admin browser tests (Dec 1, 2026, ~2:40 PM Cairo)
+
+Verified:
+- Suite on MySQL jobhunter_test: 87 passed, 346 assertions.
+- Browser E2E (`scripts/e2e.sh`): jobs page 7 of 7 steps, admin pages 8 of 8 steps passed, on the isolated test DB with fixture data. Admin steps: sign in, all eight sources listed and disabled, credentials status and "provider" vs "ours" limit labels visible, enabling an approval-required source refused with a reason, enabling USAJOBS refused for missing credentials, enabling Greenhouse refused without an approved board, enabling and disabling a verified source with next-run display, separating a merged record. Admin screenshot inspected.
+- APP_NAME is now "Global Job Hunter" in .env.example and .env.testing (.env already had it). The sidebar shows it.
+- USAJOBS and Jooble adapters exist and are tested with mocked HTTP only (headers, POST body, mapping, no request without credentials). Keys are read only from the server environment (USAJOBS_API_KEY, USAJOBS_USER_AGENT_EMAIL, JOOBLE_API_KEY), never from the database or chat. The dispatcher builds them only when those are set, and they cannot be enabled before a verified real fetch.
+- source_health_metrics: a daily row per source (runs, successes, failures, rate_limited, fetched, created, rejected), tested for success, failure and 429. It only counts runs from now on, so the two earlier real scans are not in it.
+- jobhunter after the E2E runs: 115 jobs, 0 users, 0 enabled sources.
+
+Unverified:
+- The USAJOBS and Jooble request and response formats are written from public docs and have never touched the live APIs (no keys). Jooble terms were only partly read.
+- Greenhouse and Lever are mocked-only. No real company fetch. Numeric rate limits other than Remotive's are unknown.
+- aggregation_runs table not built (scan logs and health metrics cover the need so far).
+- Docker Compose is untested.
+
+Blockers: the user's approval of the 38-company list, and his USAJOBS and Jooble keys via a vault link (not requested yet).
+
+## Greenhouse and Lever first monitored sync (Dec 1, 2026, 6:33 to 6:37 PM Cairo)
+
+User approved the 38-company list (msg 45200794) with a rollout policy. Done: `boards:import-approved` stored all 38 boards, `approved=1` only for rows 1 to 24 (Gulf/Egypt group), the 14 global boards are stored with approved=0 and enabled=0 and were not fetched. A board is set enabled=1 only after its own successful sync. The Greenhouse and Lever sources stay enabled=0, so no scheduled run exists. All other sources untouched (Remotive/Remote OK records still 116, no request to USAJOBS, Jooble, Adzuna, EURES).
+
+Run: 4 batches of 6 boards (`boards:sync`), one request per board, 4 s apart, stop on 429. Real HTTP, written to jobhunter. All 24 boards: outcome success, 0 rejected, 0 rate limited. Per-board counts are in source_scan_logs (company_career_page_id) and printed by `php artisan boards:verify`.
+Totals first pass: fetched 3,668 postings, 3,574 stored as distinct jobs (merged rows are same title+company+location listed more than once on a board), jobs total now 3,689, source records 3,779.
+One problem found and fixed: Databricks had 2 rows fail (location text over 255 chars). Fixed by truncating the stored location (full text still feeds the dedup fingerprint), regression test added, and Databricks re-fetched once: fetched 883, new 2, updated 881, 0 duplicates. That is also a real idempotency proof.
+Checks: 0 non-https or empty links; every record keeps its original link and apply link; 0 blank locations; 0 duplicate fingerprints; 0 cross-source merges with Remotive/Remote OK (no overlap found); 208 jobs in Egypt, UAE, Saudi, Qatar, Kuwait, Bahrain or Oman. Country and city are inferred from location text (about 77 percent of jobs got a country); Lever ISO codes are converted to country names.
+Observations: Databricks, MongoDB, Datadog and Coinbase links point to the company's own careers site (Greenhouse embeds), not greenhouse.io. Rows 14 to 24 have only 1 to 4 Gulf jobs each out of hundreds, so the database now holds mostly non-Gulf jobs. A Gulf-only filter per board is possible, user decision.
+Greenhouse and Lever sources are now status=working (real fetch plus database write verified), still enabled=0.
+Tests: 103 passed, 365 assertions on MySQL.
+
+## Phase 3: search, filters, job detail, saved states, credentials page (Dec 1, 2026)
+
+Built: real MySQL search over the jobs table (FULLTEXT on title and description plus filters), filters for country, city, remote, job type, experience level, minimum salary, company and source, sorting, pagination (20 per page), URL-persisted state, full job detail page (/jobs/{job}) with original link, apply link, source records and publish date, sanitized descriptions, saved/favorite/applied per user with tabs, multi-source merge preserved. Migration 2026_12_01_190000 adds city and composite indexes (status+published, status+country+published) and the job_user_states and source_credentials tables. Admin page /admin/credentials takes USAJOBS and Jooble keys: needs the admin's own password, stored encrypted, never displayed back, audit log records names only. No source or company was enabled by Phase 3.
+
+Real search evidence (read-only on jobhunter, 3,689 active jobs): Egypt 51, UAE 19, Saudi Arabia 40, remote 965, junior 71, q=laravel 3, full_time 766; source greenhouse 2,485, lever 1,089, remotive 15, remoteok 100. Typical queries 1 to 45 ms; EXPLAIN shows the composite and FULLTEXT indexes in use.
+
+Tests (MySQL, jobhunter_test): Pest 119 passed, 465 assertions. Playwright E2E on the test DB: jobs page 7/7, admin 8/8, Phase 3 13/13 (pagination, each filter, URL persistence, sorting, detail and XSS safety, merged job, saved/favorite/applied persistence, other-user isolation, credentials page). Screenshots: p3-filters, p3-detail, p3-saved, p3-credentials.
+
+Unverified / limits: country, city and level are inferred from text (about 77 percent got a country). The salary filter only matches jobs that state a salary. "Applied" is a manual mark only; nothing is auto-submitted. USAJOBS and Jooble keys are not entered yet (the user does it on the admin page). The 14 global boards are untouched. Docker Compose is untested.
+
+## Gulf & Egypt Only filter (Dec 1, 2026, user msg 45365860)
+
+Optional toggle on the Jobs page, default off (All Jobs), saved in the URL (gulf_only). Scope: jobs whose stored country is Egypt, Saudi Arabia, United Arab Emirates, Oman, Qatar, Kuwait or Bahrain, using the existing country index (EXPLAIN key jobs_country_index, no full table scan). Remote jobs are included only when their own location text names one of those countries; Remote with no country, Worldwide, EMEA or another country is not treated as eligible. Jobs with unknown location stay in All Jobs and stay searchable. No job was deleted or hidden from All Jobs. No source or company setting changed; the 14 global boards untouched.
+Enricher now reads "Remote - Saudi Arabia", "Saudi Arabia (Remote)" and "Dubai - Hybrid" (it returned no country before). `jobs:enrich` (fills only empty values) was run once on jobhunter: 310 jobs updated.
+Real jobhunter counts (3,689 active): All Jobs 3,689. Gulf & Egypt Only 211 (Egypt 51, Saudi Arabia 40, UAE 107, Qatar 5, Kuwait 8, Oman 0, Bahrain 0). Gulf & Egypt Only + Remote 24. Remote overall 965. Unknown country 621 (visible in All Jobs only).
+Tests: Pest 122 passed, 485 assertions (MySQL). Playwright E2E: 7/7, 8/8, 14/14 (includes the Gulf step with a remote Saudi job, a remote Worldwide job and an unknown-location job).
+
+## Phase 4: Candidate Intelligence (status: built and tested with MOCK AI; real AI provider NOT verified)
+
+### Evidence (run 2026-12-01)
+- Pest on MySQL (jobhunter_test): 171 passed, 835 assertions.
+- Playwright E2E (real Chrome, real queue worker, test DB): jobs-page 7, admin 8, phase3 14, phase4 10 steps passed.
+- The E2E run found and fixed a real bug: the CV "Upload CV" button was broken in a browser because the Livewire method was named `upload`, which collides with Livewire's own JS `$wire.upload`. Unit tests did not catch it. Renamed to `saveCv`.
+
+### What each part does and how it was verified
+| Part | Verified by |
+|---|---|
+| 1 CV management (PDF/DOCX, private disk, owner only, versions, default, permanent delete) | Phase4CvTest (9), E2E upload + 404 for other users in the browser |
+| 2 Extraction, parsing, manual correction (original text kept) | Phase4ParsingTest (8), synthetic PDF/DOCX fixtures, E2E review page |
+| 3 AI analysis (validated JSON, status, retries, daily limit, dedupe by input hash) | Phase4AiTest with MOCK providers only |
+| 4 Matching (0-100, weights from /admin/settings, stored results, incremental recompute) | Phase4MatchingTest (12); 3,700 jobs scored in 0.34 s; read-only run on the real 3,689 jobs took 1.2 s |
+| 5 CV optimisation (per-job version, change review, no invented facts, original untouched) | Phase4OptimizeTest (6), MOCK AI answers |
+| 6 Dashboard (CVs, analysis, top matches, missing skills, versions, analysis history) | Phase4DashboardTest (1), E2E dashboard step |
+
+### Mock AI versus real provider (do not mix these up)
+- Every AI test uses a fake provider. They prove our request building, JSON validation, error handling, retries, ownership and the guards against invented numbers. They do NOT prove that OpenAI, Anthropic or Gemini accept our requests or return what we expect.
+- No key exists on this server. No real provider call has been made. The three provider classes are therefore UNVERIFIED against the real APIs.
+- Real check, to run after the admin enters a key on /admin/credentials and picks the provider on /admin/settings: `php artisan ai:check`. It sends one fixed tiny prompt with no CV data, prints status and token counts, never the key. Only an "OK" line from it counts as a real result. It is never run by the test suite.
+
+### Known limits and not built
+- Optional AI re-rank of top matches: NOT built.
+- Jobs with no recognised skills can still score about 60 to 67. The stored jobs.experience_level is crude (1,591 tagged "lead"); the matcher reads seniority from the title instead.
+- Optimised CVs are generated as a plain DOCX from the parsed data (simple layout, not the original design).
+- Text extraction of PDFs needs `pdftotext` (poppler-utils) on the server. Scanned PDFs without text are reported as unreadable (no OCR).
+- Salary is scored only when both sides have salary data.
+
+### Deployment needs
+- poppler-utils installed; a queue worker running with QUEUE_CONNECTION=database (analysis, matching, optimisation run on the queue).
+- An AI key entered by the admin on /admin/credentials, provider chosen on /admin/settings.
+- Docker Compose remains unverified.
+
+## UI/UX redesign (all pages, no logic changes)
+- Design system in one stylesheet (public/css/app.css): dark navy fixed sidebar with icons, light content area, purple accent, cards, kanban-style job cards (Jobs and Recommended jobs), restyled forms, tables, tabs, filters and pagination.
+- Layout: resources/views/layouts/app.blade.php (sidebar and mobile top bar with a CSS-only drawer menu, no extra JS), layouts/guest.blade.php, components/icon.blade.php.
+- Markup-only changes: job and match cards wrapped in a grid with chips, dashboard sections in a 2-column grid. No PHP logic, routes, database or permissions changed. Every data-testid and aria-label used by the tests is unchanged.
+- Evidence (2026-12-01): Pest on MySQL 171 passed, 835 assertions (one earlier run showed a single failure in Phase4MatchingTest while a leftover E2E queue worker was still running on the shared test DB; it passed 3 times alone and 2 times in full runs after the stray processes were killed). Playwright: jobs-page 7, admin 8, phase3 14, phase4 10 steps passed.
+- New e2e/screens.e2e.mjs opens 22 pages on desktop (1366 px) and mobile (390 px, touch, 2x): welcome, login, register, forgot-password, reset-password, dashboard, jobs, job detail, recommended jobs, my CVs, CV review, CV optimise, profile, security, privacy, and 7 admin pages. Every page returned 200 with no horizontal overflow and no JS errors; the mobile menu is closed by default, opens and closes. Screenshots are saved as ui-<desktop|mobile>-<page>.png.
+- Not checked: the verify-email and two-factor challenge pages (they need an unverified user or an active 2FA session; they share the guest layout and were not opened). Browsers tested: Chrome only (desktop and a mobile viewport emulation, not a physical phone). Right-to-left (Arabic) layout is not designed or tested.
+
+## Phase A: Job Intelligence (2026-12-02)
+
+**Done and verified**
+- Migration `2026_12_02_030000_phaseA_job_intelligence` (additive, nullable columns only): remote_eligibility (+reason, at), quality_score/details, salary_period/basis, salary_min/max_usd_year. Applied to the real DB `jobhunter`: 3,689 jobs before and after; a checksum over title, description, location, country and salary_max and the max(updated_at) were identical before and after the backfill.
+- Real backfill (`jobs:backfill-intelligence`, idempotent, writes only the new columns): remote_eligibility = confirmed_target 5, location_only 26, other_regions 6, unknown 928, null (not remote) 2,724. Average completeness score 72; 41 jobs have a detected salary period (26 of them assumed yearly).
+- "Gulf & Egypt Only" + Remote now shows confirmed_target only. All Jobs and the other modes keep everything. No jobs were deleted.
+- Admin page /admin/job-intelligence (staff only): eligibility counts, freshness, completeness distribution, per-source reliability from recorded runs, recent import runs.
+- Tests: Pest 181 passed (893 assertions) on MySQL jobhunter_test. Playwright: phase3 14 steps passed (assertion updated: Dubai-remote is location_only, so only the confirmed Saudi remote job shows). Screens run produced the new admin page screenshot (desktop and mobile).
+
+**Limits**
+- Remote eligibility is read from posting text; "confirmed_target" means the text names one of the 7 countries, not that the employer verified it.
+- The quality score measures completeness only.
+- config/fx.php rates are fixed approximations, not live and not reviewed (reviewed = null). USD salary figures are estimates; unknown currencies get none.
+- The job detail page does not show the score or a USD estimate yet.
+- Source reliability is based on very few recorded runs (all sources are disabled).
+- The screenshot shows E2E fixture data from the test DB, not real jobs.
+
+### Phase A closing pass (2026-12-02, after user feedback)
+1. **Remote eligibility split.** `country_mentioned` = a remote location label names a target country ("Remote - UAE"). `explicit_allowed` = the description says candidates in a target country may do the remote work. Both are read from text, not employer-verified; the matched text is stored in `remote_eligibility_evidence` and shown on the job page. "Gulf & Egypt Only + Remote" now shows `explicit_allowed` only. Real DB after backfill: country_mentioned 5 (GitLab x2, Coinbase x3), explicit_allowed 0, location_only 26, other_regions 6, unknown 928, not remote 2,724. So the filter now shows 0 real jobs where it showed 5 before; those 5 are still in All Jobs and in "Gulf & Egypt Only" without Remote.
+2. **Salary.** Original currency, min, max stay untouched. Period is used only when the text states it; large numbers are no longer assumed yearly (the 'assumed' basis is retired). USD estimate stores `salary_fx_rate`, `salary_fx_source`, `salary_fx_date`; the page says it is an estimate. Real DB: 42 jobs state a salary, 15 have a stated period (and a USD estimate), 27 have no stated period and get no conversion. The rate table (config/fx.php, as_of 2026-12-02) is a static table written into the code, not fetched from a provider.
+3. **Three scores.** `completeness_score` (fields filled in), `quality_score` (6 documented, tested rules: freshness 25, corroboration 15, direct apply link 15, salary with period 15, structure 15, red flags 15; see JobQuality), and matching_score (per candidate, existing MatchEngine). Real DB: completeness average 72; quality average 72. Limit: all jobs were imported yesterday, so freshness gives nearly all of them full marks and quality does not separate them much yet.
+4. **Source reliability.** SourceReliability: success/failure/rate-limited rates, consecutive failures, last success, median and p95 run time, all from real scan logs over 30 days. No verdict below 20 counted runs ("insufficient data"). Currently every source shows that.
+5. **Job details** show completeness, quality, salary as stated with period, USD estimate with rate source/date, eligibility with evidence, and last verified.
+
+Evidence: additive migration `2026_12_02_040000` applied to the real DB. Jobs 3,689 before and after; checksum over title, description, location, country, salary_min/max/currency and max(updated_at) identical. Backfill `--all` updated 3,689, the next plain run updated 0. Pest 184 passed (932 assertions); Playwright phase3 14, jobs-page 7, admin 8, phase4 10, screens run (desktop and mobile, no overflow).
+
+## Phase B: AI Career (2026-12-02)
+
+**Built and tested. NOT verified with any real provider (no key exists on this server).**
+
+What exists
+- Multi-provider core: OpenAI, Anthropic and Gemini adapters (kept from Phase 4), provider chain with automatic fallback, per-attempt usage log (tokens, latency, estimated cost; no prompts, CV text or keys), admin fallback/price settings, per-provider real-check buttons and `ai:check --provider=`, /admin/ai-usage (totals, failures, features, credits ledger).
+- Stored, reusable results: table `ai_results` keyed by user, feature and an input hash (CV data, job text, prompt version, optional question). The same input returns the stored answer with no new request and no charge; a changed CV or job gives a new request. Results are private to the user.
+- Credits: internal balance (not money), off by default, admin-set cost per feature, admin adjustments in a ledger. A charge happens only in the same transaction that saves a valid answer, once per result (unique ledger row). Failed, retried, invalid or not-configured requests never charge. Low balance and the daily limit block the request before any provider call.
+- Features: free rules-based ATS readiness check (works now, runs locally, does not simulate any vendor ATS); free local skills-gap list (from our known skill list); AI ATS review, AI skills-gap plan, interview preparation, application assistant (cover letter and optional form answer; text only, nothing is sent or submitted); AI reranking of the user's top 15 matches (never changes the match score). Pages: /jobs/{id}/ai and a card on /matches.
+- Data protection: CV and job text go to the provider only inside a JSON "untrusted data" block under a fixed rules prompt. Answers are validated against a strict schema, extra fields are dropped, tags are stripped, text is length-capped, an invented number in a cover letter refuses the whole answer, a rerank with an unknown or repeated job id is refused. Cover letters flag unfamiliar names.
+- Existing CV analysis and CV optimisation now also go through the chain.
+
+Tests (real MySQL): Pest 210 passed (1098 assertions), including each adapter's success and 401/429/503/bad-JSON handling through the manager, credit rules, reuse, privacy, prompt-injection and validator cases. Playwright phaseb 7 steps (free checks, "AI not set up" path, admin settings, credits grant and overdraw refusal, access control), phase4 10 and admin 8 still pass. **All provider HTTP in tests is mocked. This proves our code paths, not that any real provider works.**
+
+Per-provider verification status
+- OpenAI: not verified live. Needs a key.
+- Anthropic: not verified live. Needs a key.
+- Gemini: not verified live. Needs a key.
+- Resume analysis, AI ATS review, reranking, skills-gap plan, interview prep and application assistant are **not** declared complete until one real provider run succeeds and its output is checked.
+
+Limits
+- Model names are defaults and may need updating when the user picks them. Prices are not built in.
+- Provider health is derived from the usage log (success and failure counts per provider); there is no background pinger, to avoid spending tokens.
+- The concurrent edge: if a balance drops below the cost between request and completion, the answer is saved and charged 0.
+
+## Phase C: Applications tracker (2026-12-02)
+
+**Built and tested. It records what the user did; it never contacts an employer and never submits an application anywhere.**
+
+What exists
+- Tables `applications` (unique per user and job; keeps a copy of title, company, location and link so a removed posting leaves the record intact; `job_id` goes null on delete, no cascade) and `application_events` (created / stage_changed / updated history, notes capped at 500 chars).
+- Stages: wishlist, applied, screening, interview, offer, hired, rejected, withdrawn. `applied_at` is set the first time a card reaches "applied".
+- `ApplicationTracker`: fromJob (once per job), manual add, move with history, details update (notes, next step, due date), archive/restore. `safeUrl` keeps only valid http(s) links; a `javascript:` or `data:` link is stored as null, so no stored link can be a script.
+- Page /applications: kanban board with per-stage columns and counts, a stage select per card, a details panel (notes, next step, due date, full history), archive/restore, and a "N follow-ups due" notice for cards due today or overdue (hired/rejected/withdrawn cards do not count).
+- Job page: "Track in my applications" button (adds as wishlist; repeatable clicks return the same card). Marking a job as applied also creates/moves the card to "applied".
+- The page header states: moving a card only records it here; nothing is sent to employers and no application is submitted for you.
+
+Tests (real MySQL): Pest 215 passed (1143 assertions). New Phase C tests cover: stage validation, one card per job, history events, applied_at, safeUrl rejecting javascript:/data: links, posting deletion leaving the record, the kanban page (add, move, details, due notice, archive/restore, validation errors), authorization (another user's card is invisible and move/open return 404), and the job page track + mark-as-applied flow with Http::assertNothingSent. Playwright phasec 6 steps (track from job page, kanban move persists, details + due notice, javascript: link not rendered, archive/show-archived, mobile width fits, guest redirected to login). Regression: jobs-page 7, admin 8, phase3 14, phase4 10, phaseb 7, screens desktop+mobile no overflow, /applications added to screens.
+
+Evidence: additive migration `2026_12_02_070000` applied to the real DB (applications, application_events). Screenshots pC-applications.png, pC-applications-mobile.png, ui-desktop-applications.png, ui-mobile-applications.png (E2E fixture data, test DB).
+
+Limits
+- No drag and drop; the stage select does the moving.
+- No reminders are sent for due follow-ups yet; that is Phase E (notifications).
+- No import from email or calendar.
+
+## Phase D: Companies directory (2026-12-02)
+
+**Built and tested. Wikidata and GLEIF integrations verified with real fetches that wrote real rows (3 companies, 2026-12-02, evidence below).**
+
+Licence verification first, as agreed
+- GLEIF: LEI Data Terms of Use, section II.3: "The data available through the Access Service are provided under the CC0 licence" (https://www.gleif.org/en/meta/lei-data-terms-of-use). Verified by reading the page on 2026-12-02.
+- Wikidata: CC0 (https://www.wikidata.org/wiki/Wikidata:Copyright).
+- Both pages still show source attribution links on every company profile anyway.
+
+What exists
+- Companies table extended (additive migration 2026_12_02_080000): country, city, industry, description, employee_count, founded_year, legal_name, entity_status, wikidata_qid (+checked-at), lei (+checked-at).
+- Wikidata client (wbsearchentities + wbgetentities, descriptive User-Agent): only an exact label match (case/punctuation-insensitive) is accepted, so we never attach the wrong company. GLEIF client (public lei-records API, keyless): the legal name must match after stripping legal suffixes (LLC, Inc, GmbH...). A fuzzy or partial match stores nothing.
+- CompanyEnricher fills EMPTY fields only, in a transaction; 429 raises RateLimitedException and stores nothing (shared SourceHttp rule: 429 is never retried, Retry-After is surfaced).
+- /companies directory (job counts, country, badges, search) and /companies/{id} (profile, per-source attribution with links and check dates, open jobs). Admin-only "Look up in Wikidata / GLEIF" buttons make one real request each.
+- `companies:enrich --source=both --limit=N` manual command (never scheduled; 1s pause between companies; stops on 429).
+
+Real verification (not mocked): `companies:enrich --limit=3 --source=both` against the real APIs on the real DB. Stored: Databricks (Wikidata Q18350420: website, US, San Francisco, software industry, 4000 employees, 2013; GLEIF LEI 984500E549A1FDC76F73, ACTIVE), MongoDB (Q1165204: website, 2009; LEI 549300TPTG69WKWE1Z37, US, Wilmington, ACTIVE), Datadog (Q16248637: US, New York City, IT performance management, 2010; LEI 549300F6JNO0KRPO1K63, ACTIVE). All other companies are not enriched yet; enrichment only ever runs on demand.
+
+Tests (real MySQL): Pest 222 passed (1184 assertions). New Phase D tests: Wikidata parse + exact-match rule + empty-only fill + 'already' skip, GLEIF parse + suffix-insensitive match, 429 stores nothing, directory and detail rendering with attribution and open jobs (expired jobs excluded), candidate 403 on admin lookup buttons, admin lookup writes with exactly 3 HTTP requests, guest redirect. All provider HTTP in tests is mocked; the live proof is the real run above. Playwright phased 6 steps (directory, search, detail + attribution + access control, admin buttons, mobile fit, guest redirect); screens desktop+mobile no overflow, /companies added. Screenshots pD-company.png, pD-companies-mobile.png, ui-desktop-companies.png (E2E fixture data, test DB).
+
+OpenCorporates: report only, at docs/OPENCORPORATES_REPORT.md. Terms read 2026-12-02: free use is personal-only or journalists/NGOs/academics; a commercial platform needs a paid plan (Essentials £2,250/yr, 500 calls/mo). Recommendation: do not subscribe; CC0 sources cover the need. Decision left to the user.
+
+Limits
+- Enrichment is exact-match only, so many companies will never match (startups, spelling variants). That is deliberate: no wrong data beats more data.
+- No scheduled re-verification; profiles go stale until someone re-runs the command.
+- GLEIF city/country come from the legal address, which can be a registered agent's address, not the real HQ.
+
+## Phase D follow-ups: independent discovery + ambiguity guard (2026-12-02)
+
+**Built, tested, and verified against the real database.** Two follow-ups from review are now closed: (1) independent company discovery — the directory is no longer limited to companies behind jobs; (2) shared exact names are never auto-filled without a distinguishing check.
+
+Built
+- `companies:discover --source=wikidata|gleif --country=XX --limit=N`: manual command (no schedule), SPARQL/LEI search by country, imports with provenance (discovery_source, discovered_at, wikidata_qid/lei). Stops on 429.
+- Companies directory tabs: **Currently hiring** (default) and **All companies**; discovered companies show "not currently hiring" and "discovered via Wikidata/GLEIF" badges.
+- Ambiguity guard in CompanyEnricher: when several entities share the exact name, data is applied only if the website host (+2) or a known country (+1) picks one; otherwise nothing is stored and a `company_enrichment_reviews` row (status pending) holds every candidate for an admin.
+- Admin review queue at /admin/company-reviews (staff only, second in-component guard): "Use this one" applies one entity (one real source request) or "Dismiss" stores nothing.
+
+Real-database verification (jobhunter, 2026-12-02)
+- `companies:discover --source=wikidata --country=EG --limit=5` (one real SPARQL request): 5 companies imported with provenance, e.g. EgyptAir Cargo (Q1319130), discovery_source=wikidata, 0 jobs each.
+- Acceptance check: all 5 absent from Currently hiring (0 overlap with the hiring set), searchable in All companies.
+
+Tests (real MySQL): Pest 241 passed (1286 assertions). New PhaseD2 tests (6): shared name with no distinguishing data goes to review and stores nothing; website-host or country disambiguation auto-applies; GLEIF shared legal name picked by country or review; admin pick applies and resolves; Wikidata discovery imports no-job companies with provenance, visible in All, absent from hiring; GLEIF discovery imports legal entities with LEI. Playwright phaseD2 6 steps (tabs, badges, 403 for candidates, admin queue, dismiss, mobile fit); full E2E regression suite re-run green. Screenshots pD2-*.png (fixture data, test DB).
+
+Limits
+- Discovery is manual only; no scheduled discovery. The Wikidata country query returns what WDQS has: country can be empty when the item lacks a headquarters-country statement.
+
+## Phase F: Market intelligence (2026-12-02)
+
+**Built and tested. Every figure is a count or average over our own jobs table; no external calls, no AI.**
+
+What exists
+- Table `market_snapshots` (additive migration 2026_12_02_100000): active job count, payload, computed_at.
+- MarketStats: overview (jobs by country, workplace-type share, companies with most open roles, new jobs per week for the last 4 weeks, counting discoveries including now-expired jobs), skills demand (active job texts naming each known skill, using the exact same Text::skills extraction the matching and skills-gap features use), salary benchmarks per normalized title (stated-period USD estimates only, titles with fewer than 2 such jobs excluded).
+- `market:snapshot` command stores a snapshot. Page /market renders the latest snapshot: overview cards, skills table, salary table or an honest "not enough salary data yet". Admin-only "Compute snapshot now" button (candidate gets 403).
+
+Real-DB verification: migration applied; market:snapshot on the real DB computed snapshot #1 from 3,689 active jobs: 25 skills (top: aws 940, gcp 844, go 510, sql 466, git 358), countries led by India 109, Canada 105, Egypt 51, Brazil 51, Cyprus 48. Salary benchmarks: 0, verified correct, because no normalized title has 2 or more jobs with a stated period and salary (the most common case is 1). The page shows "Not enough salary data yet" rather than inventing numbers.
+
+Tests (real MySQL): Pest 235 passed (1247 assertions). New Phase F tests: snapshot counts (countries, workplace, companies, weekly new including expired discoveries), skills demand through the real extraction, salary benchmark rules (min-2-per-title, real min/median/max through the model's salary derivation from stated salary + period text), page rendering, admin compute vs candidate 403, command, guest redirect. Playwright phasef 4 steps (snapshot rendering, mobile fit, admin compute button, guest redirect); screens desktop+mobile no overflow with /market added. Screenshots pF-market.png, pF-market-mobile.png (E2E fixture data, test DB).
+
+Limits
+- Snapshots are on demand; no schedule is registered yet (a weekly schedule can be added once the user wants trend lines).
+- Salary benchmarks need more salary-stating jobs before they separate titles.
+- Skills demand reflects our sources' current mix (all sources are disabled; the 3,689 jobs came from the initial import).
+
+## Phase G: Admin intelligence (2026-12-02)
+
+**Built, tested, and verified against the real database. Every page reads the live system or real tables; no mock data is shown as real.**
+
+Built (all staff-only, second in-component guard after the staff middleware; Livewire::test bypasses route middleware so the component guard is load-bearing)
+- System health (/admin/health): live DB round-trip timing, queue pending/reserved/failed from the queue tables, last recorded scheduler run, storage disk free, runtime (PHP/Laravel/env/cache/session/queue driver).
+- Queue monitoring (/admin/queue): pending/reserved/failed counts, oldest pending age, pending list with job names, recent batches.
+- Scheduler monitoring (/admin/scheduler): the registered schedule (sources:dispatch, jobs:expire, 3 notification digests) against real recorded runs in the new scheduled_task_runs table; failures over 7 days; explicit warning when no run was ever recorded (cron not installed).
+- Scheduler run recorder: ScheduledTaskFinished/Failed/Skipped event listeners write scheduled_task_runs on every real run.
+- Failed jobs (/admin/failed-jobs): list with exception, retry (queue:retry by UUID) and forget (queue:forget), both audit-logged.
+- Source monitoring (/admin/source-health): per-source 14-day runs/successes/failures/rate-limited/fetched/created/rejected from source_health_metrics, plus state, credentials and backoff.
+- AI provider monitoring: AI usage page gained a provider-health card (most recent call per provider: outcome, error kind, latency). Cost/token analytics already there from Phase B (per provider/model calls, tokens, latency, estimated cost, unpriced count).
+- Platform usage + operational report (/admin/usage): totals (users/candidates, jobs, companies, applications by stage, CVs, notifications, AI calls) and daily series for 14 days (signups, jobs ingested, applications, notifications, AI calls).
+
+Real-database verification (jobhunter, 2026-12-02): migration applied; `php artisan schedule:run` executed for real and two `sources:dispatch` runs were recorded by the listener (status finished, real durations) — proof the recorder works against the real schedule, not a mock.
+
+Tests (real MySQL): Pest 250 passed (1323 assertions). New PhaseG tests (9): event listener records finished+skipped with real duration/exit code; health page measures the real DB and a real queue row, staff-only; queue monitor shows a real pending job; scheduler monitor lists registered schedule + recorded run and warns when empty; failed-job retry and forget with audit-log entries; source health shows real metrics; usage aggregates real rows; AI provider health card. Playwright phaseg 8 steps (403 for candidates on all six pages, real fixture values on each page, mobile fit) + full E2E regression re-run green (jobs-page, admin, phase3, phase4, phaseb, phasec, phased, phaseD2, phasee, phasef, screens). Screenshots pG-*.png (fixture data, test DB).
+
+Limits
+- Cron is not installed on this server, so the schedule only runs when someone calls schedule:run manually; the scheduler page says so plainly. Needs the user's server cron entry.
+- Failed-job retry re-queues the job payload as-is; a job that failed for a permanent reason will fail again.
+
+
+**Built and tested. Email currently goes to the log mailer (MAIL_MAILER=log): messages are written to the server log, not delivered, until the user supplies SMTP account details. The settings page says this.**
+
+What exists
+- Tables (additive migration 2026_12_02_090000): Laravel `notifications` and `notification_preferences` (per user: digest off/daily/weekly, follow-up reminders on/off, database channel on/off, email channel on/off, last digest time).
+- MatchesDigest: top 5 new matches since the last digest (only active jobs; expired are excluded); sends nothing when nothing is new; the cursor prevents resending. FollowUpDue: due/overdue application follow-ups from the Phase C tracker (terminal stages and archived cards excluded).
+- Channels per the user's preferences: on-site (database) and email. Users with no preference row get the documented defaults (digest daily, both channels on).
+- Pages: /notifications (own list, mark all read, unread highlighted) and /settings/notifications (digest frequency, reminder toggle, channel toggles, email test-mode note). Nav item under Account.
+- `notifications:send --kind=daily|weekly|followups|all` plus schedule entries: daily 08:00, weekly Monday 08:00, follow-ups 07:30. The scheduler only fires when cron runs schedule:run on the server.
+
+Tests (real MySQL): Pest 230 passed (1220 assertions). New Phase E tests: defaults, digest selects only new matches of active jobs and does not resend, off means off, channel selection, follow-up rules (due-only, terminal/archived excluded, per-user), real mail template rendering with the real match data, settings save, list isolation between users, mark-all-read, command, guest redirects. Notification::fake is used for behavior tests; the mail template test renders the real MailMessage HTML. Playwright phasee 5 steps (settings + test-mode note, persistence, seeded notification + mark-all-read, mobile fit, guest redirect); screens desktop+mobile no overflow with both new pages; phasec regression 6 steps still pass. Screenshots pE-notif-settings.png, pE-notifications.png (E2E fixture data, test DB).
+
+Limits
+- Email is not delivered: MAIL_MAILER=log until the user supplies SMTP details (host, port, username, from address; the password goes in /admin/credentials, never in chat).
+- The schedule entries are registered but only run where cron calls schedule:run; on this server that is not yet set up.
+- No push or SMS channels. No per-job alerts ("tell me when X appears") yet.
+## Phase J - Global Companies Directory (in progress, first slice done)
+
+- Migration 2026_12_03_060000_phaseJ_company_directory applied to real DB: companies += careers_url, ch_number (unique), sec_cik (unique), last_verified_at + filter indexes; new company_source_links provenance table.
+- CompanyImporter: dedup ladder (exact attach / identifier conflict review / fuzzy review / create), fills only empty fields, refreshes last_verified_at, bumps provenance, never deletes, never touches job sources (tested).
+- SecEdgar service: byCik + byTicker (ticker index cached 24h), contact-bearing UA per SEC fair access. REAL VERIFIED on the dev DB: `companies:import-edgar 320193` created Apple Inc. (#119) from a live fetch; re-run by ticker AAPL attached without duplicating; country derived for US addresses (stateOrCountry CA -> United States, EDGAR omits country on US addresses).
+- CompaniesHouse service + command: implemented; NOT Working - needs his free API key (/admin/credentials, source companies_house). Rate-limit doc page moved; re-verify before heavy use.
+- Directory UI: /companies filters country/city/sector/size/name + hiring toggle + per-source real counts + not-complete line; company page shows careers URL, registry links, Last verified, honesty line.
+- Admin registry import on the company page (SEC EDGAR by CIK/ticker; CH by number; in-component admin guard; honest messaging when the record attaches to a different exact-name company).
+- Tests: PhaseJDirectoryTest 17 passed (64 assertions); full Pest 291 passed (1525 assertions). E2E: full regression green - jobs-page 7, admin 8, phase3 14, phase4 10, phaseb 7, phasec 6, phased 6, phaseD2 6, phasee 5, phasef 4, phaseg 8, phasei 5, phasej 4, screens 56 pages no overflow.
+- GAFI research note: docs/GAFI_RESEARCH.md (no public API; research-only per his instruction).
+- PHASE J CLOSED. Companies House live verification remains Blocked on his free key (documented in PRODUCTION_READINESS).
+
+
+## PHP requirement lowered to 8.2 (user request, Telegram 52150502 + 52151018, Dec 3)
+- composer.json: php ^8.2, laravel/framework ^12.0 (was ^13), spatie/laravel-permission ^6.10, pest ^3 + plugin-laravel ^3 + phpunit ^11; config.platform.php pinned to 8.2.0 so every future dependency resolution stays 8.2-compatible.
+- Removed: laravel/pao (dev-only profiler, requires 8.3, unused in app code) and pest-plugin-livewire (unused; tests use the Livewire facade directly).
+- App code uses no 8.3-only syntax (checked: no typed class constants, no #[Override], no json_validate).
+- CSRF audit test now accepts ValidateCsrfToken (L12) or PreventRequestForgery (L13) - structural assertion only, as before.
+- Fixed a latent time-dependent admin e2e assertion (merge-separation check assumed page-1 placement; filler fixtures drift newer as real time passes). Now searches /jobs?q=Fixture+PHP+Developer. NOT a framework regression - verified same data/query, ranks moved by wall-clock.
+- Verified: Pest 274/274 (1461 assertions) on MySQL; FULL E2E regression green on Laravel 12: jobs-page 7, admin 8, phase3 14, phase4 10, phaseb 7, phasec 6, phased 6, phaseD2 6, phasee 5, phasef 4, phaseg 8, phasei 5, screens 56 pages.
+- Honest caveat: the dev box PHP is 8.3.12; 8.2 compatibility is guaranteed by composer platform pinning + dependency constraints + syntax audit, not by running on a real 8.2 binary (none available here).
+
+## Phase I - Monetisation (plans, subscriptions, invoices) - DONE
+
+- Migration 2026_12_02_140000_phaseI_monetisation: plans, subscriptions, invoices (additive, real DB applied).
+- PlanSeeder: free (0cr/3cvs/ATS-AI only), pro (50cr/10cvs/all), premium (200cr/100cvs/all); all price_cents NULL by design - no final prices, no real payments (per user directive).
+- App\\Services\\Billing\\Billing: planFor (unseeded-safe unrestricted default), allows, maxCvs, assign (cancels previous, grants monthly credits once), issueInvoice, markPaid, void.
+- Enforcement: AiTasks plan-gate before credits; Cvs::saveCv max-CV check.
+- UI: admin /admin/plans + /admin/invoices (Livewire), candidate /plan (MyPlan); nav items added.
+- Follow-up: candidate /plan now also shows a Compare plans table (all plans with limits) and a Your rights notice; credits labelled trial credits (not real money) - user directive items 2 and 3.
+- Tests: PhaseIBillingTest 11 passed; full Pest 274 passed (1461 assertions). E2E phasei 5 steps PASS with comparison/rights assertions. Full E2E regression green: jobs-page 7, admin 8, phase3 14, phase4 10, phaseb 7, phasec 6, phased 6, phaseD2 6, phasee 5, phasef 4, phaseg 8, phasei 5, screens 56 pages no-overflow.
+
+## Phase H: Security and reliability (2026-12-02)
+
+**Audit complete with real evidence; backup and restore verified for real. Full detail in docs/SECURITY_AUDIT.md and docs/PRODUCTION_READINESS.md (Implemented / Tested / Production Verified / Blocked).**
+
+Verified
+- RBAC: 16 admin pages walked as guest (denied), candidate (403) and staff (200); every admin component also has an in-component guard.
+- Rate limiting: real limiter hits asserted (login 5/min per email+ip); register/search/ai/applications limiters registered; CV download throttled; sources honor 429/Retry-After (Phase 2).
+- XSS/CSRF/SQLi: sanitizer allow-list tested with script/onerror/onclick/iframe probes; PreventRequestForgery confirmed in the web group (PHPUnit self-disables CSRF, so this assertion is structural); injection probes on search return a normal page with the jobs table intact.
+- CV storage: private disk, random names, owner-only download (404 for others), nosniff, file deleted with the record.
+- Isolation: CVs, applications, notifications, job states tested user-vs-user.
+- Queue failure recovery: a real queue:work pass on the real database queue fails the probe job into failed_jobs; queue:retry re-queues it.
+- Error logging: real file-channel write and read-back. External tracker awaits the user's choice.
+- Index audit: information_schema check over 10 hot columns; it caught one wrong assumption (no jobs.source_id column exists; the relation table source_job_records is indexed on both FKs) - the audit list was corrected instead of passing a fake check.
+- Backup: scripts/backup.sh (mysqldump --single-transaction, gzipped, backups/ gitignored). Restore verification: the real dump was restored into a separate scratch database; exact count matches on jobs (3,689), companies (118), users, applications, scheduled_task_runs, migrations (26), and a content MD5 over 200 job titles matched. Scratch database dropped afterwards.
+
+Tests (real MySQL): Pest 263 passed (1411 assertions), +13 Phase H tests. Full Playwright regression re-run green (all 11 scripts, screens 56 pages no overflow). No UI was added in this phase, so no new E2E script.
+
+Blocked (needs the user's action): server cron entry, queue worker supervisor, scheduled/off-site backup destination, SMTP, AI keys, external error tracker choice, load test target.
+
+Known dev-only incident: zombie mysqld processes from killed runs twice grabbed the dev socket; cleaned up and mysqld now runs detached. No data impact (counts verified after restart).
+
+## Phase K - Global UX (Arabic RTL, dark mode, accessibility) - DONE (2026-12-03)
+
+- Migration 2026_12_03_080000_phaseK_ux_prefs applied to real DB: users += theme (system default) + locale (en default). Additive only.
+- SetUserLocale middleware (web group, after SecurityHeaders): per-request locale from the logged-in user; guests stay on app.locale.
+- Layout: <html> carries lang + dir (rtl when Arabic) + data-theme from the user; skip-to-content link; aria-current=page on the active nav item; nav labels translated via __().
+- Dark theme in public/css/app.css: full palette overrides under [data-theme=dark] and under prefers-color-scheme for data-theme=system; new --control-bg/--control-bg-hover variables so buttons, tabs and pagination follow the theme (hardcoded white backgrounds removed after visual review caught washed-out controls).
+- RTL: [dir=rtl] physical-property fixes (padding-inline-start, facts grid); flex layouts mirror automatically; verified no horizontal overflow on desktop and 390px mobile.
+- Accessibility: :focus-visible ring, prefers-reduced-motion block, aria labels on nav/toggles, roles on status messages.
+- New page /settings/appearance (Livewire UxPrefs, in nav under Account): theme light/dark/system + language English/Arabic, saved to the user row, validated.
+- lang/ar.json: nav, account and appearance strings in Arabic. KNOWN LIMIT: chrome only - page body copy is still English; full Arabic content translation is a separate effort.
+- Tests: PhaseKUxTest 9 passed (37 assertions): columns+defaults, save+validation, RTL/Arabic chrome, LTR default, theme attribute, dark palette CSS, a11y basics, ar.json validity. Full Pest 300 passed (1563 assertions).
+- E2E: new phasek part 5 steps (appearance page + nav link; dark applies and persists with computed background rgb(14,18,32); Arabic RTL translated nav + no overflow desktop/mobile; skip link first tab stop + single aria-current; dark+RTL combined) - then full regression re-run green: 95 PASS lines across 15 parts + screens 56 pages zero overflow.
+- PHASE K CLOSED.
+
+## Phase L - Saved-search job alerts (user-approved proposal 1) - DONE (2026-12-03)
+
+- Migration 2026_12_03_090000_phaseL_saved_searches applied to real DB: saved_searches (user_id FK, name, filters json, frequency off/daily/weekly, last_sent_at watermark). Additive only.
+- Jobs page: "Save this search" form (name + frequency) stores the current filter set (the same raw input JobSearch sanitizes). Cap of 10 saved searches per user with an honest limit message.
+- /saved-searches page (nav > Saved searches): lists only the owner's searches, human filter summary, per-search frequency buttons (aria-pressed), delete (the user's own row only), View-results link back to /jobs with the filters in the query string.
+- Alerts: NotificationCenter::sendSavedSearchAlerts(daily|weekly) - for each search of that frequency, jobs created after last_sent_at (fallback: search creation) matching its filters via the real JobSearch; nothing new -> no notification, watermark still advances. Skips inactive users. SavedSearchAlert notification on the user's chosen channels (database + mail per NotificationPreference), subject "N new jobs match NAME", link to the filtered /jobs page.
+- Delivery: notifications:send --kind=alerts-daily (daily 08:10) and --kind=alerts-weekly (Mon 08:10) registered in the scheduler; --kind=all includes them. NOTE: like the other schedules, they only fire once he adds the server cron entry (his action list).
+- Notifications page renders the saved_search_alert kind (count, job lines, link to matching jobs).
+- Arabic: new strings added to lang/ar.json (saved searches, alert frequency, off/daily/weekly, etc.).
+- Tests: PhaseLSavedSearchTest 8 passed (42 assertions): isolation, save+validation, per-user cap, owner-only list/update/delete (404 on others' rows), matching + watermark + frequency gating, inactive-user skip, notifications page rendering, URL/summary builders. Full Pest 308 passed (1605 assertions).
+- E2E: new phasel part 5 steps - save from /jobs with a country filter; management page shows it with summary and filter-carrying link; a freshly ingested fixture job (new e2e:new-job support command, test-DB-guarded like e2e:seed, real ingestor) triggers `notifications:send --kind=alerts-daily` -> "1 searches alerted" -> the queued notification is processed by the real queue worker and renders on /notifications; a re-run sends 0 (watermark); frequency change (aria-pressed) + delete + empty state. Full E2E regression re-run green.
+- PHASE L CLOSED.
+
+## Phase M - Application follow-up reminders (user-approved proposal 2) - DONE (2026-12-03)
+
+Already present before this phase (honest baseline): manual next_action/next_action_at per application and the daily FollowUpDue notification for due items. This phase extends it:
+- ApplicationTracker::suggest(stage): stage-based cadence - applied +7d "Follow up on your application", screening +5d, interview +2d "Send a thank-you note and follow up", offer +3d; nothing for wishlist/hired/rejected/withdrawn.
+- Applications board: "Suggest" button in the detail editor fills next step + due date (the user still saves explicitly - nothing is written until Save); "+1w" snooze on cards with a follow-up (keeps the action text, defaults to "Follow up", logs the update event); "No follow-up scheduled" hint on cards in active stages untouched for 7+ days.
+- FollowUpDue notification gains a "stale" section: active-stage applications (applied/screening/interview/offer) with no next step scheduled and untouched for 7+ days (up to 5), so the daily reminder also nudges about applications quietly going cold. Backward compatible (optional param).
+- Notifications page renders the stale section. Arabic translations added.
+- Tests: PhaseMFollowUpTest 5 passed (19 assertions): suggest rules per stage, suggest-does-not-save-until-Save, snooze ownership (404 for others) + text preserved + default text, stale detection rules (age, active stages only, wishlist excluded), notifications page rendering. Adjacent suites re-run green (Phase E notifications, Phase C applications). Full Pest 314 passed (1626 assertions).
+  Note: one earlier full-suite attempt had a single transient failure that did not reproduce in three consecutive full runs; not captured before it cleared, watching for recurrence.
+- E2E: new phasem part 3 steps - add an application through the real form; Suggest fills the editor from the stage and Save persists; the card shows the follow-up and +1w snooze confirms. Full E2E regression re-run green.
+- PHASE M CLOSED. Nothing here contacts employers; the tracker only records what the user did.
+
+## Phase N - Company watchlists (user-approved proposal 3) - DONE (2026-12-03)
+
+- Migration 2026_12_03_100000_phaseN_company_watches applied to real DB: company_watches (user_id + company_id unique pair, last_sent_at watermark). Additive only.
+- Company page: "Watch this company" / "Watching" toggle (aria-pressed, one row per user-company pair).
+- Companies directory: new "Watching" tab listing only the companies the logged-in user watches.
+- Alerts: NotificationCenter::sendCompanyWatchAlerts - one notification per user listing new active jobs at watched companies created after each watch's watermark (fallback: when the watch was created); nothing new -> no notification; inactive users skipped; expired jobs never alerted. CompanyWatchAlert on the user's chosen channels, subject "N new jobs at companies you watch", links to the Watching tab.
+- Delivery: notifications:send --kind=watch-alerts, scheduled daily 08:20 (fires once he adds the server cron entry, same as all schedules).
+- Notifications page renders the company_watch_alert kind. Arabic translations added.
+- Tests: PhaseNWatchTest 6 passed (17 assertions): isolation, toggle on/off, Watching tab owner-scoping, alert matching (watched only, active jobs only, per-user grouping) + watermark dedupe, inactive-user skip, notifications rendering. Full Pest 320 passed (1643 assertions).
+- E2E: new phasen part 4 steps - watch from the company page; Watching tab lists it; a fresh fixture job at that company (e2e:new-job now takes a company argument, test-DB guarded, real ingestor) triggers watch-alerts ("1 users alerted") and renders on /notifications via the real queue worker; re-run sends 0 and unwatch resets the toggle. Full E2E regression re-run green.
+- PHASE N CLOSED.

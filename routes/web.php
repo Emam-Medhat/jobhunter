@@ -1,0 +1,105 @@
+<?php
+
+use App\Livewire\Admin\AuditLogs;
+use App\Livewire\Admin\Credentials as AdminCredentials;
+use App\Livewire\Admin\Merges as AdminMerges;
+use App\Livewire\Admin\AiUsage as AdminAiUsage;
+use App\Livewire\Admin\JobIntelligence as AdminJobIntel;
+use App\Livewire\Admin\Overview;
+use App\Livewire\Admin\Sources as AdminSources;
+use App\Livewire\Admin\Users as AdminUsers;
+use App\Livewire\Auth\ForgotPassword;
+use App\Livewire\Auth\Login;
+use App\Livewire\Auth\Register;
+use App\Livewire\Auth\ResetPassword;
+use App\Livewire\Auth\TwoFactorChallenge;
+use App\Livewire\Auth\VerifyEmail;
+use App\Livewire\Candidate\Dashboard;
+use App\Livewire\Candidate\JobDetail;
+use App\Livewire\Candidate\Jobs;
+use App\Livewire\Candidate\ProfileForm;
+use App\Livewire\Settings\Privacy;
+use App\Livewire\Settings\Security;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
+
+Route::view('/', 'welcome')->name('home');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/register', Register::class)->name('register');
+    Route::get('/login', Login::class)->name('login');
+    Route::get('/forgot-password', ForgotPassword::class)->name('password.request');
+    Route::get('/reset-password/{token}', ResetPassword::class)->name('password.reset');
+    Route::get('/two-factor-challenge', TwoFactorChallenge::class)->name('two-factor.challenge');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', VerifyEmail::class)->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
+        $request->fulfill();
+
+        return redirect()->route('dashboard');
+    })->middleware('signed')->name('verification.verify');
+
+    Route::post('/logout', function () {
+        Auth::logout();
+        request()->session()->invalidate();
+        request()->session()->regenerateToken();
+
+        return redirect()->route('home');
+    })->name('logout');
+});
+
+Route::middleware(['auth', 'active', 'verified'])->group(function () {
+    Route::get('/dashboard', Dashboard::class)->name('dashboard');
+    Route::get('/jobs', Jobs::class)->name('jobs');
+    Route::get('/jobs/{job}', JobDetail::class)->whereNumber('job')->name('jobs.show');
+    Route::get('/jobs/{job}/ai', \App\Livewire\Candidate\JobAi::class)->whereNumber('job')->name('jobs.ai');
+    Route::get('/applications', \App\Livewire\Candidate\Applications::class)->name('applications');
+    Route::get('/companies', \App\Livewire\Candidate\Companies::class)->name('companies');
+    Route::get('/companies/{company}', \App\Livewire\Candidate\CompanyDetail::class)->whereNumber('company')->name('companies.show');
+    Route::get('/market', \App\Livewire\Candidate\Market::class)->name('market');
+    Route::get('/profile', ProfileForm::class)->name('profile');
+    Route::get('/matches', \App\Livewire\Candidate\Matches::class)->name('matches');
+    Route::get('/cvs', \App\Livewire\Candidate\Cvs::class)->name('cvs');
+    Route::get('/cvs/{cv}', \App\Livewire\Candidate\CvReview::class)->whereNumber('cv')->name('cvs.review');
+    Route::get('/cvs/{cv}/optimize', \App\Livewire\Candidate\CvOptimize::class)->whereNumber('cv')->name('cvs.optimize');
+    Route::get('/jobs/{job}/tailor', function (int $job) {
+        $cv = \App\Models\Cv::where('user_id', auth()->id())->where('is_default', true)->first();
+        return $cv ? redirect()->route('cvs.optimize', ['cv' => $cv->id, 'job' => $job]) : redirect()->route('cvs');
+    })->whereNumber('job')->name('jobs.tailor');
+    Route::get('/cvs/{cv}/download', function (\App\Models\Cv $cv) {
+        abort_unless($cv->user_id === auth()->id(), 404);   // 404, not 403: do not reveal that the id exists
+        return \Illuminate\Support\Facades\Storage::disk(\App\Models\Cv::DISK)->download($cv->storage_path, $cv->original_name, ['X-Content-Type-Options' => 'nosniff']);
+    })->whereNumber('cv')->middleware('throttle:60,1')->name('cvs.download');
+    Route::get('/settings/security', Security::class)->name('settings.security');
+    Route::get('/settings/notifications', \App\Livewire\Candidate\NotificationSettings::class)->name('settings.notifications');
+    Route::get('/notifications', \App\Livewire\Candidate\Notifications::class)->name('notifications');
+    Route::get('/settings/privacy', Privacy::class)->name('settings.privacy');
+    Route::get('/plan', \App\Livewire\Candidate\MyPlan::class)->name('my-plan');
+    Route::get('/settings/appearance', \App\Livewire\Candidate\UxPrefs::class)->name('settings.appearance');
+    Route::get('/saved-searches', \App\Livewire\Candidate\SavedSearches::class)->name('saved-searches');
+    Route::get('/settings/api', \App\Livewire\Candidate\ApiTokens::class)->name('settings.api');
+});
+
+Route::middleware(['auth', 'active', 'verified', 'staff'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', Overview::class)->name('overview');
+    Route::get('/users', AdminUsers::class)->name('users');
+    Route::get('/sources', AdminSources::class)->name('sources');
+    Route::get('/credentials', AdminCredentials::class)->name('credentials');
+    Route::get('/settings', \App\Livewire\Admin\SystemSettings::class)->name('settings');
+    Route::get('/merges', AdminMerges::class)->name('merges');
+    Route::get('/ai-usage', AdminAiUsage::class)->name('ai-usage');
+    Route::get('/job-intelligence', AdminJobIntel::class)->name('job-intelligence');
+    Route::get('/audit-logs', AuditLogs::class)->name('audit');
+    Route::get('/company-reviews', \App\Livewire\Admin\AdminCompanyReviews::class)->name('company-reviews');
+    Route::get('/health', \App\Livewire\Admin\Health::class)->name('health');
+    Route::get('/queue', \App\Livewire\Admin\QueueMonitor::class)->name('queue');
+    Route::get('/scheduler', \App\Livewire\Admin\SchedulerMonitor::class)->name('scheduler');
+    Route::get('/failed-jobs', \App\Livewire\Admin\FailedJobs::class)->name('failed-jobs');
+    Route::get('/source-health', \App\Livewire\Admin\SourceHealth::class)->name('source-health');
+    Route::get('/usage', \App\Livewire\Admin\Usage::class)->name('usage');
+    Route::get('/plans', \App\Livewire\Admin\Plans::class)->name('plans');
+    Route::get('/invoices', \App\Livewire\Admin\Invoices::class)->name('invoices');
+});

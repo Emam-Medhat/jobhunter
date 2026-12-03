@@ -1,0 +1,23 @@
+{
+ "cik": "0000320193",
+ "name": "Apple Inc.",
+ "tickers": [
+  "AAPL"
+ ],
+ "sicDescription": "Electronic Computers",
+ "addresses": {
+  "business": {
+   "street1": "ONE APPLE PARK WAY",
+   "street2": null,
+   "city": "CUPERTINO",
+   "stateOrCountry": "CA",
+   "zipCode": "95014",
+   "stateOrCountryDescription": "CA",
+   "isForeignLocation": null,
+   "foreignStateTerritory": null,
+   "country": null,
+   "countryCode": null
+  }
+ },
+ "_captured": "Live fetch from data.sec.gov 2026-12-03, trimmed to mapped fields only"
+}

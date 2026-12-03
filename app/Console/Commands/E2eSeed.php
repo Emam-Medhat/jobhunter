@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\Source;
+use App\Models\User;
+use App\Services\Sources\Adapters\RemoteOkAdapter;
+use App\Services\Sources\Adapters\RemotiveAdapter;
+use App\Services\Sources\SourceRunner;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+
+/** Fixture data for browser tests. Refuses to run anywhere except the isolated test database. */
+class E2eSeed extends Command
+{
+    protected $signature = 'e2e:seed';
+    protected $description = 'Reset the TEST database and load fixture jobs for browser E2E tests (never touches jobhunter)';
+
+    public function handle(): int
+    {
+        if (app()->environment() !== 'testing' || DB::connection()->getDatabaseName() !== 'jobhunter_test') {
+            $this->error('Refused: only runs with APP_ENV=testing on jobhunter_test.');
+
+            return self::FAILURE;
+        }
+        Artisan::call('migrate:fresh', ['--force' => true]);
+        app(\Database\Seeders\RolesAndPermissionsSeeder::class)->run();
+        $this->call('db:seed', ['--class' => \Database\Seeders\SourceSeeder::class, '--force' => true]);
+        $u = User::factory()->create(['email' => 'e2e-candidate@example.test', 'password' => bcrypt('E2e-fixture-pass-1')]);
+        $u->assignRole('candidate');
+        $u->profile()->create([]);
+        \App\Models\CandidateProfile::factory()->create(['user_id' => $u->id]);
+
+        $a = User::factory()->create(['email' => 'e2e-admin@example.test', 'password' => bcrypt('E2e-fixture-pass-1')]);
+        $a->assignRole('super_admin');
+        $a->profile()->create([]);
+
+        Http::fake([
+            'remotive.com/*' => Http::response(['jobs' => [
+                ['id' => 5, 'url' => 'https://remotive.com/remote-jobs/e2e-5', 'title' => 'Fixture PHP Developer', 'company_name' => 'Fixture Co', 'candidate_required_location' => 'Worldwide', 'publication_date' => '2026-11-30T10:00:00', 'salary' => '', 'description' => 'fixture'],
+                ['id' => 6, 'url' => 'https://remotive.com/remote-jobs/e2e-6', 'title' => 'Fixture Designer', 'company_name' => 'Other Fixture', 'candidate_required_location' => 'Europe', 'publication_date' => '2026-11-30T11:00:00', 'salary' => '', 'description' => 'fixture'],
+            ]]),
+            'remoteok.com/*' => Http::response([['legal' => 'x'], ['id' => '9', 'url' => 'https://remoteok.com/remote-jobs/e2e-9', 'position' => 'Fixture PHP Developer', 'company' => 'Fixture Co', 'location' => 'Worldwide', 'epoch' => 1796037642, 'description' => 'fixture']]),
+        ]);
+        foreach (['remotive' => new RemotiveAdapter(), 'remoteok' => new RemoteOkAdapter()] as $k => $a) {
+            $s = Source::where('key', $k)->first();
+            $s->forceFill(['status' => 'working'])->save();
+            app(SourceRunner::class)->run($s, $a, true);
+        }
+        // Phase 3 fixtures go through the real ingestor on a Greenhouse source row (fixture data, test DB only).
+        $gh = Source::where('key', 'greenhouse')->first();
+        $gh->forceFill(['status' => 'working'])->save();
+        $ing = app(\App\Services\Sources\JobIngestor::class);
+        $base = fn (int $i, array $o) => array_merge(['external_id' => 'fx'.$i, 'title' => 'Filler Role '.$i, 'company_name' => 'Filler Co', 'location' => 'Cairo, Egypt', 'workplace_type' => 'onsite',
+            'employment_type' => 'full_time', 'description' => '<p>Filler description</p>', 'application_url' => 'https://boards.example.test/fx'.$i, 'original_url' => 'https://boards.example.test/fx'.$i,
+            'published_at' => now()->subDays(2)->subMinutes($i)], $o);
+        $ing->ingest($gh, $base(101, ['title' => 'Fixture Senior Laravel Engineer', 'company_name' => 'Gulf Fixture Tech', 'location' => 'Dubai, UAE', 'workplace_type' => 'remote', 'employment_type' => 'contract',
+            'salary_min' => 8000, 'salary_max' => 12000, 'salary_currency' => 'USD', 'published_at' => now()->subHours(3),
+            'description' => '<p onclick="window.__xss=1">Build <b>great</b> APIs.</p><script>window.__xss=1</script><img src=x onerror="window.__xss=1">']));
+        $ing->ingest($gh, $base(102, ['title' => 'Fixture Junior Support Agent', 'company_name' => 'Nile Fixture', 'published_at' => now()->subHours(5)]));
+        $ing->ingest($gh, $base(103, ['title' => 'Fixture Remote Saudi Analyst', 'company_name' => 'Riyadh Fixture', 'location' => 'Remote - Saudi Arabia', 'workplace_type' => 'remote', 'description' => '<p>Analyse data for our team. This role is remote within Saudi Arabia only.</p>', 'published_at' => now()->subHours(6)]));
+        $ing->ingest($gh, $base(104, ['title' => 'Fixture Unknown Location Clerk', 'company_name' => 'Nowhere Fixture', 'location' => '', 'workplace_type' => 'onsite', 'published_at' => now()->subHours(7)]));
+        foreach (range(1, 24) as $i) { $ing->ingest($gh, $base($i, [])); }
+
+        // Phase D fixture: a pre-enriched company profile (fixture values, test DB only; no real API call is made in E2E).
+        \App\Models\Company::where('normalized_name', 'gulf fixture tech')->first()?->forceFill([
+            'country' => 'United Arab Emirates', 'city' => 'Dubai', 'industry' => 'software industry', 'website' => 'https://gulf-fixture.example',
+            'description' => 'fixture software company', 'employee_count' => 250, 'founded_year' => 2018,
+            'legal_name' => 'Gulf Fixture Tech LLC', 'entity_status' => 'ISSUED',
+            'wikidata_qid' => 'Q100', 'wikidata_enriched_at' => now(), 'lei' => '529900T8BM49AURSDO55', 'gleif_enriched_at' => now(),
+        ])->save();
+
+        // Phase D2 fixtures: a discovered company with no jobs (independent company discovery) and a pending enrichment review.
+        \App\Models\Company::create([
+            'name' => 'Fixture Discovered Holding', 'normalized_name' => \App\Services\Sources\Normalizer::company('Fixture Discovered Holding'),
+            'country' => 'Egypt', 'wikidata_qid' => 'Q999', 'wikidata_enriched_at' => now(),
+            'discovery_source' => 'wikidata', 'discovered_at' => now(),
+        ]);
+        \App\Models\CompanyEnrichmentReview::create([
+            'company_id' => \App\Models\Company::where('normalized_name', 'nile fixture')->first()->id,
+            'source' => 'wikidata', 'status' => 'pending', 'reason' => 'Several entities share this name and nothing distinguishes them (no website, no country).',
+            'candidates' => [['qid' => 'Q111', 'label' => 'Nile Fixture (ship company)', 'country' => 'United Kingdom'], ['qid' => 'Q222', 'label' => 'Nile Fixture', 'country' => 'Egypt']],
+        ]);
+
+        // Phase I fixtures: plans catalogue, one pro subscription + one open invoice for the candidate (test DB only).
+        $this->call('db:seed', ['--class' => \Database\Seeders\PlanSeeder::class, '--force' => true]);
+        $proSub = \App\Services\Billing\Billing::assign($u, \App\Models\Plan::where('code', 'pro')->first(), \App\Models\User::where('email', 'e2e-admin@example.test')->value('id'));
+        \App\Services\Billing\Billing::issueInvoice($proSub, 'E2E fixture invoice');
+
+        // Phase J fixtures: one registry-imported company (no HTTP - direct importer call, test DB only).
+        \App\Services\Companies\CompanyImporter::import(['legal_name' => 'Registry Fixture Corp', 'entity_status' => 'active', 'country' => 'United States', 'city' => 'Austin', 'industry' => 'Software'], 'sec_edgar', 'sec_cik', '7777777');
+
+        // Phase G fixtures: one pending queue job, one failed job, scheduler run history, AI usage, source health metrics (test DB only).
+        \Illuminate\Support\Facades\DB::table('jobs_queue')->insert(['queue' => 'default', 'payload' => json_encode(['displayName' => 'App\\Jobs\\FixtureQueuedJob']), 'attempts' => 0, 'created_at' => time() - 600, 'available_at' => time() + 3600]);   // future available_at: the E2E queue worker must not consume this fixture
+        \Illuminate\Support\Facades\DB::table('failed_jobs')->insert(['uuid' => (string) \Illuminate\Support\Str::uuid(), 'connection' => 'database', 'queue' => 'default', 'payload' => json_encode(['displayName' => 'App\\Jobs\\FixtureFailedJob']), 'exception' => 'RuntimeException: fixture failure for E2E', 'failed_at' => now()]);
+        \App\Models\ScheduledTaskRun::create(['command' => 'jobs:expire', 'status' => 'finished', 'started_at' => now()->subMinutes(5), 'finished_at' => now()->subMinutes(5)->addMilliseconds(120), 'duration_ms' => 120, 'exit_code' => 0]);
+        \App\Models\ScheduledTaskRun::create(['command' => 'sources:dispatch', 'status' => 'skipped', 'finished_at' => now()->subMinute()]);
+        \Illuminate\Support\Facades\DB::table('ai_usage_logs')->insert(['feature' => 'check', 'provider' => 'gemini', 'outcome' => 'failed', 'error_kind' => 'rate_limited', 'attempt' => 1, 'fallback' => false, 'latency_ms' => 210, 'created_at' => now()->subHour()]);
+        $src = \App\Models\Source::first();
+        if ($src) { \Illuminate\Support\Facades\DB::table('source_health_metrics')->updateOrInsert(['source_id' => $src->id, 'day' => now()->toDateString()], ['runs' => 2, 'successes' => 2, 'failures' => 0, 'rate_limited' => 0, 'fetched' => 12, 'created' => 1, 'rejected' => 11, 'updated_at' => now()]); }
+
+        // Phase E fixture: one unread database notification for the candidate (mail goes to the log mailer in testing).
+        $u->notify(new \App\Notifications\FollowUpDue([['title' => 'Fixture Senior Laravel Engineer', 'company' => 'Gulf Fixture Tech', 'next_action' => 'Send thank-you email', 'due' => '2026-12-01']]));
+
+        // Phase F fixture: a real snapshot computed from the fixture jobs (no external calls).
+        \App\Services\Market\MarketStats::snapshot();
+
+        $this->info('E2E fixtures ready (fake HTTP, test DB).');
+
+        return self::SUCCESS;
+    }
+}

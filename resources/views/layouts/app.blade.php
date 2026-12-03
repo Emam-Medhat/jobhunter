@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" data-theme="{{ auth()->user()->theme ?? 'system' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title ?? config('app.name') }}</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    @livewireStyles
+</head>
+<body>
+<a class="skip-link" href="#main">{{ __('Skip to content') }}</a>
+@php
+    $item = fn ($route, $label, $icon, $match = null) => ['route' => $route, 'label' => $label, 'icon' => $icon, 'match' => $match ?? $route];
+    $main = [
+        $item('dashboard', __('Dashboard'), 'home'), $item('jobs', __('Jobs'), 'briefcase'), $item('matches', __('Recommended jobs'), 'star'), $item('saved-searches', __('Saved searches'), 'list'),
+        $item('applications', __('Applications'), 'merge'), $item('companies', __('Companies'), 'globe', 'companies*'), $item('market', __('Market'), 'list'), $item('cvs', __('My CVs'), 'file', 'cvs*'), $item('profile', __('My profile'), 'user'),
+    ];
+    $account = [$item('settings.security', __('Security'), 'lock'), $item('settings.notifications', __('Notifications'), 'star'), $item('my-plan', __('My plan'), 'star'), $item('settings.privacy', __('Privacy & data'), 'shield'), $item('settings.appearance', __('Appearance'), 'sliders'), $item('settings.api', __('API tokens'), 'key')];
+    $admin = [
+        $item('admin.overview', __('Overview'), 'grid'), $item('admin.users', __('Users'), 'users'), $item('admin.sources', __('Sources'), 'globe'),
+        $item('admin.credentials', __('Credentials'), 'key'), $item('admin.settings', __('System settings'), 'sliders'),
+        $item('admin.merges', __('Merged jobs'), 'merge'), $item('admin.job-intelligence', __('Job intelligence'), 'grid'), $item('admin.ai-usage', __('AI usage'), 'sliders'), $item('admin.company-reviews', __('Company reviews'), 'globe'), $item('admin.audit', __('Audit logs'), 'list'),
+        $item('admin.health', __('System health'), 'grid'), $item('admin.queue', __('Queue'), 'list'), $item('admin.scheduler', __('Scheduler'), 'list'),
+        $item('admin.failed-jobs', __('Failed jobs'), 'list'), $item('admin.source-health', __('Source health'), 'globe'), $item('admin.usage', __('Usage'), 'grid'),
+        $item('admin.plans', __('Plans'), 'list'), $item('admin.invoices', __('Invoices'), 'list'),
+    ];
+@endphp
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle menu" data-testid="nav-toggle">
+<div class="shell">
+    <header class="topbar">
+        <label for="nav-toggle" class="menu-btn" aria-hidden="true"><x-icon name="menu"/></label>
+        <a href="{{ route('dashboard') }}" class="brand"><span class="logo">G</span>{{ config('app.name') }}</a>
+        <span class="topbar-user">{{ auth()->user()->name }}</span>
+    </header>
+    <label for="nav-toggle" class="scrim" aria-hidden="true"></label>
+    <aside class="sidebar" aria-label="Main navigation">
+        <a href="{{ route('dashboard') }}" class="brand"><span class="logo">G</span>{{ config('app.name') }}</a>
+        <nav>
+            <span class="nav-label">{{ __('Main menu') }}</span>
+            @foreach($main as $i)<a href="{{ route($i['route']) }}" @class(['active' => request()->routeIs($i['match'])]) @if(request()->routeIs($i['match'])) aria-current="page"@endif><x-icon :name="$i['icon']"/>{{ $i['label'] }}</a>@endforeach
+            <span class="nav-label">{{ __('Account') }}</span>
+            @foreach($account as $i)<a href="{{ route($i['route']) }}" @class(['active' => request()->routeIs($i['match'])]) @if(request()->routeIs($i['match'])) aria-current="page"@endif><x-icon :name="$i['icon']"/>{{ $i['label'] }}</a>@endforeach
+            @if(auth()->user()->isStaff())
+                <span class="nav-label">{{ __('Administration') }}</span>
+                @foreach($admin as $i)<a href="{{ route($i['route']) }}" @class(['active' => request()->routeIs($i['match'])]) @if(request()->routeIs($i['match'])) aria-current="page"@endif><x-icon :name="$i['icon']"/>{{ $i['label'] }}</a>@endforeach
+            @endif
+        </nav>
+        <div class="sidebar-user">
+            <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
+            <div><strong>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->getRoleNames()->first() }}</small></div>
+            <form method="POST" action="{{ route('logout') }}">@csrf<button class="link" type="submit" title="Log out"><x-icon name="logout"/><span>{{ __('Log out') }}</span></button></form>
+        </div>
+    </aside>
+    <main class="content" id="main">{{ $slot }}</main>
+</div>
+@livewireScripts
+</body>
+</html>

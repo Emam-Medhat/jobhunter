@@ -1,0 +1,70 @@
+<div>
+    <h1>Jobs</h1>
+    <p class="muted">Jobs come from public sources. Each listing links to the original posting. The platform never applies for you: you apply on the source site and can mark it as applied here.</p>
+    <nav class="tabs" aria-label="Job lists">
+        @foreach(['all' => 'All jobs', 'saved' => 'Saved', 'favorites' => 'Favorites', 'applied' => 'Applied'] as $k => $label)
+            <button type="button" wire:click="$set('view', '{{ $k }}')" data-view="{{ $k }}" @class(['tab', 'active' => $view === $k])>{{ $label }}</button>
+        @endforeach
+    </nav>
+    <form class="filters" wire:submit.prevent>
+        <input type="search" wire:model.live.debounce.400ms="q" placeholder="Search title, description or company" aria-label="Search jobs">
+        <select wire:model.live="country" aria-label="Country"><option value="">Any country</option>@foreach($options['countries'] as $o)<option>{{ $o }}</option>@endforeach</select>
+        <select wire:model.live="city" aria-label="City"><option value="">Any city</option>@foreach($options['cities'] as $o)<option>{{ $o }}</option>@endforeach</select>
+        <label class="inline"><input type="checkbox" wire:model.live="gulf_only" aria-label="Gulf &amp; Egypt Only" data-testid="gulf-only"> Gulf &amp; Egypt Only</label>
+        <label class="inline"><input type="checkbox" wire:model.live="remote" aria-label="Remote only"> Remote only</label>
+        <select wire:model.live="employment_type" aria-label="Job type"><option value="">Any job type</option>@foreach($options['employment_types'] as $o)<option value="{{ $o }}">{{ str_replace('_', ' ', $o) }}</option>@endforeach</select>
+        <select wire:model.live="experience_level" aria-label="Experience level"><option value="">Any level</option>@foreach($options['experience_levels'] as $o)<option value="{{ $o }}">{{ $o }}</option>@endforeach</select>
+        <input type="number" min="0" step="1000" wire:model.live.debounce.500ms="salary_min" placeholder="Min salary" aria-label="Minimum salary">
+        <input type="text" wire:model.live.debounce.500ms="company" placeholder="Company" aria-label="Company">
+        <select wire:model.live="source" aria-label="Source"><option value="">Any source</option>@foreach($options['sources'] as $o)<option value="{{ $o->id }}">{{ $o->name }}</option>@endforeach</select>
+        <select wire:model.live="sort" aria-label="Sort by">
+            <option value="newest">Newest</option><option value="oldest">Oldest</option><option value="salary_high">Highest salary</option><option value="company">Company A-Z</option><option value="relevance">Relevance</option>
+        </select>
+        <button type="button" wire:click="resetFilters">Reset</button>
+    </form>
+    <form wire:submit="saveSearch" class="filters" data-testid="save-search-form" aria-label="{{ __('Save this search') }}">
+        <label>{{ __('Save this search') }}
+            <input type="text" wire:model="saveName" data-testid="save-search-name" placeholder="{{ __('Search name') }}" maxlength="80">
+        </label>
+        <label>{{ __('Alert frequency') }}
+            <select wire:model="saveFrequency" data-testid="save-search-frequency">
+                <option value="off">{{ __('Off') }}</option>
+                <option value="daily">{{ __('Daily') }}</option>
+                <option value="weekly">{{ __('Weekly') }}</option>
+            </select>
+        </label>
+        <button type="submit" data-testid="save-search-submit">{{ __('Save search') }}</button>
+        @if($saveMessage)<p role="status" class="muted" data-testid="save-search-message" style="align-self:center;margin:0">{{ $saveMessage }}</p>@endif
+        @error('saveName')<p role="alert" class="muted" style="align-self:center;margin:0">{{ $message }}</p>@enderror
+    
+    <p class="muted" data-testid="result-count">{{ $jobs->total() }} {{ \Illuminate\Support\Str::plural('job', $jobs->total()) }}</p>
+    <p class="muted"><small>Country, city and level are inferred from the posting text when the source does not provide them. Salary filters only match jobs that state a salary. "Gulf &amp; Egypt Only" keeps jobs whose location is in one of the seven countries. Combined with Remote only, it shows only jobs whose description explicitly says candidates in those countries may do the remote work. A remote label such as "Remote - UAE" alone is not enough. The sources have no eligibility field, so this is read from the text and is not confirmed by the employer: always check the original posting.</small></p>
+    @if($jobs->count())<div class="job-grid">@endif
+    @forelse($jobs as $job)
+        @php($st = $states[$job->id] ?? null)
+        <article class="card" wire:key="job-{{ $job->id }}" data-job="{{ $job->id }}">
+            <h3><a href="{{ route('jobs.show', $job) }}">{{ $job->title }}</a></h3>
+            <p class="job-company">{{ $job->company_name }}</p>
+            <div class="job-meta">
+                @if($job->location)<span class="chip">{{ $job->location }}</span>@endif
+                @if($job->workplace_type)<span class="badge">{{ $job->workplace_type }}</span>@endif
+                @if($job->salary_max)<span class="chip">{{ $job->salary_currency }} {{ number_format($job->salary_min ?? 0) }}&ndash;{{ number_format($job->salary_max) }}</span>@endif
+            </div>
+            <p class="muted">
+                @foreach($job->records as $r)
+                    <span class="attribution">{{ $r->source->attribution_text ?: 'Source: '.$r->source->name }}
+                        &mdash; <a href="{{ $r->original_url }}" target="_blank" rel="noopener noreferrer nofollow">View original posting</a></span>@if(! $loop->last)<br>@endif
+                @endforeach
+            </p>
+            <p class="actions">
+                <button type="button" wire:click="toggle({{ $job->id }}, 'saved')" data-action="saved" aria-pressed="{{ $st?->saved ? 'true' : 'false' }}">{{ $st?->saved ? 'Saved' : 'Save' }}</button>
+                <button type="button" wire:click="toggle({{ $job->id }}, 'favorite')" data-action="favorite" aria-pressed="{{ $st?->favorite ? 'true' : 'false' }}">{{ $st?->favorite ? 'Favorited' : 'Favorite' }}</button>
+                <button type="button" wire:click="toggle({{ $job->id }}, 'applied')" data-action="applied" aria-pressed="{{ $st?->applied_at ? 'true' : 'false' }}">{{ $st?->applied_at ? 'Applied (undo)' : 'Mark as applied' }}</button>
+            </p>
+        </article>
+    @empty
+        <p class="muted">No active jobs match.</p>
+    @endforelse
+    @if($jobs->count())</div>@endif
+    {{ $jobs->links() }}
+</div>
