@@ -62,3 +62,8 @@ Status levels, per the user's instruction:
 - Implemented + Tested: directory schema + provenance, importer dedup ladder, SEC EDGAR import (byCik + byTicker), directory UI with filters and honesty/coverage lines. Pest 288 green; E2E phasej green.
 - Production Verified: SEC EDGAR import (one live fetch wrote Apple Inc. to the real DB; re-import attached without duplicates).
 - Blocked: Companies House live verification (needs his free key registration); exact CH rate limit to re-verify from official docs before heavy use.
+
+## Phase J close (Dec 3)
+- Implemented + Tested: everything in the Dec 3 first-slice block plus admin registry import actions with authorization tests; full Pest 291 green; full E2E regression green incl. phasej.
+- Production Verified: SEC EDGAR import (live fetch -> real DB write -> re-import attach, no duplicates).
+- Blocked (his action): Companies House key (free registration with his email), then CH live verification; exact CH rate limit re-verification before heavy use.

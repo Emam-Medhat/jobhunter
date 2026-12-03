@@ -3,7 +3,10 @@
 namespace App\Livewire\Candidate;
 
 use App\Models\Company;
+use App\Services\Companies\CompaniesHouse;
 use App\Services\Companies\CompanyEnricher;
+use App\Services\Companies\CompanyImporter;
+use App\Services\Companies\SecEdgar;
 use App\Services\Sources\RateLimitedException;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
@@ -31,6 +34,40 @@ class CompanyDetail extends Component
         } catch (RateLimitedException $e) {
             $this->message = 'Rate limited; nothing stored. Try again later.';
         }
+        $this->company->refresh();
+    }
+
+    public string $registryId = '';
+
+    /** Admin-only: import/attach a Companies House or SEC EDGAR record to THIS company via the dedup ladder. One real request. */
+    public function importRegistry(string $source): void
+    {
+        abort_unless(Auth::user()?->hasRole('super_admin'), 403);
+        $id = trim($this->registryId);
+        abort_unless($id !== '', 422, 'Enter a registry identifier.');
+        try {
+            if ($source === 'sec_edgar') {
+                $m = ctype_digit($id) ? SecEdgar::byCik($id) : SecEdgar::byTicker($id);
+                abort_unless($m, 422, 'No EDGAR record for '.$id);
+                $r = CompanyImporter::import(['legal_name' => $m['legal_name'], 'entity_status' => null, 'country' => $m['country'], 'city' => $m['city'], 'industry' => $m['industry']], 'sec_edgar', 'sec_cik', $m['cik']);
+            } else {
+                abort_unless(CompaniesHouse::configured(), 422, 'Companies House key not configured.');
+                $m = CompaniesHouse::profile($id);
+                abort_unless($m, 422, 'No Companies House record for '.$id);
+                $r = CompanyImporter::import(['legal_name' => $m['legal_name'], 'entity_status' => $m['status'], 'country' => $m['country'], 'city' => $m['city'], 'industry' => $m['industry']], 'companies_house', 'ch_number', $m['number']);
+            }
+            $this->message = match ($r['status']) {
+                'created' => 'Imported as a new company #'.$r['company_id'].' (name did not match this one; check the directory).',
+                'attached', 'updated' => $r['company_id'] === $this->company->id
+                    ? 'Registry record attached to this company.'
+                    : 'Registry record attached to company #'.$r['company_id'].' (the existing exact-name match), not this one.',
+                'conflict' => 'Conflict: that registry id is held by another company. A review item was queued.',
+                default => 'Possible duplicate found; a review item was queued. Nothing merged.',
+            };
+        } catch (RateLimitedException $e) {
+            $this->message = 'Rate limited; nothing stored. Try again later.';
+        }
+        $this->registryId = '';
         $this->company->refresh();
     }
 

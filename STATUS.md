@@ -359,8 +359,10 @@ Limits
 - SecEdgar service: byCik + byTicker (ticker index cached 24h), contact-bearing UA per SEC fair access. REAL VERIFIED on the dev DB: `companies:import-edgar 320193` created Apple Inc. (#119) from a live fetch; re-run by ticker AAPL attached without duplicating; country derived for US addresses (stateOrCountry CA -> United States, EDGAR omits country on US addresses).
 - CompaniesHouse service + command: implemented; NOT Working - needs his free API key (/admin/credentials, source companies_house). Rate-limit doc page moved; re-verify before heavy use.
 - Directory UI: /companies filters country/city/sector/size/name + hiring toggle + per-source real counts + not-complete line; company page shows careers URL, registry links, Last verified, honesty line.
-- Tests: PhaseJDirectoryTest 14 passed (59 assertions) incl. real recorded Apple fixture (captured live 2026-12-03); full Pest 288 passed (1519 assertions). E2E phasej 4 steps PASS.
-- Still to do: Companies House live verification (blocked on key), admin directory management beyond the existing review queue, full E2E regression on the new pages, GAFI research note.
+- Admin registry import on the company page (SEC EDGAR by CIK/ticker; CH by number; in-component admin guard; honest messaging when the record attaches to a different exact-name company).
+- Tests: PhaseJDirectoryTest 17 passed (64 assertions); full Pest 291 passed (1525 assertions). E2E: full regression green - jobs-page 7, admin 8, phase3 14, phase4 10, phaseb 7, phasec 6, phased 6, phaseD2 6, phasee 5, phasef 4, phaseg 8, phasei 5, phasej 4, screens 56 pages no overflow.
+- GAFI research note: docs/GAFI_RESEARCH.md (no public API; research-only per his instruction).
+- PHASE J CLOSED. Companies House live verification remains Blocked on his free key (documented in PRODUCTION_READINESS).
 
 
 ## PHP requirement lowered to 8.2 (user request, Telegram 52150502 + 52151018, Dec 3)

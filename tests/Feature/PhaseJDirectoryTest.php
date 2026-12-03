@@ -141,3 +141,36 @@ it('the company page shows registry links, last-verified and the honesty line (r
         ->assertSee('Last verified')
         ->assertSee('not guaranteed complete or current');
 });
+
+it('refuses registry import actions for non-admins', function () {
+    $u = makeUser('candidate');
+    $c = Company::create(['name' => 'Guard Co', 'normalized_name' => 'guard co']);
+    Livewire\Livewire::actingAs($u)->test(\App\Livewire\Candidate\CompanyDetail::class, ['company' => $c])
+        ->call('importRegistry', 'sec_edgar')->assertForbidden();
+});
+
+it('admin registry import attaches a real-shaped EDGAR record (Http::fake on a recorded payload)', function () {
+    $admin = makeUser('super_admin');
+    $c = Company::create(['name' => 'Apple Inc.', 'normalized_name' => 'apple']);
+    $payload = json_decode(file_get_contents(base_path('tests/Fixtures/sec-edgar-cik320193.json')), true);
+    unset($payload['_captured']);
+    Http::fake([
+        'data.sec.gov/submissions/*' => Http::response($payload, 200),
+        'www.sec.gov/files/*' => Http::response([['cik_str' => 320193, 'ticker' => 'AAPL', 'title' => 'Apple Inc.']], 200),
+    ]);
+    Livewire\Livewire::actingAs($admin)->test(\App\Livewire\Candidate\CompanyDetail::class, ['company' => $c])
+        ->set('registryId', 'AAPL')
+        ->call('importRegistry', 'sec_edgar')
+        ->assertSet('message', 'Registry record attached to this company.');
+    expect(Company::find($c->id)->sec_cik)->toBe('0000320193');
+});
+
+it('admin registry import reports when the Companies House key is missing', function () {
+    $admin = makeUser('super_admin');
+    $c = Company::create(['name' => 'No Key Co', 'normalized_name' => 'no key co']);
+    Livewire\Livewire::actingAs($admin)->test(\App\Livewire\Candidate\CompanyDetail::class, ['company' => $c])
+        ->set('registryId', '12345678')
+        ->call('importRegistry', 'companies_house')
+        ->assertStatus(422);
+    expect($c->fresh()->ch_number)->toBeNull();
+});

@@ -36,6 +36,12 @@
                 <button type="button" wire:click="lookup('gleif')" data-testid="lookup-gleif">Look up in GLEIF</button>
                 <span class="muted">Makes one real request to the chosen public API.</span>
             </p>
+            <p data-testid="admin-registry-import">
+                <input type="text" wire:model="registryId" placeholder="CIK / ticker / CH number" aria-label="Registry identifier" style="max-width:200px">
+                <button type="button" wire:click="importRegistry('sec_edgar')" data-testid="import-edgar">Import from SEC EDGAR</button>
+                <button type="button" wire:click="importRegistry('companies_house')" data-testid="import-ch">Import from Companies House</button>
+                <span class="muted">One real request; uncertain matches go to the review queue, never auto-merged.</span>
+            </p>
         @endif
     </section>
 
