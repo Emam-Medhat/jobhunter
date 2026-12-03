@@ -67,5 +67,16 @@
   "Watching": "تحت المراقبة",
   "Daily alert when new jobs appear here.": "تنبيه يومي عند ظهور وظائف جديدة هنا.",
   "Watching. You will get a daily alert when this company posts new jobs.": "تمت المراقبة. ستصلك تنبيهات يومية عندما تنشر هذه الشركة وظائف جديدة.",
-  "Removed from your watched companies.": "أُزيلت من الشركات التي تراقبها."
+  "Removed from your watched companies.": "أُزيلت من الشركات التي تراقبها.",
+  "API tokens": "رموز API",
+  "Token name": "اسم الرمز",
+  "Create token": "أنشئ الرمز",
+  "Your new token (shown once)": "رمزك الجديد (يُعرض مرة واحدة)",
+  "Token created. Copy it now: it is shown only once.": "تم إنشاء الرمز. انسخه الآن: يُعرض مرة واحدة فقط.",
+  "Token revoked.": "تم إلغاء الرمز.",
+  "Revoke": "إلغاء",
+  "Created": "أُنشئ",
+  "Last used": "آخر استخدام",
+  "No active tokens.": "لا توجد رموز نشطة.",
+  "Read-only access to your own data for your scripts and tools. Endpoints: GET /api/me, GET /api/applications, GET /api/saved-searches, GET /api/jobs/{id}. Send the token as a Bearer header. The API never changes or deletes anything.": "وصول للقراءة فقط إلى بياناتك لاستخدامها في أدواتك. النقاط المتاحة: GET /api/me و GET /api/applications و GET /api/saved-searches و GET /api/jobs/{id}. أرسل الرمز في ترويسة Bearer. لا يغيّر هذا الـ API أي بيانات ولا يحذفها."
 }

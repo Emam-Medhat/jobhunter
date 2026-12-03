@@ -80,6 +80,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/plan', \App\Livewire\Candidate\MyPlan::class)->name('my-plan');
     Route::get('/settings/appearance', \App\Livewire\Candidate\UxPrefs::class)->name('settings.appearance');
     Route::get('/saved-searches', \App\Livewire\Candidate\SavedSearches::class)->name('saved-searches');
+    Route::get('/settings/api', \App\Livewire\Candidate\ApiTokens::class)->name('settings.api');
 });
 
 Route::middleware(['auth', 'active', 'verified', 'staff'])->prefix('admin')->name('admin.')->group(function () {

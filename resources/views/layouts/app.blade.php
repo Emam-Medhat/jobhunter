@@ -15,7 +15,7 @@
         $item('dashboard', __('Dashboard'), 'home'), $item('jobs', __('Jobs'), 'briefcase'), $item('matches', __('Recommended jobs'), 'star'), $item('saved-searches', __('Saved searches'), 'list'),
         $item('applications', __('Applications'), 'merge'), $item('companies', __('Companies'), 'globe', 'companies*'), $item('market', __('Market'), 'list'), $item('cvs', __('My CVs'), 'file', 'cvs*'), $item('profile', __('My profile'), 'user'),
     ];
-    $account = [$item('settings.security', __('Security'), 'lock'), $item('settings.notifications', __('Notifications'), 'star'), $item('my-plan', __('My plan'), 'star'), $item('settings.privacy', __('Privacy & data'), 'shield'), $item('settings.appearance', __('Appearance'), 'sliders')];
+    $account = [$item('settings.security', __('Security'), 'lock'), $item('settings.notifications', __('Notifications'), 'star'), $item('my-plan', __('My plan'), 'star'), $item('settings.privacy', __('Privacy & data'), 'shield'), $item('settings.appearance', __('Appearance'), 'sliders'), $item('settings.api', __('API tokens'), 'key')];
     $admin = [
         $item('admin.overview', __('Overview'), 'grid'), $item('admin.users', __('Users'), 'users'), $item('admin.sources', __('Sources'), 'globe'),
         $item('admin.credentials', __('Credentials'), 'key'), $item('admin.settings', __('System settings'), 'sliders'),
