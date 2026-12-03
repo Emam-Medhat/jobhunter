@@ -427,3 +427,9 @@ body.landing-body{background:radial-gradient(90% 60% at 8% -10%,#EFEAFF 0,transp
 .pf-actions .muted{font-size:.82rem}
 @media (max-width:1000px){.pf-layout{grid-template-columns:1fr}.pf-side{position:static}.pf-facts{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:600px){.pf-facts{grid-template-columns:1fr 1fr}}
+
+/* ---------- P7: employer ---------- */
+.emp .pf-card{padding:1.1rem 1.2rem}
+.emp .pf-card h2{margin:0 0 .4rem}
+.emp-row-actions{display:flex;align-items:center;gap:.5rem}
+.emp textarea{width:100%}

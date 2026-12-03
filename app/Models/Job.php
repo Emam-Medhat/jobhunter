@@ -29,4 +29,7 @@ class Job extends Model
     }
 
     public function records(): HasMany { return $this->hasMany(SourceJobRecord::class); }
+    public function company() { return $this->belongsTo(Company::class); }
+    public function postedBy() { return $this->belongsTo(User::class, 'posted_by_user_id'); }
+    public function isEmployerPosted(): bool { return $this->posted_by_user_id !== null; }
 }

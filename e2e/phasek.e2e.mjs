@@ -39,7 +39,7 @@ try {
     await page.goto(base + '/dashboard');   // <html> data-theme updates on the next full render
     await page.waitForFunction(() => document.documentElement.getAttribute('data-theme') === 'dark');
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    assert.equal(bg, 'rgb(14, 18, 32)');
+    assert.equal(bg, 'rgb(12, 12, 26)');
     await page.goto(base + '/jobs');
     await page.waitForFunction(() => document.documentElement.getAttribute('data-theme') === 'dark');
     await page.screenshot({ path: shots + '/pK-dark.png' });

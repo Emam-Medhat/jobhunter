@@ -73,6 +73,12 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/companies', \App\Livewire\Candidate\Companies::class)->name('companies');
     Route::get('/companies/{company}', \App\Livewire\Candidate\CompanyDetail::class)->whereNumber('company')->name('companies.show');
     Route::get('/market', \App\Livewire\Candidate\Market::class)->name('market');
+    Route::prefix('employer')->name('employer.')->group(function () {
+        Route::get('/', \App\Livewire\Employer\Dashboard::class)->name('dashboard');
+        Route::get('/jobs', \App\Livewire\Employer\Jobs::class)->name('jobs');
+        Route::get('/company', \App\Livewire\Employer\CompanyProfile::class)->name('company');
+        Route::get('/candidates', \App\Livewire\Employer\Applicants::class)->name('applicants');
+    });
     Route::get('/profile', ProfileForm::class)->name('profile');
     Route::get('/matches', \App\Livewire\Candidate\Matches::class)->name('matches');
     Route::get('/cvs', \App\Livewire\Candidate\Cvs::class)->name('cvs');

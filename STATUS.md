@@ -588,3 +588,15 @@ Next in Phase R: profile page, then loading skeletons.
 - Screenshots: /downloads/r8-profile-light.png, r8-profile-light-full.png, r8-profile-dark.png, r8-profile-mobile.png.
 
 Phase R remaining: loading skeletons. Then the company/employer platform.
+
+## Phase T: employer platform (Dec 4, 2026)
+
+- Migration `2026_12_04_090000_phaseT_employer_platform` (additive only): companies +owner_user_id/about/logo_path/verified_at/claimed_at, jobs +posted_by_user_id, new employer_members (company_id, user_id, role, unique pair). No existing rows touched.
+- EmployerAccess service: a user's company comes from employer_members or owner_user_id; canManage = owner, member, or staff.
+- Livewire Employer area under /employer (auth + active + verified): Dashboard (create company, refuses duplicate normalized_name instead of silently attaching to a directory company), Jobs (post with required application_url, HtmlSanitizer-cleaned description, posted_by_user_id recorded, open/close scoped to own company), CompanyProfile (edit own about/website, 403 otherwise), Applicants (read-only list of candidates tracking own postings).
+- Nav: Employer item in the main menu.
+- Tests: EmployerPlatformTest 9 passed (40 assertions) covering ownership, duplicate refusal, validation, XSS stripping, isolation between companies, 403s. Full Pest 372 passed (1875 assertions). Full Playwright suite green end to end (phasek's dark-background assertion was stale since Phase R1's indigo tokens; updated rgb(14,18,32) -> rgb(12,12,26), a test fix, not a palette change).
+- Verified on jobhunter_fresh with a real seeded employer (Nile Robotics): dashboard renders real counts (1 live posting, 1 candidate) and an honest "Verified: No - staff have not verified this company yet" state; light rgb(246,246,252) / dark rgb(12,12,26); 0 horizontal overflow desktop and 390px mobile.
+- Screenshots: /downloads/t1-employer-dash-light.png, t1-employer-dash-dark.png, t1-employer-jobs-light.png, t1-employer-candidates-light.png, t1-employer-mobile.png.
+
+Next per roadmap: LinkedIn-style public profile (P3), then social/connections.
