@@ -24,7 +24,20 @@ use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+Route::get('/', function () {
+    // Real counts only: a number is rendered from the database or not rendered at all.
+    return view('welcome', [
+        'jobCount' => \App\Models\Job::query()->where('status', 'active')->count(),
+        'companyCount' => \App\Models\Company::count(),
+        // Sources that actually produced at least one stored posting, not the ones merely configured.
+        'sources' => \App\Models\Source::query()
+            ->whereExists(fn ($q) => $q->select(\Illuminate\Support\Facades\DB::raw(1))->from('source_job_records')
+                ->whereColumn('source_job_records.source_id', 'sources.id'))
+            ->orderBy('name')->get(['id', 'name', 'attribution_text']),
+        'latest' => \App\Models\Job::query()->where('status', 'active')->whereNotNull('published_at')
+            ->latest('published_at')->limit(6)->get(['id', 'title', 'company_name', 'location', 'workplace_type', 'published_at']),
+    ]);
+})->name('home');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', Register::class)->name('register');

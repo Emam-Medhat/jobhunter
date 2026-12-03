@@ -530,3 +530,15 @@ Roadmap order changed by the user (9:43pm): the company/employer platform moves 
 - Screenshots: /downloads/r3-detail-light.png, r3-detail-dark.png, r3-detail-light-full.png, r3-detail-mobile.png (from the committed build, job 3674 - Staff Machine Learning Engineer at Spotify, a real Lever row).
 
 Still open in Phase R: loading skeletons, notification badge from real unread counts, sidebar icon audit, then landing, dashboard, companies and profile.
+
+## Phase R4 - Public landing page (2026-12-03)
+
+- `/` was a bare sign-in card; it is now a real landing page (`resources/views/welcome.blade.php`, route closure in `routes/web.php`): sticky nav with sign in / create account, hero headline and lead, search bar that submits to `/jobs`, live stat strip, "How it works" (3 steps), "Recently published" (6 real active postings with company, place, workplace and published date), "Where the jobs come from" and a closing CTA.
+- Every number on the page comes from the database: active jobs, companies, and the sources that actually produced stored postings (a source merely configured but empty is not listed). When the catalogue is empty the whole stat strip and the latest list are not rendered, and the sources section says no posting has been collected yet. No marketing figures anywhere.
+- The copy states plainly that applications happen on the employer site and that nothing is submitted for the user.
+- Fixed while checking pixels: the "system" theme dark rules were applied to light mode too (data-theme="system" is the default for guests), which turned the page background and the CTA banner navy in light mode with dark-on-dark text. The system-theme dark rules now sit inside `@media (prefers-color-scheme: dark)`.
+- Tests: LandingPageTest 6 passed (28 assertions) - real counts, expired jobs excluded, stats and latest hidden when empty, sources only from real source records, disabled sources never shown, search posts to /jobs, signed-in users get the dashboard link, security headers still sent. Full Pest 355 passed (1799 assertions).
+- Verified from the committed build against the real 3,682-job database: light rgb(246,246,252) body / rgb(255,255,255) cards / rgb(108,76,241) primary, dark rgb(12,12,26) body / rgb(22,23,43) cards / rgb(140,116,255) primary, stat strip reading 3,682 live jobs, 122 companies, 4 job sources, 6 real job cards, 4 source cards, 0 horizontal overflow at 1440px and at 390px.
+- Screenshots: /downloads/r4-landing-light.png, r4-landing-light-full.png, r4-landing-dark.png, r4-landing-mobile.png.
+
+Still open in Phase R: loading skeletons, notification badge from real unread counts, then dashboard, companies and profile pages.
