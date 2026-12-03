@@ -6,13 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class Company extends Model
 {
-    protected $fillable = ['name', 'normalized_name', 'website', 'country', 'city', 'industry', 'description', 'employee_count', 'founded_year', 'legal_name', 'entity_status', 'wikidata_qid', 'wikidata_enriched_at', 'lei', 'gleif_enriched_at', 'discovery_source', 'discovered_at'];
+    protected $fillable = ['name', 'normalized_name', 'website', 'country', 'city', 'industry', 'description', 'employee_count', 'founded_year', 'legal_name', 'entity_status', 'wikidata_qid', 'wikidata_enriched_at', 'lei', 'gleif_enriched_at', 'discovery_source', 'discovered_at', 'careers_url', 'ch_number', 'sec_cik', 'last_verified_at'];
 
     protected function casts(): array
     {
-        return ['wikidata_enriched_at' => 'datetime', 'gleif_enriched_at' => 'datetime'];
+        return ['wikidata_enriched_at' => 'datetime', 'gleif_enriched_at' => 'datetime', 'last_verified_at' => 'datetime', 'discovered_at' => 'datetime'];
     }
 
     public function jobs() { return $this->hasMany(Job::class); }
     public function careerPages() { return $this->hasMany(CompanyCareerPage::class); }
+    public function sourceLinks() { return $this->hasMany(CompanySourceLink::class); }
 }

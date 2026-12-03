@@ -14,8 +14,9 @@ class SourceCredentials
         'ai_openai' => ['key' => 'OpenAI API key'],
         'ai_anthropic' => ['key' => 'Anthropic API key'],
         'ai_gemini' => ['key' => 'Gemini API key'],
+        'companies_house' => ['key' => 'API key'],
     ];
-    private const ENV = ['usajobs.key' => 'services.usajobs.key', 'usajobs.email' => 'services.usajobs.email', 'jooble.key' => 'services.jooble.key', 'ai_openai.key' => 'services.openai.key', 'ai_anthropic.key' => 'services.anthropic.key', 'ai_gemini.key' => 'services.gemini.key'];
+    private const ENV = ['usajobs.key' => 'services.usajobs.key', 'usajobs.email' => 'services.usajobs.email', 'jooble.key' => 'services.jooble.key', 'ai_openai.key' => 'services.openai.key', 'ai_anthropic.key' => 'services.anthropic.key', 'ai_gemini.key' => 'services.gemini.key', 'companies_house.key' => 'services.companies_house.key'];
 
     public static function get(string $source, string $name): ?string
     {

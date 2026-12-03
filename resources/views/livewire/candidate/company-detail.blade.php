@@ -14,6 +14,8 @@
             @if($company->founded_year)<dt class="muted">Founded</dt><dd>{{ $company->founded_year }}</dd>@endif
             @if($company->entity_status)<dt class="muted">Registration status</dt><dd>{{ $company->entity_status }}</dd>@endif
             @if($company->website)<dt class="muted">Website</dt><dd><a href="{{ $company->website }}" target="_blank" rel="noopener noreferrer nofollow">{{ $company->website }}</a></dd>@endif
+            @if($company->careers_url)<dt class="muted">Careers</dt><dd><a href="{{ $company->careers_url }}" target="_blank" rel="noopener noreferrer nofollow">{{ $company->careers_url }}</a></dd>@endif
+            @if($company->last_verified_at)<dt class="muted">Last verified</dt><dd>{{ $company->last_verified_at->toDayDateTimeString() }}</dd>@endif
             @if($company->description)<dt class="muted">About</dt><dd>{{ $company->description }}</dd>@endif
         </dl>
         @if(!$company->wikidata_qid && !$company->lei && !$company->country && !$company->website)
@@ -24,7 +26,10 @@
             @if($company->wikidata_qid)<a href="https://www.wikidata.org/wiki/{{ $company->wikidata_qid }}" target="_blank" rel="noopener noreferrer">Wikidata {{ $company->wikidata_qid }}</a> (CC0), checked {{ $company->wikidata_enriched_at?->toDayDateTimeString() }}@else Wikidata: not checked @endif
             ·
             @if($company->lei)<a href="https://search.gleif.org/#/record/{{ $company->lei }}" target="_blank" rel="noopener noreferrer">GLEIF LEI {{ $company->lei }}</a> (CC0), checked {{ $company->gleif_enriched_at?->toDayDateTimeString() }}@else GLEIF: not checked @endif
+            @if($company->ch_number) · <a href="https://find-and-update.company-information.service.gov.uk/company/{{ $company->ch_number }}" target="_blank" rel="noopener noreferrer">Companies House {{ $company->ch_number }}</a>@endif
+            @if($company->sec_cik) · <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={{ $company->sec_cik }}" target="_blank" rel="noopener noreferrer">SEC EDGAR CIK {{ $company->sec_cik }}</a>@endif
         </p>
+        <p class="muted" data-testid="company-honesty">This profile is compiled from the sources above and is not guaranteed complete or current; the registry pages linked are the authoritative record.</p>
         @if($isAdmin)
             <p data-testid="admin-lookup">
                 <button type="button" wire:click="lookup('wikidata')" data-testid="lookup-wikidata">Look up in Wikidata</button>

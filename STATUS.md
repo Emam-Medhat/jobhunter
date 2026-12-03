@@ -352,6 +352,16 @@ Limits
 - Email is not delivered: MAIL_MAILER=log until the user supplies SMTP details (host, port, username, from address; the password goes in /admin/credentials, never in chat).
 - The schedule entries are registered but only run where cron calls schedule:run; on this server that is not yet set up.
 - No push or SMS channels. No per-job alerts ("tell me when X appears") yet.
+## Phase J - Global Companies Directory (in progress, first slice done)
+
+- Migration 2026_12_03_060000_phaseJ_company_directory applied to real DB: companies += careers_url, ch_number (unique), sec_cik (unique), last_verified_at + filter indexes; new company_source_links provenance table.
+- CompanyImporter: dedup ladder (exact attach / identifier conflict review / fuzzy review / create), fills only empty fields, refreshes last_verified_at, bumps provenance, never deletes, never touches job sources (tested).
+- SecEdgar service: byCik + byTicker (ticker index cached 24h), contact-bearing UA per SEC fair access. REAL VERIFIED on the dev DB: `companies:import-edgar 320193` created Apple Inc. (#119) from a live fetch; re-run by ticker AAPL attached without duplicating; country derived for US addresses (stateOrCountry CA -> United States, EDGAR omits country on US addresses).
+- CompaniesHouse service + command: implemented; NOT Working - needs his free API key (/admin/credentials, source companies_house). Rate-limit doc page moved; re-verify before heavy use.
+- Directory UI: /companies filters country/city/sector/size/name + hiring toggle + per-source real counts + not-complete line; company page shows careers URL, registry links, Last verified, honesty line.
+- Tests: PhaseJDirectoryTest 14 passed (59 assertions) incl. real recorded Apple fixture (captured live 2026-12-03); full Pest 288 passed (1519 assertions). E2E phasej 4 steps PASS.
+- Still to do: Companies House live verification (blocked on key), admin directory management beyond the existing review queue, full E2E regression on the new pages, GAFI research note.
+
 
 ## PHP requirement lowered to 8.2 (user request, Telegram 52150502 + 52151018, Dec 3)
 - composer.json: php ^8.2, laravel/framework ^12.0 (was ^13), spatie/laravel-permission ^6.10, pest ^3 + plugin-laravel ^3 + phpunit ^11; config.platform.php pinned to 8.2.0 so every future dependency resolution stays 8.2-compatible.

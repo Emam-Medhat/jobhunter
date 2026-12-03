@@ -57,3 +57,8 @@ Status levels, per the user's instruction:
 
 ## Known incidents during this phase
 - Zombie mysqld processes from killed runs twice grabbed the dev socket; cleaned up; mysqld now runs detached via setsid. Dev-only, no data impact (verified counts after restart).
+
+## Phase J update (Dec 3, first slice)
+- Implemented + Tested: directory schema + provenance, importer dedup ladder, SEC EDGAR import (byCik + byTicker), directory UI with filters and honesty/coverage lines. Pest 288 green; E2E phasej green.
+- Production Verified: SEC EDGAR import (one live fetch wrote Apple Inc. to the real DB; re-import attached without duplicates).
+- Blocked: Companies House live verification (needs his free key registration); exact CH rate limit to re-verify from official docs before heavy use.
