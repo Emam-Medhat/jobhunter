@@ -150,7 +150,10 @@ class ProfileForm extends Component
 
     public function render()
     {
+        $profile = Auth::user()->candidateProfile;
+
         return view('livewire.candidate.profile-form', [
+            'completion' => $profile?->calculateCompletion() ?? 0,
             'allLanguages' => Language::orderBy('name')->get(),
             'remoteOptions' => CandidateProfile::REMOTE_OPTIONS,
             'relocationOptions' => CandidateProfile::RELOCATION_OPTIONS,

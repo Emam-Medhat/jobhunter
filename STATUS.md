@@ -575,3 +575,16 @@ Next in Phase R: loading skeletons, then the companies and profile pages.
 - Screenshots: /downloads/r7-companies-light.png, r7-companies-light-full.png, r7-companies-dark.png, r7-companies-mobile.png.
 
 Next in Phase R: profile page, then loading skeletons.
+
+## Phase R8 - Profile page (2026-12-03)
+
+- The profile form is now two columns: a sticky summary card (initial, name, headline, completion bar with the real percentage, and counts of skills, experience entries, education and certifications) and the form itself, with each section as its own card under a clear heading.
+- The summary numbers come from the same state the form edits, so they update as the user types and saves; nothing is estimated. A new account reads 0% with 0 counts rather than a placeholder.
+- Privacy line added to the summary: the profile is used for match scoring and eligibility checks, and it is included in the data export.
+- Fixed while checking pixels: the section legends rendered on the card border instead of inside it; they are now positioned inside the card heading area.
+- Every input, label and wire:model is unchanged, so nothing that depended on the form broke.
+- Tests: CandidateProfileTest 8 passed (38 assertions); full Pest 363 passed (1835 assertions).
+- Verified on the real database: 300px + 791px two-column layout at 1440px collapsing to one column at 390px, cards rgb(255,255,255) light / rgb(22,23,43) dark, 0 horizontal overflow at both widths.
+- Screenshots: /downloads/r8-profile-light.png, r8-profile-light-full.png, r8-profile-dark.png, r8-profile-mobile.png.
+
+Phase R remaining: loading skeletons. Then the company/employer platform.

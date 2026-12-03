@@ -1,8 +1,32 @@
-<div>
-    <h1>My professional profile</h1>
-    @if($saved)<p class="ok">Profile saved.</p>@endif
-    <form wire:submit="save" class="stack">
-        <fieldset><legend>Personal</legend>
+<div class="pf">
+    <header class="page-head">
+        <div>
+            <h1>My professional profile</h1>
+            <p class="muted">{{ __('This is what match scores and eligibility checks are built from. The more of it you fill in, the less guessing.') }}</p>
+        </div>
+    </header>
+    @if($saved)<p class="ok" data-testid="profile-saved">Profile saved.</p>@endif
+    <div class="pf-layout">
+    <aside class="pf-side" aria-label="{{ __('Profile summary') }}">
+        <div class="pf-card pf-summary">
+            <span class="pf-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(data_get($form, 'full_name') ?: auth()->user()->name, 0, 1)) }}</span>
+            <strong>{{ data_get($form, 'full_name') ?: auth()->user()->name }}</strong>
+            <span class="muted">{{ data_get($form, 'headline') ?: __('No headline yet') }}</span>
+            <div class="pf-completion" data-testid="profile-completion">
+                <div class="bar"><span style="width: {{ $completion }}%"></span></div>
+                <small class="muted">{{ $completion }}% {{ __('complete') }}</small>
+            </div>
+            <dl class="pf-facts">
+                <div><dt>{{ __('Skills') }}</dt><dd>{{ count(array_filter(array_map('trim', explode(',', (string) $skills_text)))) }}</dd></div>
+                <div><dt>{{ __('Experience') }}</dt><dd>{{ count($experiences) }}</dd></div>
+                <div><dt>{{ __('Education') }}</dt><dd>{{ count($educations) }}</dd></div>
+                <div><dt>{{ __('Certifications') }}</dt><dd>{{ count($certifications) }}</dd></div>
+            </dl>
+            <p class="muted pf-tip">{{ __('Your profile is private. It is used to score jobs and to fill in eligibility checks, and it is exported with your data on request.') }}</p>
+        </div>
+    </aside>
+    <form wire:submit="save" class="stack pf-main">
+        <fieldset class="pf-card"><legend>Personal</legend>
             <div class="grid">
                 <label>Full name <input type="text" wire:model="form.full_name"></label>
                 <label>Email <input type="email" wire:model="form.email"></label>
@@ -12,7 +36,7 @@
                 <label>Current city <input type="text" wire:model="form.current_city"></label>
             </div>
         </fieldset>
-        <fieldset><legend>Professional</legend>
+        <fieldset class="pf-card"><legend>Professional</legend>
             <div class="grid">
                 <label>Headline <input type="text" wire:model="form.headline"></label>
                 <label>Current position <input type="text" wire:model="form.current_position"></label>
@@ -26,7 +50,7 @@
                 <label>LinkedIn URL <input type="url" wire:model="form.linkedin_url"></label>
             </div>
         </fieldset>
-        <fieldset><legend>Preferences and eligibility</legend>
+        <fieldset class="pf-card"><legend>Preferences and eligibility</legend>
             <div class="grid">
                 <label>Remote preference
                     <select wire:model="form.remote_preference"><option value="">-</option>@foreach($remoteOptions as $o)<option value="{{ $o }}">{{ ucfirst($o) }}</option>@endforeach</select></label>
@@ -39,10 +63,10 @@
                 <label class="inline"><input type="checkbox" wire:model="form.requires_visa_sponsorship"> I need visa sponsorship</label>
             </div>
         </fieldset>
-        <fieldset><legend>Technical skills</legend>
+        <fieldset class="pf-card"><legend>Technical skills</legend>
             <label>Skills (comma separated) <input type="text" wire:model="skills_text"></label>
         </fieldset>
-        <fieldset><legend>Languages</legend>
+        <fieldset class="pf-card"><legend>Languages</legend>
             <div class="grid">
                 @foreach($allLanguages as $lang)
                     <label>{{ $lang->name }}
@@ -50,7 +74,7 @@
                 @endforeach
             </div>
         </fieldset>
-        <fieldset><legend>Professional experience</legend>
+        <fieldset class="pf-card"><legend>Professional experience</legend>
             @foreach($experiences as $i => $e)
                 <div class="repeat" wire:key="exp-{{ $i }}">
                     <div class="grid">
@@ -68,7 +92,7 @@
             @endforeach
             <button type="button" class="btn secondary" wire:click="addExperience">Add experience</button>
         </fieldset>
-        <fieldset><legend>Education</legend>
+        <fieldset class="pf-card"><legend>Education</legend>
             @foreach($educations as $i => $e)
                 <div class="repeat" wire:key="edu-{{ $i }}"><div class="grid">
                     <label>Institution <input type="text" wire:model="educations.{{ $i }}.institution"></label>
@@ -82,7 +106,7 @@
             @endforeach
             <button type="button" class="btn secondary" wire:click="addEducation">Add education</button>
         </fieldset>
-        <fieldset><legend>Certifications</legend>
+        <fieldset class="pf-card"><legend>Certifications</legend>
             @foreach($certifications as $i => $c)
                 <div class="repeat" wire:key="cert-{{ $i }}"><div class="grid">
                     <label>Name <input type="text" wire:model="certifications.{{ $i }}.name"></label>
@@ -95,6 +119,10 @@
             <button type="button" class="btn secondary" wire:click="addCertification">Add certification</button>
         </fieldset>
         @if($errors->any())<p class="err">Please fix the highlighted fields:</p><ul class="err">@foreach($errors->all() as $m)<li>{{ $m }}</li>@endforeach</ul>@endif
-        <button class="btn" type="submit">Save profile</button>
+        <div class="pf-actions">
+            <button class="btn" type="submit">{{ __('Save profile') }}</button>
+            <span class="muted">{{ __('Saved changes apply to your next match run.') }}</span>
+        </div>
     </form>
+    </div>
 </div>

@@ -14,11 +14,11 @@ const run = async (tag, scheme, width, height, path, full) => {
   const probe = await page.evaluate(() => {
     const cs = (sel, prop) => { const el = document.querySelector(sel); return el ? getComputedStyle(el)[prop] : 'missing'; };
     return {
-      cards: document.querySelectorAll('.co-card').length,
-      grid: cs('.co-grid', 'gridTemplateColumns'),
-      activeTab: cs('.segmented button.active', 'backgroundColor'),
-      cardBg: cs('.co-card', 'backgroundColor'),
-      count: (document.querySelector('.co-result-count') || {}).innerText,
+      cards: document.querySelectorAll('.pf-card').length,
+      grid: cs('.pf-layout', 'gridTemplateColumns'),
+      activeTab: cs('.pf-main', 'color'),
+      cardBg: cs('.pf-card', 'backgroundColor'),
+      count: (document.querySelector('.pf-summary strong') || {}).innerText,
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     };
   });
@@ -26,8 +26,8 @@ const run = async (tag, scheme, width, height, path, full) => {
   await page.screenshot({ path: `/downloads/${tag}.png`, fullPage: !!full });
   await ctx.close();
 };
-await run('r7-companies-light', 'light', 1440, 1000, '/companies', false);
-await run('r7-companies-light-full', 'light', 1440, 1000, '/companies', true);
-await run('r7-companies-dark', 'dark', 1440, 1000, '/companies', false);
-await run('r7-companies-mobile', 'light', 390, 844, '/companies', false);
+await run('r8-profile-light', 'light', 1440, 1000, '/profile', false);
+await run('r8-profile-light-full', 'light', 1440, 1000, '/profile', true);
+await run('r8-profile-dark', 'dark', 1440, 1000, '/profile', false);
+await run('r8-profile-mobile', 'light', 390, 844, '/profile', false);
 await browser.close();
