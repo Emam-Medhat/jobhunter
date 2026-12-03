@@ -404,3 +404,17 @@ Tests (real MySQL): Pest 263 passed (1411 assertions), +13 Phase H tests. Full P
 Blocked (needs the user's action): server cron entry, queue worker supervisor, scheduled/off-site backup destination, SMTP, AI keys, external error tracker choice, load test target.
 
 Known dev-only incident: zombie mysqld processes from killed runs twice grabbed the dev socket; cleaned up and mysqld now runs detached. No data impact (counts verified after restart).
+
+## Phase K - Global UX (Arabic RTL, dark mode, accessibility) - DONE (2026-12-03)
+
+- Migration 2026_12_03_080000_phaseK_ux_prefs applied to real DB: users += theme (system default) + locale (en default). Additive only.
+- SetUserLocale middleware (web group, after SecurityHeaders): per-request locale from the logged-in user; guests stay on app.locale.
+- Layout: <html> carries lang + dir (rtl when Arabic) + data-theme from the user; skip-to-content link; aria-current=page on the active nav item; nav labels translated via __().
+- Dark theme in public/css/app.css: full palette overrides under [data-theme=dark] and under prefers-color-scheme for data-theme=system; new --control-bg/--control-bg-hover variables so buttons, tabs and pagination follow the theme (hardcoded white backgrounds removed after visual review caught washed-out controls).
+- RTL: [dir=rtl] physical-property fixes (padding-inline-start, facts grid); flex layouts mirror automatically; verified no horizontal overflow on desktop and 390px mobile.
+- Accessibility: :focus-visible ring, prefers-reduced-motion block, aria labels on nav/toggles, roles on status messages.
+- New page /settings/appearance (Livewire UxPrefs, in nav under Account): theme light/dark/system + language English/Arabic, saved to the user row, validated.
+- lang/ar.json: nav, account and appearance strings in Arabic. KNOWN LIMIT: chrome only - page body copy is still English; full Arabic content translation is a separate effort.
+- Tests: PhaseKUxTest 9 passed (37 assertions): columns+defaults, save+validation, RTL/Arabic chrome, LTR default, theme attribute, dark palette CSS, a11y basics, ar.json validity. Full Pest 300 passed (1563 assertions).
+- E2E: new phasek part 5 steps (appearance page + nav link; dark applies and persists with computed background rgb(14,18,32); Arabic RTL translated nav + no overflow desktop/mobile; skip link first tab stop + single aria-current; dark+RTL combined) - then full regression re-run green: 95 PASS lines across 15 parts + screens 56 pages zero overflow.
+- PHASE K CLOSED.

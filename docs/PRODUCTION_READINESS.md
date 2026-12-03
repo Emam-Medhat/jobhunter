@@ -67,3 +67,8 @@ Status levels, per the user's instruction:
 - Implemented + Tested: everything in the Dec 3 first-slice block plus admin registry import actions with authorization tests; full Pest 291 green; full E2E regression green incl. phasej.
 - Production Verified: SEC EDGAR import (live fetch -> real DB write -> re-import attach, no duplicates).
 - Blocked (his action): Companies House key (free registration with his email), then CH live verification; exact CH rate limit re-verification before heavy use.
+
+## Phase K close (Dec 3)
+- Implemented + Tested: per-user theme (light/dark/system) + locale (en/ar) with middleware, RTL layout, dark palette incl. themed controls, skip link / aria-current / focus-visible / reduced-motion, /settings/appearance page. Full Pest 300 green; full E2E regression green incl. phasek (95 PASS, 56 screens zero overflow).
+- Production Verified: none needed - no external service involved (UI/UX only).
+- Limit: Arabic covers chrome (nav, labels, appearance page), not full page body copy.

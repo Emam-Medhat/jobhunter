@@ -78,6 +78,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/notifications', \App\Livewire\Candidate\Notifications::class)->name('notifications');
     Route::get('/settings/privacy', Privacy::class)->name('settings.privacy');
     Route::get('/plan', \App\Livewire\Candidate\MyPlan::class)->name('my-plan');
+    Route::get('/settings/appearance', \App\Livewire\Candidate\UxPrefs::class)->name('settings.appearance');
 });
 
 Route::middleware(['auth', 'active', 'verified', 'staff'])->prefix('admin')->name('admin.')->group(function () {

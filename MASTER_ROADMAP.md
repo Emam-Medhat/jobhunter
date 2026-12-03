@@ -30,4 +30,9 @@ Status values are only what has been verified. "Built" means the code and tests 
 - OpenCorporates: officially deferred by the user (2026-12-02, Telegram 47579301); no subscription, no paid calls.
 - Cron entry on the server (`* * * * * php artisan schedule:run`) so the registered schedule actually fires (Phase G).
 - Plan prices, payment provider and any live payment approval (Phase I).
-| K | Global UX (Arabic RTL, dark mode, accessibility) | NEXT |
+| K | Global UX (Arabic RTL, dark mode, accessibility) | DONE 2026-12-03 |
+| L | Saved-search job alerts (user-approved proposal 1) | NEXT |
+| M | Application follow-up reminders (user-approved proposal 2) | PENDING |
+| N | Company watchlists (user-approved proposal 3) | PENDING |
+| O | Read-only API (user-approved proposal 4) | PENDING |
+| P | More free registries (user-approved proposal 5; keyless sources only) | PENDING |
