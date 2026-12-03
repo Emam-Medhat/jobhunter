@@ -356,3 +356,20 @@ body.landing-body{background:radial-gradient(90% 60% at 8% -10%,#EFEAFF 0,transp
 /* ---------- P3: sidebar notification badge ---------- */
 .nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:.68rem;font-weight:750;line-height:1.6;border-radius:999px;padding:0 .42rem;min-width:1.35rem;text-align:center}
 .sidebar nav a.active .nav-badge{background:#fff;color:var(--accent)}
+
+/* ---------- P4: dashboard ---------- */
+.dash-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1.2rem;flex-wrap:wrap;margin-bottom:1rem}
+.dash-head h1{margin:.15rem 0 .2rem}
+.dash-head-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.dash-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin-bottom:.9rem}
+.dash-stat{display:flex;flex-direction:column;gap:.15rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.85rem 1rem;box-shadow:var(--shadow);color:var(--ink);text-decoration:none;transition:transform var(--fast) var(--ease),border-color var(--fast) var(--ease)}
+.dash-stat:hover{transform:translateY(-2px);border-color:var(--accent);text-decoration:none}
+.dash-stat strong{font-size:1.6rem;letter-spacing:-.02em;line-height:1.15}
+.dash-stat small{color:var(--muted);font-size:.76rem}
+.dash .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:.8rem;margin-bottom:.5rem}
+.dash .card-head h2{margin:0}
+.dash-app{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.5rem 0;border-top:1px solid var(--line-2)}
+.dash-app:first-of-type{border-top:0}
+.dash-app small{display:block}
+@media (max-width:900px){.dash-stats{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.dash-stats{grid-template-columns:1fr}.dash-head-actions{width:100%}.dash-head-actions .btn{flex:1}}

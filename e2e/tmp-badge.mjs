@@ -24,8 +24,8 @@ const probe = await page.evaluate(() => {
   };
 });
 console.log(JSON.stringify(probe));
-await page.screenshot({ path: '/downloads/r5-badge-dashboard.png', fullPage: false });
+await page.screenshot({ path: '/downloads/r6-dashboard.png', fullPage: false });
 await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
 await page.waitForTimeout(300);
-await page.screenshot({ path: '/downloads/r5-badge-dashboard-dark.png', fullPage: false });
+await page.screenshot({ path: '/downloads/r6-dashboard-dark.png', fullPage: false });
 await browser.close();

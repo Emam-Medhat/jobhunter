@@ -552,3 +552,15 @@ Still open in Phase R: loading skeletons, notification badge from real unread co
 - Verified on the real database with 3 unread rows for the admin: badge reads "3", badge background rgb(108,76,241), link points at /notifications, 0 horizontal overflow, and the dark theme keeps the same indigo badge.
 
 Next: loading skeletons, then the dashboard redesign.
+
+## Phase R6 - Dashboard (2026-12-03)
+
+- The dashboard is now a real workspace page: "Welcome back" header with Browse jobs / Applications actions, a four-card stat strip (pipeline size with how many are active, scored matches, saved jobs, unread alerts), then the existing profile / CV / analysis cards and the sections for recent applications, recommended jobs, missing skills, CV versions and analysis history.
+- New section: Recent applications, reading the user's own pipeline rows (title, company, stage chip) and linking to the job and to /applications. Empty accounts get "Nothing in the pipeline yet" instead of a blank card.
+- All counts are per-user queries: another user's applications, saved jobs and matches are never counted. Zero is shown as 0 with a plain explanation, never hidden or replaced with a placeholder.
+- Every previous test hook kept (dash-cvs, dash-analysis, dash-matches, dash-missing, dash-versions, dash-history) plus dash-profile, dash-applications and the four dash-stat-* hooks.
+- Tests: DashboardTest 4 passed (21 assertions) - own-user isolation, zero state, all sections present for an empty account, auth required. Full Pest 363 passed (1835 assertions).
+- Verified on the real database (admin account, 0 applications, 3 unread): stat strip reads 0 / 0 / 0 / 3, sections render their empty states, 0 horizontal overflow, light and dark both use the indigo palette.
+- Screenshot: /downloads/r6-dashboard.png (light), r6-dashboard-dark.png.
+
+Next in Phase R: loading skeletons, then the companies and profile pages.
