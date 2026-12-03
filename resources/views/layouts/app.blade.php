@@ -11,11 +11,12 @@
 <a class="skip-link" href="#main">{{ __('Skip to content') }}</a>
 @php
     $item = fn ($route, $label, $icon, $match = null) => ['route' => $route, 'label' => $label, 'icon' => $icon, 'match' => $match ?? $route];
+    $unreadNotifications = auth()->check() ? auth()->user()->unreadNotifications()->count() : 0;
     $main = [
-        $item('dashboard', __('Dashboard'), 'home'), $item('jobs', __('Jobs'), 'briefcase'), $item('matches', __('Recommended jobs'), 'star'), $item('saved-searches', __('Saved searches'), 'list'),
+        $item('dashboard', __('Dashboard'), 'home'), $item('jobs', __('Jobs'), 'briefcase'), $item('notifications', __('Notifications'), 'bell'), $item('matches', __('Recommended jobs'), 'star'), $item('saved-searches', __('Saved searches'), 'list'),
         $item('applications', __('Applications'), 'merge'), $item('companies', __('Companies'), 'globe', 'companies*'), $item('market', __('Market'), 'list'), $item('cvs', __('My CVs'), 'file', 'cvs*'), $item('profile', __('My profile'), 'user'),
     ];
-    $account = [$item('settings.security', __('Security'), 'lock'), $item('settings.notifications', __('Notifications'), 'star'), $item('my-plan', __('My plan'), 'star'), $item('settings.privacy', __('Privacy & data'), 'shield'), $item('settings.appearance', __('Appearance'), 'sliders'), $item('settings.api', __('API tokens'), 'key')];
+    $account = [$item('settings.security', __('Security'), 'lock'), $item('settings.notifications', __('Notification settings'), 'sliders'), $item('my-plan', __('My plan'), 'star'), $item('settings.privacy', __('Privacy & data'), 'shield'), $item('settings.appearance', __('Appearance'), 'sliders'), $item('settings.api', __('API tokens'), 'key')];
     $admin = [
         $item('admin.overview', __('Overview'), 'grid'), $item('admin.users', __('Users'), 'users'), $item('admin.sources', __('Sources'), 'globe'),
         $item('admin.credentials', __('Credentials'), 'key'), $item('admin.settings', __('System settings'), 'sliders'),
@@ -37,7 +38,7 @@
         <a href="{{ route('dashboard') }}" class="brand"><span class="logo">G</span>{{ config('app.name') }}</a>
         <nav>
             <span class="nav-label">{{ __('Main menu') }}</span>
-            @foreach($main as $i)<a href="{{ route($i['route']) }}" @class(['active' => request()->routeIs($i['match'])]) @if(request()->routeIs($i['match'])) aria-current="page"@endif><x-icon :name="$i['icon']"/>{{ $i['label'] }}</a>@endforeach
+            @foreach($main as $i)<a href="{{ route($i['route']) }}" @class(['active' => request()->routeIs($i['match'])]) @if(request()->routeIs($i['match'])) aria-current="page"@endif @if($i['route'] === 'notifications') data-testid="nav-notifications" @endif><x-icon :name="$i['icon']"/>{{ $i['label'] }}@if($i['route'] === 'notifications' && $unreadNotifications > 0)<span class="nav-badge" data-testid="nav-notifications-badge">{{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}</span>@endif</a>@endforeach
             <span class="nav-label">{{ __('Account') }}</span>
             @foreach($account as $i)<a href="{{ route($i['route']) }}" @class(['active' => request()->routeIs($i['match'])]) @if(request()->routeIs($i['match'])) aria-current="page"@endif><x-icon :name="$i['icon']"/>{{ $i['label'] }}</a>@endforeach
             @if(auth()->user()->isStaff())

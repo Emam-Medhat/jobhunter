@@ -251,7 +251,8 @@ body.guest{display:grid;place-items:center;min-height:100vh;padding:1.5rem;backg
 @media (max-width:900px){.hero-art{display:none}.hero{padding:1.1rem}.top-search{margin-bottom:.7rem}}
 
 /* ---------- P1 follow-up: pinned sidebar footer ---------- */
-.sidebar-foot{margin-top:auto;position:sticky;bottom:0;display:flex;flex-direction:column;gap:.5rem;background:linear-gradient(180deg,transparent,var(--side) 28%);padding-top:.6rem}
+.sidebar-foot{margin-top:auto;position:sticky;bottom:0;display:flex;flex-direction:column;gap:.5rem;background:var(--side);box-shadow:0 -14px 18px -10px rgba(6,6,20,.55);padding-top:.6rem}
+.sidebar nav{padding-bottom:1.2rem}
 
 /* ---------- P1: job detail ---------- */
 .crumb{margin:0 0 .6rem;font-size:.9rem}
@@ -351,3 +352,7 @@ body.landing-body{background:radial-gradient(90% 60% at 8% -10%,#EFEAFF 0,transp
 }
 @media (max-width:900px){.landing-hero{grid-template-columns:1fr;padding-top:1.2rem}.landing-hero-art{display:none}.landing-grid-3,.landing-jobs{grid-template-columns:1fr 1fr}.landing-nav nav{display:none}.landing-cta{flex-direction:column;align-items:flex-start}}
 @media (max-width:600px){.landing{padding:1rem .95rem 2rem}.landing-grid-3,.landing-jobs{grid-template-columns:1fr}.landing-search{border-radius:14px;flex-wrap:wrap}.landing-search .btn{width:100%}.landing-nav{gap:.6rem}.landing-nav .brand{font-size:.95rem;white-space:nowrap}.landing-nav-actions{margin-left:auto}.landing-nav-actions .btn{padding:.5rem .85rem;font-size:.85rem}.landing-nav-actions .btn.secondary{display:none}}
+
+/* ---------- P3: sidebar notification badge ---------- */
+.nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:.68rem;font-weight:750;line-height:1.6;border-radius:999px;padding:0 .42rem;min-width:1.35rem;text-align:center}
+.sidebar nav a.active .nav-badge{background:#fff;color:var(--accent)}

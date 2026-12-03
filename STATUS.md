@@ -542,3 +542,13 @@ Still open in Phase R: loading skeletons, notification badge from real unread co
 - Screenshots: /downloads/r4-landing-light.png, r4-landing-light-full.png, r4-landing-dark.png, r4-landing-mobile.png.
 
 Still open in Phase R: loading skeletons, notification badge from real unread counts, then dashboard, companies and profile pages.
+
+## Phase R5 - Real notification badge (2026-12-03)
+
+- The sidebar has a Notifications link with a badge showing the signed-in user's real unread count (`unreadNotifications()->count()`), capped at 99+. No badge when nothing is unread, and another user's notifications never count towards it.
+- The old "Notifications" account item (which was the notification *settings* page) is relabelled "Notification settings" so two different pages no longer share one name.
+- Sidebar footer fix: the pinned plan/user block now has a solid background and a top shadow, so scrolled nav content no longer shows through it.
+- Tests: NotificationBadgeTest 4 passed (15 assertions). Full Pest 359 passed (1814 assertions).
+- Verified on the real database with 3 unread rows for the admin: badge reads "3", badge background rgb(108,76,241), link points at /notifications, 0 horizontal overflow, and the dark theme keeps the same indigo badge.
+
+Next: loading skeletons, then the dashboard redesign.
