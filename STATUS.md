@@ -484,3 +484,16 @@ Real verification (not a mock):
 - The dev database `jobhunter` was not touched (the dump path still applies); `jobhunter_fresh` is kept as the verified empty-then-imported example and can be dropped at any time.
 
 Limits, stated plainly: the 8 boards are the first eight approved rows; the full list is 24. Scheduled discovery is still off until an admin enables a source. USAJOBS, Jooble, Adzuna and EURES are still blocked exactly as before (keys / provider approval). SMTP, cron and the queue worker remain his action items, and none of them is needed for this import.
+
+## Phase R1 - Design system foundation (2026-12-03, in progress)
+
+The user supplied a reference design (Telegram 55477727) and made the indigo palette the system-wide direction (55480376): dark navy sidebar, indigo primary, soft lavender surfaces, green/amber/red state accents.
+
+Done in this slice:
+- `public/css/app.css` rewritten as a token system: every colour, radius, shadow, ring and motion value is a CSS variable; light + dark + system themes; RTL adjustments; reduced-motion block; entrance motion only when the OS allows it.
+- Palette extracted from the reference: sidebar #13132F / #1E1E45, primary #6C4CF1, primary hover #5836DE, lavender surface #EEE9FF, page #F6F6FC, ink #15182E, muted #6B7089, line #E6E6F2; state green/amber/red kept semantic. Dark theme uses indigo #8C74FF on #0C0C1A.
+- Component polish across existing class names (sidebar, cards, buttons, chips, tabs, filters, tables, pagination, job cards with a hover lift and a gradient edge), so every page inherits the new system without markup rewrites.
+- Real bug found and fixed while checking the Jobs page: the save-search `<form>` was never closed, so the job grid and everything below rendered inside that grid form. That is why the empty state and job cards looked broken in earlier screenshots.
+- Verified: Jobs page with 639 real jobs at 0 horizontal overflow in light, dark, RTL and 390px mobile.
+
+Still to do in Phase R (next slices): hero header + real SVG illustration, top search bar with Ctrl+K, stat cards from real counts only (hidden when the data is absent), functional "Run Import" button for super admins, sidebar "Upgrade to Premium" card, notification badge from real unread counts, one open-license icon set, then the same treatment on landing, job detail, dashboard, companies and profile.

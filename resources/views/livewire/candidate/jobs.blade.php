@@ -49,7 +49,8 @@
         <button type="submit" data-testid="save-search-submit">{{ __('Save search') }}</button>
         @if($saveMessage)<p role="status" class="muted" data-testid="save-search-message" style="align-self:center;margin:0">{{ $saveMessage }}</p>@endif
         @error('saveName')<p role="alert" class="muted" style="align-self:center;margin:0">{{ $message }}</p>@enderror
-    
+    </form>
+
     <p class="muted" data-testid="result-count">{{ $jobs->total() }} {{ \Illuminate\Support\Str::plural('job', $jobs->total()) }}</p>
     <p class="muted"><small>Country, city and level are inferred from the posting text when the source does not provide them. Salary filters only match jobs that state a salary. "Gulf &amp; Egypt Only" keeps jobs whose location is in one of the seven countries. Combined with Remote only, it shows only jobs whose description explicitly says candidates in those countries may do the remote work. A remote label such as "Remote - UAE" alone is not enough. The sources have no eligibility field, so this is read from the text and is not confirmed by the employer: always check the original posting.</small></p>
     @if($jobs->count())<div class="job-grid">@endif
