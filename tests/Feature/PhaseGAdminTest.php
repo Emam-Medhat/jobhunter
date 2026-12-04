@@ -53,7 +53,7 @@ it('scheduler monitor lists the registered schedule and real recorded runs', fun
     Livewire::actingAs(makeUser('candidate'))->test(SchedulerMonitor::class)->assertStatus(403);
     Livewire::actingAs($admin)->test(SchedulerMonitor::class)
         ->assertSee('sources:dispatch')->assertSee('every 30 seconds')   // registered, from the real console routes
-        ->assertSee('jobs:expire')->assertSee('finished')->assertSee('87 ms');
+        ->assertSee('jobs:expire')->assertSee('Finished')->assertSee('87 ms');
 });
 
 it('scheduler monitor warns when no run was ever recorded', function () {
@@ -98,5 +98,5 @@ it('usage page reports real aggregates', function () {
 it('AI usage page shows last-call provider health', function () {
     DB::table('ai_usage_logs')->insert(['feature' => 'check', 'provider' => 'gemini', 'outcome' => 'failed', 'error_kind' => 'rate_limited', 'attempt' => 1, 'fallback' => false, 'latency_ms' => 120, 'created_at' => now()]);
     Livewire::actingAs(makeUser('super_admin'))->test(\App\Livewire\Admin\AiUsage::class)
-        ->assertSee('Provider health')->assertSee('gemini')->assertSee('rate_limited');
+        ->assertSee('Provider health')->assertSee('gemini')->assertSee('Rate limited');
 });

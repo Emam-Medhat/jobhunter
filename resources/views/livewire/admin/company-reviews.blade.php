@@ -6,7 +6,7 @@
     <div data-testid="review-list">
     @forelse($pending as $r)
         <section class="card" style="margin-bottom:12px">
-            <h2 style="margin-top:0">{{ $r->company->name }} <span class="badge">{{ $r->source === 'wikidata' ? 'Wikidata' : 'GLEIF' }}</span></h2>
+            <h2 style="margin-top:0">{{ $r->company->name }} <span class="badge">{{ \App\Support\Labels::label('review_source', $r->source) }}</span></h2>
             <p class="muted">{{ $r->reason }}</p>
             <table>
                 <thead><tr><th>{{ __('Entity') }}</th><th>{{ __('What the source says') }}</th><th></th></tr></thead>
@@ -35,7 +35,7 @@
     @if($done->isNotEmpty())
         <h2>{{ __('Recently resolved') }}</h2>
         <ul>
-            @foreach($done as $r)<li class="muted">{{ $r->company->name }} ({{ $r->source }}): {{ $r->status }} {{ \App\Support\Dates::format($r->resolved_at) }}</li>@endforeach
+            @foreach($done as $r)<li class="muted">{{ $r->company->name }} ({{ \App\Support\Labels::label('review_source', $r->source) }}): {{ \App\Support\Labels::label('review', $r->status) }} {{ \App\Support\Dates::format($r->resolved_at) }}</li>@endforeach
         </ul>
     @endif
 </div>

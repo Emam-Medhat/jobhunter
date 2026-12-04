@@ -29,7 +29,7 @@
         @forelse($decided as $r)
             <p wire:key="decided-{{ $r->id }}" data-testid="decided-{{ $r->id }}">
                 <strong>{{ $r->company?->name }}</strong>
-                <span class="muted">{{ $r->status }} &middot; {{ $r->reviewer?->name }} &middot; {{ $r->reviewed_at?->format('Y-m-d') }}</span>
+                <span class="muted">{{ \App\Support\Labels::label('verification', $r->status) }} &middot; {{ $r->reviewer?->name }} &middot; {{ $r->reviewed_at?->format('Y-m-d') }}</span>
                 @if($r->admin_note) <span class="muted">&ldquo;{{ $r->admin_note }}&rdquo;</span>@endif
             </p>
         @empty

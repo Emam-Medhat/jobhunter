@@ -26,7 +26,7 @@
         <article class="card" wire:key="report-{{ $r->id }}" data-testid="report-{{ $r->id }}" style="margin-bottom:10px">
             <p>
                 <strong>{{ ucfirst($r->type) }} #{{ $r->target_id }}</strong>
-                <span class="badge">{{ $r->status }}</span>
+                <span class="badge">{{ \App\Support\Labels::label('report', $r->status) }}</span>
                 <span class="muted">&middot; {{ __('reported by') }} {{ $r->reporter?->name ?? __('a deleted user') }} &middot; {{ \App\Support\Dates::format($r->created_at) }}</span>
             </p>
             <p class="muted" data-testid="report-reason">{{ $r->reason }}</p>

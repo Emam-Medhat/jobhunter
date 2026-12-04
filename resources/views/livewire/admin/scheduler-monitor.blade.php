@@ -12,7 +12,7 @@
                 <td><code>{{ $r['command'] }}</code></td>
                 <td>{{ $r['cadence'] }}</td>
                 <td>{{ $r['last']?->finished_at?->toDateTimeString() ?? 'never recorded' }}</td>
-                <td>{{ $r['last']?->status ?? '-' }}</td>
+                <td>{{ $r['last'] ? \App\Support\Labels::label('scheduler', $r['last']->status) : '-' }}</td>
                 <td>{{ $r['failures_7d'] }}</td>
             </tr>
         @endforeach
@@ -23,7 +23,7 @@
         <h2 style="margin-top:0">{{ __('Recent recorded runs') }}</h2>
         <table class="table"><thead><tr><th>{{ __('When') }}</th><th>{{ __('Command') }}</th><th>{{ __('Status') }}</th><th>{{ __('Duration') }}</th><th>{{ __('Error') }}</th></tr></thead><tbody>
         @forelse($recent as $r)
-            <tr><td>{{ $r->finished_at?->toDateTimeString() }}</td><td><code>{{ $r->command }}</code></td><td>{{ $r->status }}</td>
+            <tr><td>{{ $r->finished_at?->toDateTimeString() }}</td><td><code>{{ $r->command }}</code></td><td>{{ \App\Support\Labels::label('scheduler', $r->status) }}</td>
                 <td>{{ $r->duration_ms !== null ? $r->duration_ms.' ms' : '-' }}</td><td class="muted">{{ $r->error }}</td></tr>
         @empty
             <tr><td colspan="5" class="muted">{{ __('Nothing recorded yet.') }}</td></tr>

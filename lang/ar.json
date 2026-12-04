@@ -1472,5 +1472,19 @@
   "Published with :count attachment. It is on your company page now.|Published with :count attachments. It is on your company page now.": "نُشر بدون مرفقات. أصبح على صفحة شركتك الآن.|نُشر مع مرفق واحد. أصبح على صفحة شركتك الآن.|نُشر مع مرفقين. أصبح على صفحة شركتك الآن.|نُشر مع :count مرفقات. أصبح على صفحة شركتك الآن.|نُشر مع :count مرفقاً. أصبح على صفحة شركتك الآن.|نُشر مع :count مرفق. أصبح على صفحة شركتك الآن.",
   "It expires in :count minute and works once.|It expires in :count minutes and works once.": "ينتهي فوراً ويعمل مرة واحدة.|ينتهي خلال دقيقة ويعمل مرة واحدة.|ينتهي خلال دقيقتين ويعمل مرة واحدة.|ينتهي خلال :count دقائق ويعمل مرة واحدة.|ينتهي خلال :count دقيقة ويعمل مرة واحدة.|ينتهي خلال :count دقيقة ويعمل مرة واحدة.",
   "See all :count job|See all :count jobs": "عرض كل الوظائف (:count)|عرض كل الوظائف (:count)|عرض كل الوظائف (:count)|عرض كل الوظائف (:count)|عرض كل الوظائف (:count)|عرض كل الوظائف (:count)",
-  "Imported :count real job from Remote OK and Remotive. For the company boards run php artisan jobs:first-import --boards=24 in the terminal.|Imported :count real jobs from Remote OK and Remotive. For the company boards run php artisan jobs:first-import --boards=24 in the terminal.": "لم تُستورد أي وظيفة حقيقية من Remote OK وRemotive. للوحات الشركات شغّل php artisan jobs:first-import --boards=24 في الطرفية.|استُوردت وظيفة حقيقية واحدة من Remote OK وRemotive. للوحات الشركات شغّل php artisan jobs:first-import --boards=24 في الطرفية.|استُوردت وظيفتان حقيقيتان من Remote OK وRemotive. للوحات الشركات شغّل php artisan jobs:first-import --boards=24 في الطرفية.|استُوردت :count وظائف حقيقية من Remote OK وRemotive. للوحات الشركات شغّل php artisan jobs:first-import --boards=24 في الطرفية.|استُوردت :count وظيفة حقيقية من Remote OK وRemotive. للوحات الشركات شغّل php artisan jobs:first-import --boards=24 في الطرفية.|استُوردت :count وظيفة حقيقية من Remote OK وRemotive. للوحات الشركات شغّل php artisan jobs:first-import --boards=24 في الطرفية."
+  "Imported :count real job from Remote OK and Remotive. For the company boards run php artisan jobs:first-import --boards=24 in the terminal.|Imported :count real jobs from Remote OK and Remotive. For the company boards run php artisan jobs:first-import --boards=24 in the terminal.": "لم تُستورد أي وظيفة حقيقية من Remote OK وRemotive. للوحات الشركات شغّل php artisan jobs:first-import --boards=24 في الطرفية.|استُوردت وظيفة حقيقية واحدة من Remote OK وRemotive. للوحات الشركات شغّل php artisan jobs:first-import --boards=24 في الطرفية.|استُوردت وظيفتان حقيقيتان من Remote OK وRemotive. للوحات الشركات شغّل php artisan jobs:first-import --boards=24 في الطرفية.|استُوردت :count وظائف حقيقية من Remote OK وRemotive. للوحات الشركات شغّل php artisan jobs:first-import --boards=24 في الطرفية.|استُوردت :count وظيفة حقيقية من Remote OK وRemotive. للوحات الشركات شغّل php artisan jobs:first-import --boards=24 في الطرفية.|استُوردت :count وظيفة حقيقية من Remote OK وRemotive. للوحات الشركات شغّل php artisan jobs:first-import --boards=24 في الطرفية.",
+  "Canceled": "ملغى",
+  "Paid": "مدفوعة",
+  "Pending": "قيد الانتظار",
+  "Approved": "موافَق عليه",
+  "Finished": "اكتمل",
+  "Skipped": "تم تخطيه",
+  "Running": "قيد التشغيل",
+  "Resolved": "تمت المعالجة",
+  "Needs review": "يحتاج مراجعة",
+  "Enriched": "تم إثراؤه",
+  "Not configured": "غير مهيأ",
+  "Temporary error": "خطأ مؤقت",
+  "Permanent error": "خطأ دائم",
+  "Invalid output": "مخرجات غير صالحة"
 }

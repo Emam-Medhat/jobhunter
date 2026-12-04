@@ -82,5 +82,5 @@ it('AI usage page is staff only and shows totals, failures and "not priced"', fu
         ['feature' => 'cv_analysis', 'provider' => 'openai', 'model' => 'm', 'outcome' => 'failed', 'error_kind' => 'transient', 'attempt' => 1, 'fallback' => 0, 'tokens_in' => null, 'tokens_out' => null, 'latency_ms' => 200, 'est_cost_usd' => null, 'created_at' => now()],
     ]);
     Livewire::actingAs(makeUser('candidate'))->test(\App\Livewire\Admin\AiUsage::class)->assertForbidden();
-    Livewire::actingAs(makeUser('super_admin'))->test(\App\Livewire\Admin\AiUsage::class)->assertOk()->assertSee('not priced')->assertSee('transient x 1')->assertSee('500 ms');
+    Livewire::actingAs(makeUser('super_admin'))->test(\App\Livewire\Admin\AiUsage::class)->assertOk()->assertSee('not priced')->assertSee('Temporary error x 1')->assertSee('500 ms');
 });

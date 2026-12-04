@@ -95,7 +95,7 @@
         @forelse($applications as $a)
             <p wire:key="app-{{ $a->id }}">
                 <strong>{{ $a->title }}</strong>
-                <span class="muted">{{ $a->company_name }} &middot; {{ $a->stage }} &middot; {{ $a->applied_at?->format('Y-m-d') ?? __('not applied') }}</span>
+                <span class="muted">{{ $a->company_name }} &middot; {{ \App\Support\Labels::stage($a->stage) }} &middot; {{ $a->applied_at?->format('Y-m-d') ?? __('not applied') }}</span>
             </p>
         @empty
             <p class="muted">{{ __('No applications.') }}</p>

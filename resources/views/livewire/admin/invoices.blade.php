@@ -19,7 +19,7 @@
         @forelse($invoices as $i)
             <tr><td><code>{{ $i->number }}</code></td><td>{{ \App\Services\Admin\StaffDataAccess::maskEmail($i->user?->email) }}</td><td>{{ __($i->subscription?->plan?->name ?? '') }}</td>
                 <td>{{ $i->amount_cents === null ? 'not set' : number_format($i->amount_cents / 100, 2).' '.$i->currency }}</td>
-                <td>{{ $i->status }}</td><td><bdi dir="ltr">{{ $i->issued_at->toDateString() }}</bdi></td>
+                <td>{{ \App\Support\Labels::label('invoice', $i->status) }}</td><td><bdi dir="ltr">{{ $i->issued_at->toDateString() }}</bdi></td>
                 <td>@if($i->status === 'open')
                     <button type="button" wire:click="markPaid({{ $i->id }})" data-testid="paid-{{ $i->id }}">{{ __('Mark paid') }}</button>
                     <button type="button" wire:click="void({{ $i->id }})" class="muted" data-testid="void-{{ $i->id }}">{{ __('Void') }}</button>
