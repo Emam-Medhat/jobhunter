@@ -1359,3 +1359,6 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - Walked on throwaway accounts: wrong and right password change, email sign-in codes on and off, 2FA setup (wrong code rejected, right code enables and shows 10 recovery codes once), sign-in with authenticator code, with a recovery code, the same recovery code refused, turn off 2FA (wrong then right password), data export (no password hash in it), API token create, use (200), revoke (401 after), delete account (wrong password refused, right password deletes, sign-in then refused).
 - Fixed: the turn-off-2FA form shared a field with change password (typing one filled the other); security messages were not translated.
 - Suite: 742 passed.
+
+## WALK4: employer link back for everyone, Arabic review list
+- Employer link shown to every account, labelled "Hire on this site"; dashboard query budget back to 24. design/arabic-unreviewed.md started.
