@@ -91,7 +91,7 @@ class MatchEngine
     {
         $parts = [];
         foreach (Weights::LABELS as $k => $label) {
-            $parts[] = $label.': '.($comp[$k] === null ? __('not enough data') : $comp[$k].'%');
+            $parts[] = __($label).': '.($comp[$k] === null ? __('not enough data') : $comp[$k].'%');
         }
         $skillsLine = $comp['skills'] === null ? __('The posting names no skills we recognise, so skills did not affect the score.') : count($matching).' '.__('of').' '.(count($matching) + count($missing)).' '.__('skills the job mentions are in your profile.');
 

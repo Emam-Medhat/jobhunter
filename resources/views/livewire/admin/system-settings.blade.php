@@ -23,7 +23,7 @@
             <label class="inline"><input type="checkbox" wire:model="creditsOn" aria-label="{{ __('Use AI credits') }}"> {{ __('Use internal AI credits (off: nothing is charged or limited by credits)') }}</label>
             <p class="muted">{{ __('Credits are an internal balance, not money. A request is charged only after a valid answer is saved: failed requests cost nothing.') }}</p>
             @foreach(\App\Services\Ai\AiCredits::FEATURES as $f => $d)
-                <label>{{ \App\Services\Ai\Features\AiFeatures::LABELS[$f] }} {{ __('costs') }} <input type="number" min="0" max="1000" wire:model="creditCosts.{{ $f }}" aria-label="Credits {{ $f }}"> {{ __('credits') }}</label>
+                <label>{{ __(\App\Services\Ai\Features\AiFeatures::LABELS[$f]) }} {{ __('costs') }} <input type="number" min="0" max="1000" wire:model="creditCosts.{{ $f }}" aria-label="Credits {{ $f }}"> {{ __('credits') }}</label>
             @endforeach
             <label>{{ __('AI analyses per user per day') }} <input type="number" min="0" max="100" wire:model="dailyLimit" aria-label="{{ __('Daily limit') }}"></label>
             @error('models.*')<p class="error">{{ $message }}</p>@enderror
@@ -31,7 +31,7 @@
         <fieldset><legend>{{ __('Job match weights') }}</legend>
             <p class="muted">{{ __('Relative importance of each criterion (0 to 100). Criteria without data for a job are skipped. Each user\'s matches are recalculated in the background the next time they open Recommended jobs.') }}</p>
             @foreach(\App\Services\Matching\Weights::LABELS as $k => $label)
-                <label>{{ $label }} <input type="number" min="0" max="100" step="1" wire:model="weights.{{ $k }}" aria-label="Weight {{ $label }}"></label>
+                <label>{{ __($label) }} <input type="number" min="0" max="100" step="1" wire:model="weights.{{ $k }}" aria-label="{{ __('Weight') }} {{ __($label) }}"></label>
             @endforeach
             @error('weights')<p class="error">{{ $message }}</p>@enderror @error('weights.*')<p class="error">{{ $message }}</p>@enderror
         </fieldset>

@@ -13,11 +13,11 @@
     <div class="card"><h2>{{ __('Recent requests') }}</h2>
         @forelse($recent as $r)<p>{{ $r->created_at }} · {{ $r->feature }} · {{ $r->provider }} · {{ $r->outcome }}@if($r->error_kind) ({{ $r->error_kind }})@endif @if($r->fallback){{ __('· fallback') }} @endif· {{ $r->latency_ms }} {{ __('ms') }}</p>@empty<p class="muted">{{ __('None.') }}</p>@endforelse</div>
     <div class="card" data-testid="ai-features"><h2>{{ __('Features (30 days)') }}</h2>
-        @forelse($results as $r)<p>{{ \App\Services\Ai\Features\AiFeatures::LABELS[$r->feature] ?? $r->feature }}: {{ $r->n }} {{ __('requests,') }} {{ $r->ok }} {{ __('ok,') }} {{ $r->failed }} {{ __('failed,') }} {{ $r->credits }} {{ __('credits charged') }}</p>@empty<p class="muted">{{ __('None.') }}</p>@endforelse</div>
+        @forelse($results as $r)<p>{{ __(\App\Services\Ai\Features\AiFeatures::LABELS[$r->feature] ?? $r->feature) }}: {{ $r->n }} {{ __('requests,') }} {{ $r->ok }} {{ __('ok,') }} {{ $r->failed }} {{ __('failed,') }} {{ $r->credits }} {{ __('credits charged') }}</p>@empty<p class="muted">{{ __('None.') }}</p>@endforelse</div>
     <div class="card" data-testid="ai-credits"><h2>{{ __('AI credits') }}</h2>
         <p class="muted">{{ __('Internal balance, not money. Enter a negative number to remove credits.') }}</p>
         @if($message)<p role="status" class="ok">{{ $message }}</p>@endif
         <form wire:submit="grant"><label>{{ __('User email') }} <input type="email" wire:model="grantEmail" aria-label="{{ __('User email') }}"></label> <label>{{ __('Credits') }} <input type="number" wire:model="grantAmount" aria-label="{{ __('Credits') }}"></label> <button type="submit">{{ __('Apply') }}</button>
         @error('grantEmail')<p class="error">{{ $message }}</p>@enderror @error('grantAmount')<p class="error">{{ $message }}</p>@enderror</form>
-        @foreach($credits as $c)<p>{{ $c->created_at }} · {{ $c->email }} · {{ $c->delta > 0 ? '+' : '' }}{{ $c->delta }} → {{ $c->balance_after }} · {{ $c->reason }}</p>@endforeach</div>
+        @foreach($credits as $c)<p>{{ $c->created_at }} · {{ $c->email }} · {{ $c->delta > 0 ? '+' : '' }}{{ $c->delta }} <span class="arrow" aria-hidden="true">&rarr;</span> {{ $c->balance_after }} · {{ $c->reason }}</p>@endforeach</div>
 </div>

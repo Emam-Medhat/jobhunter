@@ -6,7 +6,7 @@
         <table class="table kv"><tbody>
             <tr><td>{{ __('Monthly AI credits') }}</td><td>{{ $plan->monthly_ai_credits }} <span class="muted">{{ __('(trial credits - not real money)') }}</span></td></tr>
             <tr><td>{{ __('Max CVs') }}</td><td>{{ $plan->max_cvs }}</td></tr>
-            <tr><td>{{ __('AI features included') }}</td><td>{{ $plan->features === null ? __('all') : collect($plan->features)->map(fn ($f) => $features[$f] ?? $f)->implode(', ') }}</td></tr>
+            <tr><td>{{ __('AI features included') }}</td><td>{{ $plan->features === null ? __('all') : collect($plan->features)->map(fn ($f) => __($features[$f] ?? $f))->implode(', ') }}</td></tr>
             @if($subscription)<tr><td>{{ __('Period') }}</td><td><bdi dir="ltr">{{ $subscription->starts_at->toDateString() }}</bdi> {{ __('to') }} <bdi dir="ltr">{{ $subscription->ends_at?->toDateString() ?? __('open-ended') }}</bdi></td></tr>@endif
             @if($credits !== null)<tr><td>{{ __('Credit balance') }}</td><td>{{ $credits }} <span class="muted">{{ __('trial credits') }}</span></td></tr>@endif
             <tr><td>{{ __('Price') }}</td><td class="muted">{{ __('Prices are not decided yet; nothing is charged.') }}</td></tr>
@@ -22,7 +22,7 @@
                 <td data-label="{{ __('Plan') }}">{{ $p->name }} @if($p->id === $plan->id)<span class="badge">{{ __('current') }}</span>@endif</td>
                 <td data-label="{{ __('Monthly AI credits') }}">{{ $p->monthly_ai_credits }}</td>
                 <td data-label="{{ __('Max CVs') }}">{{ $p->max_cvs }}</td>
-                <td data-label="{{ __('AI features') }}">{{ $p->features === null ? __('all') : collect($p->features)->map(fn ($f) => $features[$f] ?? $f)->implode(', ') }}</td>
+                <td data-label="{{ __('AI features') }}">{{ $p->features === null ? __('all') : collect($p->features)->map(fn ($f) => __($features[$f] ?? $f))->implode(', ') }}</td>
                 <td class="muted" data-label="{{ __('Price') }}">{{ __('not set') }}</td>
             </tr>
         @endforeach

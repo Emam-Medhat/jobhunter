@@ -40,7 +40,7 @@
 
         <div class="cols">
             <section class="card" data-testid="employer-jobs">
-                <div class="card-head"><h2>{{ __('Your postings') }}</h2><a href="{{ route('employer.jobs') }}">{{ __('Manage') }} &rarr;</a></div>
+                <div class="card-head"><h2>{{ __('Your postings') }}</h2><a href="{{ route('employer.jobs') }}">{{ __('Manage') }} <span class="arrow" aria-hidden="true">&rarr;</span></a></div>
                 @forelse($jobs as $j)
                     <div class="dash-app">
                         <div><a href="{{ route('jobs.show', $j) }}">{{ $j->title }}</a><small class="muted">{{ $j->location ?: __('No location') }} &middot; {{ $j->workplace_type }}</small></div>
@@ -51,7 +51,7 @@
                 @endforelse
             </section>
             <section class="card" data-testid="employer-applicants">
-                <div class="card-head"><h2>{{ __('Recent candidates') }}</h2><a href="{{ route('employer.applicants') }}">{{ __('See all') }} &rarr;</a></div>
+                <div class="card-head"><h2>{{ __('Recent candidates') }}</h2><a href="{{ route('employer.applicants') }}">{{ __('See all') }} <span class="arrow" aria-hidden="true">&rarr;</span></a></div>
                 @forelse($applications as $a)
                     <div class="dash-app">
                         <div><strong>{{ $a->title ?: $a->job?->title }}</strong><small class="muted">{{ __(\App\Models\Application::STAGES[$a->stage] ?? $a->stage) }}</small></div>

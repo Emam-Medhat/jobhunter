@@ -11,7 +11,7 @@ const login = async (page, email) => {
 };
 const pages = {
   candidate: ['/dashboard', '/jobs', '/plan', '/applications', '/feed', '/notifications', '/profile'],
-  admin: ['/admin', '/admin/users', '/admin/job-intelligence', '/admin/verifications', '/admin/moderation', '/admin/plans'],
+  admin: ['/admin', '/admin/users', '/admin/job-intelligence', '/admin/verifications', '/admin/moderation', '/admin/plans', '/employer', '/employer/jobs', '/employer/company', '/employer/candidates'],
 };
 const accounts = { candidate: 'e2e-candidate@example.test', admin: 'e2e-admin@example.test' };
 const only = (process.env.PAGES || '').split(',').filter(Boolean);

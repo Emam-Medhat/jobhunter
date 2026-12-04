@@ -22,7 +22,10 @@
             @endif
         </section>
         @endif
-        <p data-testid="match-count">{{ trans_choice(':count match|:count matches', $rows->total(), ['count' => $rows->total()]) }}</p>
+        @if($status !== 'computing')
+            <p data-testid="match-count">{{ trans_choice(':count match|:count matches', $rows->total(), ['count' => $rows->total()]) }}</p>
+            @if($rows->total() === 0)<p class="muted" data-testid="matches-empty">{{ __('No jobs reach this score yet. Lower the minimum score, or add skills and a default CV so more jobs can be compared.') }}</p>@endif
+        @endif
         <div class="job-grid">
         @foreach($rows as $m)
             <article data-match="{{ $m->job_id }}">

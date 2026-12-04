@@ -67,7 +67,7 @@
                 <div class="lcp-line w55"></div>
                 <div class="lcp-meta"><span class="lcp-pill"></span><span class="lcp-pill"></span></div>
                 <div class="lcp-actions"><span class="lcp-btn"></span><span class="lcp-btn ghost"></span></div>
-                <div class="lcp-note">{{ __('Original posting') }} &rarr;</div>
+                <div class="lcp-note">{{ __('Original posting') }} <span class="arrow" aria-hidden="true">&rarr;</span></div>
             </div>
         </div>
     </section>
@@ -97,7 +97,7 @@
         <section class="landing-section" id="latest">
             <div class="landing-section-head">
                 <h2>{{ __('Recently published') }}</h2>
-                <a href="{{ route('jobs') }}">{{ __('See all jobs') }} &rarr;</a>
+                <a href="{{ route('jobs') }}">{{ __('See all jobs') }} <span class="arrow" aria-hidden="true">&rarr;</span></a>
             </div>
             <div class="landing-jobs">
                 @foreach($latest as $job)

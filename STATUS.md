@@ -1033,3 +1033,11 @@ Honest limits: the reason is shown to the account holder at sign-in, so it must 
 - Mobile touch: buttons, selects and inputs are at least 44px tall, buttons 44px wide, table links and card titles have 44px hit area, hidden "Ctrl + K" hint on small screens (it overlapped the search placeholder), checkboxes 22px.
 - Remaining under 44px by measurement: inline text links in running text (dashboard) and 22px checkboxes inside their label rows.
 - Tests: 572 passed (2703 assertions).
+
+## QA3 - Checkboxes, contrast, arrows, empty states (Arabic)
+- Checkboxes: custom hollow box (border, white fill) with a tick when on; unchecked no longer looks checked. Applies to every checkbox except the hidden menu toggle.
+- Contrast measured numerically with `e2e/qa-contrast.e2e.mjs` (WCAG ratio per text node, Arabic, 22 pages, staff, employer and candidate): failures were muted text on tinted backgrounds (4.17), green badge (4.27), eyebrow label (4.50 rounded). Darkened `--muted`, `--ok`, eyebrow colour and avatar gradient start (white on #7456F0 = 4.85:1). Remaining three flags are white text on gradient avatars, measured against a transparent background by the script (false positive; real ratio 4.85 to 6.89).
+- Arrows: decorative arrows mirror in RTL.
+- Feature and match-criteria labels (AI ATS review etc.) now translated.
+- Matches empty state: no more "0 matches" under "Calculating"; after calculation with zero results an explanation shows.
+- Tests: 572 passed (2703 assertions).

@@ -66,7 +66,7 @@
                     @if($c->discovery_source)<span class="chip">{{ __('discovered via :source', ['source' => ['wikidata' => 'Wikidata', 'gleif' => 'GLEIF', 'companies_house' => 'Companies House', 'sec_edgar' => 'SEC EDGAR'][$c->discovery_source] ?? $c->discovery_source]) }}</span>@endif
                 </div>
                 <div class="co-links">
-                    <a href="{{ route('companies.show', $c) }}">{{ __('Open company') }} &rarr;</a>
+                    <a href="{{ route('companies.show', $c) }}">{{ __('Open company') }} <span class="arrow" aria-hidden="true">&rarr;</span></a>
                     @if($c->website)<a href="{{ $c->website }}" target="_blank" rel="noopener noreferrer nofollow">{{ __('Website') }}</a>@endif
                     @if($c->careers_url)<a href="{{ $c->careers_url }}" target="_blank" rel="noopener noreferrer nofollow">{{ __('Careers') }}</a>@endif
                 </div>

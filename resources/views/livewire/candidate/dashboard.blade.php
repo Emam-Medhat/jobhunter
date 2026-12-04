@@ -67,7 +67,7 @@
 
     <div class="cols">
     <section class="card" data-testid="dash-applications">
-        <div class="card-head"><h2>{{ __('Recent applications') }}</h2><a href="{{ route('applications') }}">{{ __('Open pipeline') }} &rarr;</a></div>
+        <div class="card-head"><h2>{{ __('Recent applications') }}</h2><a href="{{ route('applications') }}">{{ __('Open pipeline') }} <span class="arrow" aria-hidden="true">&rarr;</span></a></div>
         @forelse($applications as $app)
             <div class="dash-app">
                 <div>
@@ -80,7 +80,7 @@
             <p class="muted">{{ __('Nothing in the pipeline yet. When you find a role, track it from the job page.') }}</p>
         @endforelse
     </section>
-    <section class="card" data-testid="dash-matches"><div class="card-head"><h2>{{ __('Recommended jobs') }}</h2>@if($matches->isNotEmpty())<a href="{{ route('matches') }}">{{ __('See all') }} &rarr;</a>@endif</div>
+    <section class="card" data-testid="dash-matches"><div class="card-head"><h2>{{ __('Recommended jobs') }}</h2>@if($matches->isNotEmpty())<a href="{{ route('matches') }}">{{ __('See all') }} <span class="arrow" aria-hidden="true">&rarr;</span></a>@endif</div>
         @forelse($matches as $m)<p><a href="{{ route('jobs.show', $m->job_id) }}">{{ $m->job->title }}</a> &middot; {{ $m->job->company_name }} &middot; <strong>{{ $m->score }}%</strong></p>
         @empty<p class="muted">{{ __('No match scores yet. Upload a CV or complete your profile, then open') }} <a href="{{ route('matches') }}">{{ __('Recommended jobs') }}</a>.</p>@endforelse
     </section>
