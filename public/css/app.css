@@ -700,3 +700,6 @@ h1,h2,h3{overflow-wrap:anywhere}
 
 /* 2FA follow-up: on phones the language switch sits above the brand on sign-in pages instead of covering it */
 @media (max-width:520px){.guest .auth-card{display:flex;flex-direction:column}.guest .auth-lang{position:static;order:-1;align-self:flex-end;margin-bottom:.5rem}}
+
+/* dates and numbers isolated left-to-right must not break at their hyphens */
+bdi[dir=ltr]{white-space:nowrap}

@@ -118,7 +118,7 @@
                 <strong>{{ match ($d->action) { 'admin.user_suspended' => __('Suspended'), 'admin.user_reinstated' => __('Reinstated'), 'admin.role_changed' => __('Role changed'), 'admin.user_data_viewed' => __('Personal data viewed'), default => $d->action } }}</strong>
                 <span class="muted"><bdi dir="ltr">{{ $d->created_at?->format('Y-m-d H:i') }}</bdi></span>
                 @if($d->actor) <span class="muted">{{ __('by :name', ['name' => $d->actor->name]) }}</span>@endif
-                @if(! empty($d->metadata['reason'])) &ldquo;{{ $d->metadata['reason'] }}&rdquo;@endif
+                @if(! empty($d->metadata['reason'])) &ldquo;<bdi>{{ $d->metadata['reason'] }}</bdi>&rdquo;@endif
             </p>
         @empty
             <p class="muted">{{ __('No staff action yet.') }}</p>
