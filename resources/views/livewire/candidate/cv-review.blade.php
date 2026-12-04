@@ -90,6 +90,6 @@
             @elseif($a->error)<p class="muted" data-testid="analysis-note">{{ $a->error }}</p>@endif
         </article>
     @endforeach
-    <details><summary>{{ __('Original extracted text') }}</summary><pre style="white-space:pre-wrap">{{ $cv->extracted_text }}</pre></details>
+    <details><summary>{{ __('Original extracted text') }}</summary><pre class="u-prewrap">{{ $cv->extracted_text }}</pre></details>
     <p><button type="button" wire:click="reparse" wire:confirm="Read the file again? This discards your corrections for this CV.">{{ __('Re-read file') }}</button></p>
 </div>

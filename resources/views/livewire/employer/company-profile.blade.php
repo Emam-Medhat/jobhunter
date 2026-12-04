@@ -39,7 +39,7 @@
         <label>{{ __('Specialties (comma separated)') }} <input type="text" wire:model="specialties_text" placeholder="{{ __('Payments, Logistics, Cloud') }}" data-testid="specialties-input"></label>
         <button class="btn" type="submit">{{ __('Save company profile') }}</button>
     </form>
-    <section class="card" data-testid="employer-verification" style="margin-top:16px">
+    <section class="card u-mt-3" data-testid="employer-verification">
         <h2>{{ __('Verification') }}</h2>
         @if($company?->isVerified())
             <p data-testid="verification-verified"><span class="badge ok"><x-icon name="check"/>{{ __('Verified') }}</span>
@@ -61,7 +61,7 @@
         @if($verificationNote)<p role="status" class="notice" data-testid="verification-note">{{ $verificationNote }}</p>@endif
     </section>
 
-    <section class="card" data-testid="employer-posts" style="margin-top:16px">
+    <section class="card u-mt-3" data-testid="employer-posts">
         <h2>{{ __('Posts') }}</h2>
         @if($postMessage)<p role="status" class="notice" data-testid="employer-post-message">{{ $postMessage }}</p>@endif
         <label>{{ __('Write a post as this company') }}
@@ -76,7 +76,7 @@
         <p><button type="button" class="btn" wire:click="publishPost" data-testid="employer-post-submit">{{ __('Publish') }}</button></p>
         <div data-testid="employer-post-list">
             @forelse($companyPosts as $p)
-                <article wire:key="employer-post-{{ $p->id }}" style="border-top:1px solid var(--line,#e5e7eb);padding:8px 0">
+                <article class="rule-top" wire:key="employer-post-{{ $p->id }}">
                     <p>{!! nl2br(e($p->body)) !!}</p>
                     @if($p->media->isNotEmpty())
                         <p class="muted">{{ trans_choice(':count attachment|:count attachments', $p->media->count(), ['count' => $p->media->count()]) }}</p>

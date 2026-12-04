@@ -121,7 +121,7 @@
                                 <span class="muted">{{ __('Makes one real request to the chosen public API.') }}</span>
                             </p>
                             <p data-testid="admin-registry-import">
-                                <input type="text" wire:model="registryId" placeholder="{{ __('CIK / ticker / CH number') }}" aria-label="{{ __('Registry identifier') }}" style="max-width:200px">
+                                <input class="u-maxw-200" type="text" wire:model="registryId" placeholder="{{ __('CIK / ticker / CH number') }}" aria-label="{{ __('Registry identifier') }}">
                                 <button type="button" class="btn secondary" wire:click="importRegistry('sec_edgar')" data-testid="import-edgar">{{ __('SEC EDGAR') }}</button>
                                 <button type="button" class="btn secondary" wire:click="importRegistry('companies_house')" data-testid="import-ch">{{ __('Companies House') }}</button>
                                 <button type="button" class="btn secondary" wire:click="importRegistry('fr_annuaire')" data-testid="import-fr">{{ __('France (SIREN)') }}</button>

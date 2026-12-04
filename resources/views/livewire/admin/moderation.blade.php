@@ -23,14 +23,14 @@
 
     @forelse($reports as $r)
         @php($target = $r->target())
-        <article class="card" wire:key="report-{{ $r->id }}" data-testid="report-{{ $r->id }}" style="margin-bottom:10px">
+        <article class="card u-mb-12" wire:key="report-{{ $r->id }}" data-testid="report-{{ $r->id }}">
             <p>
                 <strong>{{ \App\Support\Labels::label('moderation_type', $r->type) }} #{{ $r->target_id }}</strong>
                 <span class="badge">{{ \App\Support\Labels::label('report', $r->status) }}</span>
-                <span class="muted">&middot; {{ __('reported by') }} <bdi style="white-space:nowrap">{{ $r->reporter?->name ?? __('a deleted user') }}</bdi> &middot; <bdi style="white-space:nowrap">{{ \App\Support\Dates::format($r->created_at) }}</bdi></span>
+                <span class="muted">&middot; {{ __('reported by') }} <bdi class="u-nowrap">{{ $r->reporter?->name ?? __('a deleted user') }}</bdi> &middot; <bdi class="u-nowrap">{{ \App\Support\Dates::format($r->created_at) }}</bdi></span>
             </p>
             <p class="muted" data-testid="report-reason">{{ $r->reason }}</p>
-            <blockquote data-testid="report-content" style="border-left:3px solid var(--line,#e5e7eb);padding-left:10px;margin:6px 0">
+            <blockquote class="quote-edge" data-testid="report-content">
                 @if($target)
                     {{ \Illuminate\Support\Str::limit((string) $target->body, 400) }}
                     @if($target->hidden_at ?? null)<span class="muted"> &middot; {{ __('hidden') }}</span>@endif

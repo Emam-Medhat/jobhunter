@@ -42,8 +42,8 @@
                     @if($r->result['risks'])<p><strong>Be ready for</strong></p><ul>@foreach($r->result['risks'] as $t)<li>{{ $t }}</li>@endforeach</ul>@endif
                 @else
                     <p class="notice">Read and edit this before you use it. We checked it adds no new numbers, but only you know what is true.</p>
-                    <div style="white-space:pre-wrap" data-testid="cover-letter">{{ $r->result['cover_letter'] }}</div>
-                    @if($r->result['answer'])<p><strong>Draft answer</strong></p><div style="white-space:pre-wrap">{{ $r->result['answer'] }}</div>@endif
+                    <div class="u-prewrap" data-testid="cover-letter">{{ $r->result['cover_letter'] }}</div>
+                    @if($r->result['answer'])<p><strong>Draft answer</strong></p><div class="u-prewrap">{{ $r->result['answer'] }}</div>@endif
                     @foreach($r->result['warnings'] as $w)<p class="muted">{{ $w }}</p>@endforeach
                 @endif
             @endif

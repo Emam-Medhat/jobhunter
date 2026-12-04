@@ -18,15 +18,15 @@
         @forelse($people as $p)
             <article class="card" wire:key="person-{{ $p->id }}" data-testid="person-{{ $p->id }}">
                 <strong>{{ $p->full_name ?: $p->user?->name }}</strong>
-                @if(filled($p->headline))<p class="muted" style="margin:.15rem 0">{{ $p->headline }}</p>@endif
-                <p class="muted" style="margin:.15rem 0">
+                @if(filled($p->headline))<p class="muted u-my-xs">{{ $p->headline }}</p>@endif
+                <p class="muted u-my-xs">
                     {{ collect([$p->current_city, $p->current_country])->filter()->implode(', ') }}
                     @if($p->experiences->isNotEmpty())
                         &middot; {{ $p->experiences->firstWhere('is_current', true)?->company ?? $p->experiences->first()->company }}
                     @endif
                 </p>
                 @if($p->skills->isNotEmpty())
-                    <p class="pp-chips" style="display:flex;gap:.35rem;flex-wrap:wrap">@foreach($p->skills->take(6) as $s)<span class="chip">{{ $s->name }}</span>@endforeach</p>
+                    <p class="pp-chips row-wrap-xs">@foreach($p->skills->take(6) as $s)<span class="chip">{{ $s->name }}</span>@endforeach</p>
                 @endif
                 @if($p->user?->profile_slug)
                     <a class="btn secondary" href="{{ route('profile.public', ['slug' => $p->user->profile_slug]) }}" data-testid="open-{{ $p->id }}">{{ __('Open profile') }}</a>

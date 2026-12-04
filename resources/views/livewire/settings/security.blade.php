@@ -27,7 +27,7 @@
                 <div class="notice" data-testid="recovery-codes">
                     <strong>{{ __('Save these recovery codes now. They are shown only once.') }}</strong>
                     <p class="muted">{{ __('Each code works one time if you lose your authenticator device.') }}</p>
-                    <ul dir="ltr" style="columns:2;list-style:none;padding:0;font-family:monospace">@foreach($newCodes as $c)<li>{{ $c }}</li>@endforeach</ul>
+                    <ul class="cols-2-mono" dir="ltr">@foreach($newCodes as $c)<li>{{ $c }}</li>@endforeach</ul>
                 </div>
             @endif
             <p data-testid="recovery-left">{{ trans_choice(':count recovery code left|:count recovery codes left', $codesLeft, ['count' => $codesLeft]) }}</p>

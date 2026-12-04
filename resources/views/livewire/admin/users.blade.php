@@ -9,14 +9,14 @@
         <div class="dash-stat"><span class="muted">{{ __('Suspended') }}</span><strong data-testid="count-suspended">{{ number_format($counts['suspended']) }}</strong></div>
     </div>
 
-    <div class="filter-row" style="display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0">
-        <input type="search" style="flex:1 1 260px;width:auto" placeholder="{{ __('Search name or email') }}" wire:model.live.debounce.400ms="search" data-testid="users-search">
-        <select wire:model.live="status" style="flex:0 0 auto;width:auto;min-width:170px" data-testid="users-status-filter" aria-label="{{ __('Filter by status') }}">
+    <div class="filter-row row-wrap-lg">
+        <input class="u-flex-grow" type="search" placeholder="{{ __('Search name or email') }}" wire:model.live.debounce.400ms="search" data-testid="users-search">
+        <select class="u-flex-auto" wire:model.live="status" data-testid="users-status-filter" aria-label="{{ __('Filter by status') }}">
             <option value="">{{ __('Any status') }}</option>
             <option value="active">{{ __('Active') }}</option>
             <option value="suspended">{{ __('Suspended') }}</option>
         </select>
-        <select wire:model.live="role" style="flex:0 0 auto;width:auto;min-width:170px" data-testid="users-role-filter" aria-label="{{ __('Filter by role') }}">
+        <select class="u-flex-auto" wire:model.live="role" data-testid="users-role-filter" aria-label="{{ __('Filter by role') }}">
             <option value="">{{ __('Any role') }}</option>
             <option value="candidate">{{ __('Candidate') }}</option>
             <option value="admin">{{ __('Admin') }}</option>
@@ -69,7 +69,7 @@
                         </label>
                         @error('reason')<p class="err" data-testid="suspend-reason-error">{{ $message }}</p>@enderror
                         <p class="muted">{{ __('The person sees this reason when they try to sign in. It is written to the audit log.') }}</p>
-                        <div style="display:flex;gap:.5rem">
+                        <div class="row-gap-sm">
                             <button type="button" class="btn" wire:click="suspend" data-testid="suspend-confirm">{{ __('Suspend account') }}</button>
                             <button type="button" class="btn secondary" wire:click="cancelSuspend" data-testid="suspend-cancel">{{ __('Cancel') }}</button>
                         </div>

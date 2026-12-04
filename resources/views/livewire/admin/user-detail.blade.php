@@ -4,7 +4,7 @@
     @if(session('user-detail-message'))<p role="status" class="notice" data-testid="user-detail-message">{{ session('user-detail-message') }}</p>@endif
 
     <section class="card" data-testid="user-summary">
-        <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.6rem">
+        <div class="row-wrap-center">
             @if($user->isSuspended())
                 <span class="badge warn" data-testid="user-status-suspended">{{ __('Suspended') }}</span>
             @else
@@ -38,7 +38,7 @@
         @endcan
     </section>
 
-    <section class="card" data-testid="user-data-access" style="margin-top:16px">
+    <section class="card u-mt-3" data-testid="user-data-access">
         <h2>{{ __('Personal data') }}</h2>
         @if($unlocked)
             <p class="muted" data-testid="data-access-open">{{ __('You are viewing this person\'s email, profile, applications and posts. This view was written to the audit log with your name and reason.') }}</p>
@@ -57,7 +57,7 @@
         @endif
     </section>
 
-    <section class="card" data-testid="user-suspension" style="margin-top:16px">
+    <section class="card u-mt-3" data-testid="user-suspension">
         <h2>{{ __('Suspension') }}</h2>
         @if($user->isSuspended())
             <p data-testid="suspension-reason">{{ $user->suspended_reason }}</p>
@@ -80,13 +80,13 @@
         @endif
 
         @if($suspending)
-            <div data-testid="suspension-form" style="margin-top:.8rem">
+            <div class="u-mt-08" data-testid="suspension-form">
                 <label>{{ __('Why is this account being suspended?') }}
                     <textarea rows="2" maxlength="500" wire:model="reason" data-testid="suspension-reason-input"></textarea>
                 </label>
                 @error('reason')<p class="err" data-testid="suspension-reason-error">{{ $message }}</p>@enderror
                 <p class="muted">{{ __('The person sees this reason when they try to sign in. It is written to the audit log.') }}</p>
-                <div style="display:flex;gap:.5rem">
+                <div class="row-gap-sm">
                     <button type="button" class="btn" wire:click="suspend" data-testid="confirm-suspend">{{ __('Suspend account') }}</button>
                     <button type="button" class="btn secondary" wire:click="cancelSuspend" data-testid="cancel-suspend">{{ __('Cancel') }}</button>
                 </div>
@@ -94,7 +94,7 @@
         @endif
     </section>
 
-    <section class="card" style="margin-top:16px" data-testid="user-applications">
+    <section class="card u-mt-3" data-testid="user-applications">
         <h2>{{ __('Applications') }} <span class="muted">({{ number_format($applicationCount) }})</span></h2>
         @forelse($applications as $a)
             <p wire:key="app-{{ $a->id }}">
@@ -106,7 +106,7 @@
         @endforelse
     </section>
 
-    <section class="card" style="margin-top:16px" data-testid="user-posts">
+    <section class="card u-mt-3" data-testid="user-posts">
         <h2>{{ __('Posts') }} <span class="muted">({{ number_format($postCount) }})</span></h2>
         @forelse($posts as $p)
             <p wire:key="post-{{ $p->id }}">{{ \Illuminate\Support\Str::limit($p->body, 160) }} <span class="muted">{{ $p->created_at?->format('Y-m-d') }}</span></p>
@@ -115,7 +115,7 @@
         @endforelse
     </section>
 
-    <section class="card" style="margin-top:16px" data-testid="user-decisions">
+    <section class="card u-mt-3" data-testid="user-decisions">
         <h2>{{ __('Staff actions on this account') }}</h2>
         @forelse($decisions as $d)
             <p wire:key="decision-{{ $d->id }}">

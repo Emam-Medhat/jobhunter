@@ -4,16 +4,16 @@
     @if($message)<p role="status" class="notice" data-testid="saved-searches-message">{{ $message }}</p>@endif
     <div data-testid="saved-search-list">
         @forelse($searches as $s)
-            <article class="card" style="margin-bottom:10px" data-testid="saved-search-{{ $s->id }}">
+            <article class="card u-mb-12" data-testid="saved-search-{{ $s->id }}">
                 <strong>{{ $s->name }}</strong>
-                <p class="muted" style="margin:4px 0">{{ $s->summary() }}</p>
-                <p class="muted" style="margin:4px 0">
+                <p class="muted u-my-1">{{ $s->summary() }}</p>
+                <p class="muted u-my-1">
                     {{ __('Alert frequency') }}:
                     @foreach(['off' => __('Off'), 'daily' => __('Daily'), 'weekly' => __('Weekly')] as $f => $label)
                         <button type="button" wire:click="setFrequency({{ $s->id }}, '{{ $f }}')" aria-pressed="{{ $s->frequency === $f ? 'true' : 'false' }}" data-testid="freq-{{ $f }}-{{ $s->id }}">{{ $label }}</button>
                     @endforeach
                 </p>
-                <p class="muted" style="margin:4px 0">
+                <p class="muted u-my-1">
                     <a href="{{ $s->url() }}" data-testid="view-{{ $s->id }}">{{ __('View results') }}</a>
                     · {{ __('Last sent') }}: {{ $s->last_sent_at ? \App\Support\Dates::format($s->last_sent_at) : __('never') }}
                     · <button type="button" class="link" wire:click="delete({{ $s->id }})" data-testid="delete-{{ $s->id }}">{{ __('Delete') }}</button>

@@ -1,8 +1,8 @@
 <div>
     <h1>{{ __('My plan') }}</h1>
 
-    <section class="card" data-testid="my-plan" style="margin-bottom:12px">
-        <h2 style="margin-top:0">{{ $plan->name }} <span class="badge">{{ __('current') }}</span></h2>
+    <section class="card u-mb-12" data-testid="my-plan">
+        <h2 class="u-mt-0">{{ $plan->name }} <span class="badge">{{ __('current') }}</span></h2>
         <table class="table kv"><tbody>
             <tr><td>{{ __('Monthly AI credits') }}</td><td>{{ $plan->monthly_ai_credits }} <span class="muted">{{ __('(trial credits - not real money)') }}</span></td></tr>
             <tr><td>{{ __('Max CVs') }}</td><td>{{ $plan->max_cvs }}</td></tr>
@@ -14,8 +14,8 @@
     </section>
 
 
-    <section class="card" data-testid="plan-comparison" style="margin-bottom:12px">
-        <h2 style="margin-top:0">{{ __('Compare plans') }}</h2>
+    <section class="card u-mb-12" data-testid="plan-comparison">
+        <h2 class="u-mt-0">{{ __('Compare plans') }}</h2>
         <table class="table stack"><thead><tr><th>{{ __('Plan') }}</th><th>{{ __('Monthly AI credits') }}</th><th>{{ __('Max CVs') }}</th><th>{{ __('AI features') }}</th><th>{{ __('Price') }}</th></tr></thead><tbody>
         @foreach($allPlans as $p)
             <tr>
@@ -29,8 +29,8 @@
         </tbody></table>
     </section>
 
-    <section class="card" data-testid="plan-rights" style="margin-bottom:12px">
-        <h2 style="margin-top:0">{{ __('Your rights') }}</h2>
+    <section class="card u-mb-12" data-testid="plan-rights">
+        <h2 class="u-mt-0">{{ __('Your rights') }}</h2>
         <ul>
             <li>{{ __('Nothing is charged. Prices are not set and no payment provider is connected.') }}</li>
             <li>{{ __('All credits are trial/test credits. They are not real money and cannot be bought, sold or refunded.') }}</li>
@@ -39,7 +39,7 @@
         </ul>
     </section>
     <section class="card" data-testid="my-invoices">
-        <h2 style="margin-top:0">{{ __('Invoices') }}</h2>
+        <h2 class="u-mt-0">{{ __('Invoices') }}</h2>
         <table class="table"><thead><tr><th>{{ __('Number') }}</th><th>{{ __('Amount') }}</th><th>{{ __('Status') }}</th><th>{{ __('Issued') }}</th></tr></thead><tbody>
         @forelse($invoices as $i)
             <tr><td><code>{{ $i->number }}</code></td>

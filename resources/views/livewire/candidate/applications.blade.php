@@ -12,7 +12,7 @@
         @error('title')<span class="error">{{ $message }}</span>@enderror @error('company_name')<span class="error">{{ $message }}</span>@enderror
     </form>
     <label class="inline"><input type="checkbox" wire:model.live="showArchived" aria-label="{{ __('Show archived') }}"> {{ __('Show archived') }}</label>
-    <div class="kanban" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:start" data-testid="kanban">
+    <div class="kanban auto-grid-start" data-testid="kanban">
     @foreach(\App\Models\Application::STAGES as $k => $label)
         <section class="card" data-stage="{{ $k }}" wire:key="col-{{ $k }}"><h3>{{ $label }} <span class="badge">{{ count($columns[$k] ?? []) }}</span></h3>
         @foreach($columns[$k] ?? [] as $a)

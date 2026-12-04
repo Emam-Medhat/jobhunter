@@ -3,8 +3,8 @@
     <p class="muted">{{ __('Internal only: assigning a plan is a manual admin action. No payment provider is connected and no price is final (all prices are unset by design).') }}</p>
     @if($message)<p role="status" class="notice" data-testid="plans-message">{{ $message }}</p>@endif
 
-    <section class="card" data-testid="plan-catalogue" style="margin-bottom:12px">
-        <h2 style="margin-top:0">{{ __('Catalogue') }}</h2>
+    <section class="card u-mb-12" data-testid="plan-catalogue">
+        <h2 class="u-mt-0">{{ __('Catalogue') }}</h2>
         <table class="table"><thead><tr><th>{{ __('Plan') }}</th><th>{{ __('Monthly AI credits') }}</th><th>{{ __('Max CVs') }}</th><th>{{ __('Features') }}</th><th>{{ __('Price') }}</th></tr></thead><tbody>
         @foreach($plans as $p)
             <tr><td>{{ __($p->name) }} (<bdi dir="ltr">{{ $p->code }}</bdi>)</td><td>{{ $p->monthly_ai_credits }}</td><td>{{ $p->max_cvs }}</td>
@@ -14,8 +14,8 @@
         </tbody></table>
     </section>
 
-    <section class="card" style="margin-bottom:12px" data-testid="plan-assign">
-        <h2 style="margin-top:0">{{ __('Assign a plan (internal)') }}</h2>
+    <section class="card u-mb-12" data-testid="plan-assign">
+        <h2 class="u-mt-0">{{ __('Assign a plan (internal)') }}</h2>
         <p>
             <input type="email" wire:model="assignEmail" placeholder="user@email" aria-label="{{ __('User email') }}">
             <select wire:model="assignPlan" aria-label="{{ __('Plan') }}">
@@ -27,7 +27,7 @@
     </section>
 
     <section class="card" data-testid="subscription-list">
-        <h2 style="margin-top:0">{{ __('Subscriptions') }}</h2>
+        <h2 class="u-mt-0">{{ __('Subscriptions') }}</h2>
         <table class="table"><thead><tr><th>{{ __('User') }}</th><th>{{ __('Plan') }}</th><th>{{ __('Status') }}</th><th>{{ __('Starts') }}</th><th>{{ __('Ends') }}</th><th></th></tr></thead><tbody>
         @forelse($subs as $s)
             <tr><td>{{ \App\Services\Admin\StaffDataAccess::maskEmail($s->user?->email) }}</td><td>{{ __($s->plan->name) }}</td><td>{{ \App\Support\Labels::label('subscription', $s->status) }}</td>

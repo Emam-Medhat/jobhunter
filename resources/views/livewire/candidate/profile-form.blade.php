@@ -9,7 +9,7 @@
     <div class="pf-layout">
     <aside class="pf-side" aria-label="{{ __('Profile summary') }}">
         <div class="pf-card pf-summary">
-            @if($avatarUrl)<img class="pf-avatar" src="{{ $avatarUrl }}" alt="" style="object-fit:cover">@else<span class="pf-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(data_get($form, 'full_name') ?: auth()->user()->name, 0, 1)) }}</span>@endif
+            @if($avatarUrl)<img class="pf-avatar u-cover" src="{{ $avatarUrl }}" alt="">@else<span class="pf-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(data_get($form, 'full_name') ?: auth()->user()->name, 0, 1)) }}</span>@endif
             <strong>{{ data_get($form, 'full_name') ?: auth()->user()->name }}</strong>
             <span class="muted">{{ data_get($form, 'headline') ?: __('No headline yet') }}</span>
             <div class="pf-completion" data-testid="profile-completion">
@@ -128,7 +128,7 @@
             <button type="button" class="btn secondary" wire:click="addCertification">{{ __('Add certification') }}</button>
         </fieldset>
         <fieldset class="pf-card" id="public"><legend>{{ __('Public profile') }}</legend>
-            <p class="muted" style="margin-top:0">{{ __('Off by default. When it is on, anyone with the link can read the sections you filled in. Your email, phone, salary and visa details are never shown.') }}</p>
+            <p class="muted u-mt-0">{{ __('Off by default. When it is on, anyone with the link can read the sections you filled in. Your email, phone, salary and visa details are never shown.') }}</p>
             <label class="inline"><input type="checkbox" wire:model.live="public_profile" data-testid="public-toggle"> {{ __('Make my profile public') }}</label>
             @if($public_profile)
                 <p class="ok" data-testid="public-on">{{ __('Your profile is public at the link below.') }}</p>
@@ -224,7 +224,7 @@
             <button type="button" class="btn secondary" wire:click="addVolunteer" data-testid="add-volunteer">{{ __('Add volunteer experience') }}</button>
         </fieldset>
         <fieldset class="pf-card"><legend>{{ __('Recommendations') }}</legend>
-            <p class="muted" style="margin-top:0">{{ __('Other people write these from your public profile. Nothing is shown until you accept it.') }}</p>
+            <p class="muted u-mt-0">{{ __('Other people write these from your public profile. Nothing is shown until you accept it.') }}</p>
             @forelse($recommendations as $rec)
                 <div class="repeat pf-rec" wire:key="rec-{{ $rec->id }}" data-testid="recommendation-row-{{ $rec->id }}">
                     <strong>{{ $rec->author?->name ?? __('Someone') }}</strong>

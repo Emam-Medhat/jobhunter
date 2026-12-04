@@ -10,11 +10,11 @@
     <section class="card">
         <h2>{{ __('Waiting for review') }}</h2>
         @forelse($pending as $r)
-            <article class="repeat" wire:key="verification-{{ $r->id }}" data-testid="verification-row-{{ $r->id }}" style="display:block">
+            <article class="repeat u-block" wire:key="verification-{{ $r->id }}" data-testid="verification-row-{{ $r->id }}">
                 <strong>{{ $r->company?->name ?? __('Unknown company') }}</strong>
                 <span class="muted">{{ $r->requester?->name }} &middot; {{ $r->created_at?->format('Y-m-d H:i') }}</span>
                 @if($r->message)<p>{{ $r->message }}</p>@endif
-                <div style="display:flex;gap:.5rem">
+                <div class="row-gap-sm">
                     <button type="button" class="btn" wire:click="approve({{ $r->id }})" data-testid="approve-{{ $r->id }}">{{ __('Approve') }}</button>
                     <button type="button" class="btn secondary" wire:click="reject({{ $r->id }})" data-testid="reject-{{ $r->id }}">{{ __('Reject') }}</button>
                 </div>

@@ -1314,3 +1314,10 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - Found and fixed four custom properties used in `app.css` but defined nowhere (`--brand`, `--card`, `--primary`, `--soft`, each with a light fallback that would have painted white boxes on dark) plus the `--primary` fallback on the notifications page.
 - New `GraphiteTokensTest`: every `var(--x)` in the CSS and views is defined, the system theme matches the light block, the stylesheet order, fonts exist with licences, no CDN.
 - Still literal after this step: the 92 hex values and 122 inline styles (next step), the sidebar and landing gradients, the icon set, the motion.
+
+## GX2: literal sweep (app.css and Blade)
+- app.css has no hex and no rgba literals; colours come from tokens (scrim, own chat bubble and language switch now use tokens).
+- Inline style attributes in Blade reduced to 6: two dynamic progress widths, two dynamic cover images, two in the recovery-code email (email clients need inline styles, colours still literal there).
+- Active nav uses accent-soft with a start-edge bar; buttons flat; avatars flat accent.
+- Not done: screenshots of this state not yet reviewed in all themes and directions; no test yet guarding against new hex in views.
+- Suite: 735 passed, 5010 assertions.

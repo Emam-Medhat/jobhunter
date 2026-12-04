@@ -2,8 +2,8 @@
     <h1>{{ __('Platform usage') }}</h1>
     <p class="muted">{{ __('Real aggregates from the database.') }}</p>
 
-    <section class="card" data-testid="usage-totals" style="margin-bottom:12px">
-        <h2 style="margin-top:0">{{ __('Totals') }}</h2>
+    <section class="card u-mb-12" data-testid="usage-totals">
+        <h2 class="u-mt-0">{{ __('Totals') }}</h2>
         <table class="table"><tbody>
             <tr><td>{{ __('Users') }}</td><td>{{ $totals['users'] }} ({{ $totals['candidates'] }} {{ __('candidates)') }}</td></tr>
             <tr><td>{{ __('Jobs') }}</td><td>{{ $totals['jobs'] }} ({{ $totals['active_jobs'] }} {{ __('active)') }}</td></tr>
@@ -15,8 +15,8 @@
         </tbody></table>
     </section>
 
-    <section class="card" data-testid="usage-applications" style="margin-bottom:12px">
-        <h2 style="margin-top:0">{{ __('Applications by stage') }}</h2>
+    <section class="card u-mb-12" data-testid="usage-applications">
+        <h2 class="u-mt-0">{{ __('Applications by stage') }}</h2>
         <table class="table"><tbody>
         @forelse($applicationsByStatus as $status => $n)
             <tr><td>{{ $status }}</td><td>{{ $n }}</td></tr>
@@ -27,7 +27,7 @@
     </section>
 
     <section class="card" data-testid="usage-daily">
-        <h2 style="margin-top:0">{{ __('Operational report, last 14 days (from') }} {{ $since }})</h2>
+        <h2 class="u-mt-0">{{ __('Operational report, last 14 days (from') }} {{ $since }})</h2>
         @foreach($daily as $label => $rows)
             <h3>{{ \Illuminate\Support\Str::headline($label) }}</h3>
             <table class="table"><tbody>

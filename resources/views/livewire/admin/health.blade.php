@@ -4,15 +4,15 @@
 
     <div data-testid="health-checks">
     @foreach($checks as $name => $c)
-        <section class="card" style="margin-bottom:12px">
-            <h2 style="margin-top:0">{{ \App\Support\Labels::label('health', $name) }} <span class="badge" data-testid="health-{{ $name }}">{{ $c['ok'] ? __('OK') : __('attention') }}</span></h2>
-            <p class="muted" style="margin:0">{{ $c['detail'] }}</p>
+        <section class="card u-mb-12">
+            <h2 class="u-mt-0">{{ \App\Support\Labels::label('health', $name) }} <span class="badge" data-testid="health-{{ $name }}">{{ $c['ok'] ? __('OK') : __('attention') }}</span></h2>
+            <p class="muted u-m-0">{{ $c['detail'] }}</p>
         </section>
     @endforeach
     </div>
 
     <section class="card" data-testid="health-env">
-        <h2 style="margin-top:0">{{ __('Runtime') }}</h2>
+        <h2 class="u-mt-0">{{ __('Runtime') }}</h2>
         <table class="table"><tbody>
             <tr><td>{{ __('PHP') }}</td><td>{{ $env['php'] }}</td></tr>
             <tr><td>{{ __('Laravel') }}</td><td>{{ $env['laravel'] }}</td></tr>

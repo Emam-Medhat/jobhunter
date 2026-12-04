@@ -5,8 +5,8 @@
 
     <div data-testid="review-list">
     @forelse($pending as $r)
-        <section class="card" style="margin-bottom:12px">
-            <h2 style="margin-top:0">{{ $r->company->name }} <span class="badge">{{ \App\Support\Labels::label('review_source', $r->source) }}</span></h2>
+        <section class="card u-mb-12">
+            <h2 class="u-mt-0">{{ $r->company->name }} <span class="badge">{{ \App\Support\Labels::label('review_source', $r->source) }}</span></h2>
             <p class="muted">{{ $r->reason }}</p>
             <table>
                 <thead><tr><th>{{ __('Entity') }}</th><th>{{ __('What the source says') }}</th><th></th></tr></thead>

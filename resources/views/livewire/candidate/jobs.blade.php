@@ -47,13 +47,13 @@
         </div>
     @else
     @if($importMessage)<p role="status" class="notice" data-testid="import-message">{{ $importMessage }}</p>@endif
-    <section class="card" data-testid="new-since-visit" style="margin-bottom:12px">
+    <section class="card u-mb-12" data-testid="new-since-visit">
         @if($visit['since'] === null)
-            <p class="muted" style="margin:0" data-testid="new-since-first">{{ __('This is your first visit here. From your next visit, jobs that arrive in between are counted here.') }}</p>
+            <p class="muted u-m-0" data-testid="new-since-first">{{ __('This is your first visit here. From your next visit, jobs that arrive in between are counted here.') }}</p>
         @elseif($visit['count'] > 0)
-            <p style="margin:0"><strong data-testid="new-since-count">{{ trans_choice(':count new job since your last visit|:count new jobs since your last visit', $visit['count'], ['count' => number_format($visit['count'])]) }}</strong> <span class="muted">({{ __('first seen after') }} <bdi dir="ltr">{{ $visit['since'] }}</bdi>)</span></p>
+            <p class="u-m-0"><strong data-testid="new-since-count">{{ trans_choice(':count new job since your last visit|:count new jobs since your last visit', $visit['count'], ['count' => number_format($visit['count'])]) }}</strong> <span class="muted">({{ __('first seen after') }} <bdi dir="ltr">{{ $visit['since'] }}</bdi>)</span></p>
         @else
-            <p class="muted" style="margin:0" data-testid="new-since-empty">{{ __('Nothing new since your last visit on :when.', ['when' => $visit['since']]) }}</p>
+            <p class="muted u-m-0" data-testid="new-since-empty">{{ __('Nothing new since your last visit on :when.', ['when' => $visit['since']]) }}</p>
         @endif
     </section>
     <nav class="tabs" aria-label="{{ __('Job lists') }}">
@@ -89,8 +89,8 @@
             </select>
         </label>
         <button type="submit" data-testid="save-search-submit">{{ __('Save search') }}</button>
-        @if($saveMessage)<p role="status" class="muted" data-testid="save-search-message" style="align-self:center;margin:0">{{ $saveMessage }}</p>@endif
-        @error('saveName')<p role="alert" class="muted" style="align-self:center;margin:0">{{ $message }}</p>@enderror
+        @if($saveMessage)<p role="status" class="muted u-self-center" data-testid="save-search-message">{{ $saveMessage }}</p>@endif
+        @error('saveName')<p role="alert" class="muted u-self-center">{{ $message }}</p>@enderror
     </form>
 
     <p class="muted" data-testid="result-count">{{ trans_choice(':count job|:count jobs', $jobs->total(), ['count' => $jobs->total()]) }}</p>

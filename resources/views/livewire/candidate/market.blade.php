@@ -10,29 +10,29 @@
 
         <section class="card" data-testid="market-overview">
             <h2>{{ __('Overview') }}</h2>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+            <div class="auto-grid">
                 <div>
                     <h3>{{ __('Jobs by country') }}</h3>
-                    <dl style="display:grid;grid-template-columns:1fr max-content;gap:2px 12px">
+                    <dl class="kv-grid">
                         @foreach($snapshot->payload['overview']['by_country'] as $c => $n)<dt>{{ $c }}</dt><dd>{{ $n }}</dd>@endforeach
                     </dl>
                     @if(empty($snapshot->payload['overview']['by_country']))<p class="muted">{{ __('No country data.') }}</p>@endif
                 </div>
                 <div>
                     <h3>{{ __('Workplace type') }}</h3>
-                    <dl style="display:grid;grid-template-columns:1fr max-content;gap:2px 12px">
+                    <dl class="kv-grid">
                         @foreach($snapshot->payload['overview']['by_workplace'] as $w => $n)<dt>{{ \App\Support\Labels::label('workplace', $w) }}</dt><dd>{{ $n }}</dd>@endforeach
                     </dl>
                 </div>
                 <div>
                     <h3>{{ __('New jobs per week') }}</h3>
-                    <dl style="display:grid;grid-template-columns:1fr max-content;gap:2px 12px">
+                    <dl class="kv-grid">
                         @foreach($snapshot->payload['overview']['new_per_week'] as $w)<dt>{{ __('Week of') }} {{ $w['week'] }}</dt><dd>{{ $w['new'] }}</dd>@endforeach
                     </dl>
                 </div>
                 <div>
                     <h3>{{ __('Most open roles') }}</h3>
-                    <dl style="display:grid;grid-template-columns:1fr max-content;gap:2px 12px">
+                    <dl class="kv-grid">
                         @foreach($snapshot->payload['overview']['top_companies'] as $co => $n)<dt>{{ $co }}</dt><dd>{{ $n }}</dd>@endforeach
                     </dl>
                 </div>
@@ -42,7 +42,7 @@
         <section class="card" data-testid="market-skills">
             <h2>{{ __('Skills in demand') }}</h2>
             <p class="muted">{{ __('Active job texts naming each skill (from our known skill list, the same one matching uses).') }}</p>
-            <dl style="display:grid;grid-template-columns:1fr max-content;gap:2px 12px;max-width:480px">
+            <dl class="kv-grid u-maxw-480">
                 @foreach($snapshot->payload['skills'] as $skill => $n)<dt>{{ $skill }}</dt><dd>{{ $n }}</dd>@endforeach
             </dl>
             @if(empty($snapshot->payload['skills']))<p class="muted">{{ __('No skills found in active jobs.') }}</p>@endif

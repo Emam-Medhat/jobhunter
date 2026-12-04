@@ -13,7 +13,7 @@ try {
     await page.fill('input[type=password]', 'E2e-fixture-pass-1');
     await Promise.all([page.waitForURL(u => !u.pathname.includes('login')), page.click('button[type=submit]')]);
     await page.evaluate(([t]) => document.documentElement.setAttribute('data-theme', t), [theme]);
-    if (lang === 'ar') await Promise.all([page.waitForLoadState('networkidle'), page.click('[data-testid=lang-ar]')]);
+    await Promise.all([page.waitForLoadState('networkidle'), page.click(lang === 'ar' ? '[data-testid=lang-ar]' : '[data-testid=lang-en]')]);
     for (const p of pages) {
       await page.goto(base + p);
       await page.waitForLoadState('networkidle');
