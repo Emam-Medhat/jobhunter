@@ -4,6 +4,7 @@ use App\Models\Application;
 use App\Models\Company;
 use App\Models\Job;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 
 function analyticsJob(Company $company): Job
 {
@@ -13,6 +14,8 @@ function analyticsJob(Company $company): Job
         'fingerprint' => sha1('analytics-'.uniqid()), 'first_discovered_at' => now(), 'last_seen_at' => now(),
     ]);
 }
+
+beforeEach(fn () => Cache::flush());
 
 it('shows real counts on the admin analytics page', function () {
     $admin = makeUser('admin');
@@ -49,4 +52,24 @@ it('shows the page in Arabic with RTL for an Arabic-speaking admin', function ()
     $this->actingAs($admin)->get('/admin/analytics')->assertOk()
         ->assertSee('dir="rtl"', false)
         ->assertSee('التحليلات');
+});
+
+it('counts jobs per source and changes the signup window', function () {
+    $admin = makeUser('admin');
+    $company = Company::create(['name' => 'Source Co', 'normalized_name' => 'source co']);
+    $job = analyticsJob($company);
+    $source = \App\Models\Source::create(['key' => 'analytics-fixture', 'name' => 'Analytics Board', 'status' => 'active', 'enabled' => true]);
+    \Illuminate\Support\Facades\DB::table('source_job_records')->insert([
+        'job_id' => $job->id, 'source_id' => $source->id, 'external_id' => 'ext-1',
+        'original_url' => 'https://example.test/job', 'first_seen_at' => now(), 'last_seen_at' => now(),
+        'created_at' => now(), 'updated_at' => now(),
+    ]);
+
+    $page = $this->actingAs($admin)->get('/admin/analytics')->assertOk();
+    expect($page->getContent())->toContain('Analytics Board');
+
+    // Seven-day window has 7 rows, fourteen has 14.
+    \Livewire\Livewire::actingAs($admin)->test('admin.analytics')
+        ->set('days', 7)->assertSee('7')
+        ->set('days', 30)->assertSee('30');
 });

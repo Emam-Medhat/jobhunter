@@ -2,6 +2,17 @@
     <h1>{{ __('Analytics') }}</h1>
     <p class="muted">{{ __('Every number here is counted from the database as it is right now. Nothing is estimated.') }}</p>
 
+    <div class="filters">
+        <label>{{ __('Date range') }}
+            <select wire:model.live="days" data-testid="analytics-days">
+                @foreach([7, 14, 30, 90] as $d)
+                    <option value="{{ $d }}">{{ $d }} {{ __('days') }}</option>
+                @endforeach
+            </select>
+        </label>
+        <p class="muted" data-testid="analytics-counted-at">{{ __('Counted at :time, cached for up to a minute.', ['time' => $countedAt]) }}</p>
+    </div>
+
     <section class="cards" data-testid="analytics-users">
         <div class="card"><h2>{{ __('Users') }}</h2>
             <p><strong data-testid="metric-users-total">{{ $m['users']['total'] }}</strong> {{ __('total') }}</p>
@@ -42,7 +53,7 @@
     </section>
 
     <section class="card" data-testid="analytics-signups">
-        <h2>{{ __('Signups, last 14 days') }}</h2>
+        <h2>{{ __('Signups, last :days days', ['days' => $days]) }}</h2>
         <table class="table">
             <thead><tr><th>{{ __('Day') }}</th><th>{{ __('Signups') }}</th></tr></thead>
             <tbody>
@@ -51,6 +62,15 @@
             @endforeach
             </tbody>
         </table>
+    </section>
+
+    <section class="card" data-testid="analytics-sources">
+        <h2>{{ __('Jobs by source') }}</h2>
+        @forelse($m['jobsBySource'] as $src)
+            <p>{{ $src['name'] }} &middot; {{ $src['jobs'] }}</p>
+        @empty
+            <p class="muted">{{ __('No source records yet.') }}</p>
+        @endforelse
     </section>
 
     <section class="card" data-testid="analytics-top-companies">

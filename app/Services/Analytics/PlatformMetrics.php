@@ -18,15 +18,16 @@ use Illuminate\Support\Facades\DB;
 class PlatformMetrics
 {
     /** @return array<string, mixed> */
-    public function all(): array
+    public function all(int $days = 14): array
     {
         return [
             'users' => $this->users(),
             'jobs' => $this->jobs(),
             'applications' => $this->applications(),
             'activity' => $this->activity(),
-            'signups' => $this->signups(),
+            'signups' => $this->signups($days),
             'topCompanies' => $this->topCompanies(),
+            'jobsBySource' => $this->jobsBySource(),
         ];
     }
 
@@ -82,19 +83,31 @@ class PlatformMetrics
     }
 
     /** Signups per day for the last 14 days, days with nobody missing nothing. @return array<string, int> */
-    private function signups(): array
+    private function signups(int $days = 14): array
     {
-        $rows = User::where('created_at', '>=', now()->subDays(13)->startOfDay())
+        $days = max(1, min(90, $days));
+        $rows = User::where('created_at', '>=', now()->subDays($days - 1)->startOfDay())
             ->select(DB::raw('date(created_at) as day'), DB::raw('count(*) as total'))
             ->groupBy('day')->pluck('total', 'day')->all();
 
         $out = [];
-        for ($i = 13; $i >= 0; $i--) {
+        for ($i = $days - 1; $i >= 0; $i--) {
             $day = now()->subDays($i)->toDateString();
             $out[$day] = (int) ($rows[$day] ?? 0);
         }
 
         return $out;
+    }
+
+    /** Jobs per source, counting distinct jobs so a job seen by two sources is counted once per source. @return array<int, array{name:string,jobs:int}> */
+    private function jobsBySource(int $limit = 10): array
+    {
+        return DB::table('source_job_records as r')
+            ->join('sources as s', 's.id', '=', 'r.source_id')
+            ->whereNull('r.separated_at')
+            ->select('s.name', DB::raw('count(distinct r.job_id) as jobs'))
+            ->groupBy('s.id', 's.name')->orderByDesc('jobs')->limit($limit)->get()
+            ->map(fn ($r) => ['name' => $r->name, 'jobs' => (int) $r->jobs])->all();
     }
 
     /** @return array<int, array{name:string,jobs:int}> */

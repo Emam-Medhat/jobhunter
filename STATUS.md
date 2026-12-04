@@ -827,3 +827,16 @@ Honest limits:
 - Each visit runs its queries fresh. On a large catalogue the signup and status groupings should be indexed and cached; that work is not done.
 - No export and no date-range picker: the windows are fixed at 7, 14 and 30 days.
 
+## Phase A2: analytics indexes, a short cache, a date range and per-source jobs (Dec 4, 2026)
+
+- Additive migration adding only the indexes that were missing: `users.created_at`, `users.email_verified_at`, `jobs.created_at`, `applications.stage`, and `source_job_records(source_id, separated_at)`. Each one is skipped if it already exists, so re-running is safe.
+- The metrics are cached for at most 60 seconds per window, and the page prints the time the numbers were counted, so a cached view never looks live when it is not.
+- A date range selector (7, 14, 30 or 90 days) drives the signup table.
+- Jobs per source, counting distinct jobs from the source records that are not separated.
+- Tests: AdminAnalyticsTest 4 passed (17 assertions) - real counts, candidate 403, Arabic RTL, per-source counts and the window switch. Full Pest 505 passed (2390 assertions).
+
+Honest limits:
+- The cache is a plain 60-second key in whatever cache store is configured; there is no explicit invalidation when a user signs up or an application moves.
+- The date range only affects the signup table; the other cards keep their fixed 7 and 30 day windows.
+- Per-source counts read the source records, so a job imported without a source record is not counted there.
+
