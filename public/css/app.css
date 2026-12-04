@@ -615,6 +615,11 @@ body.landing-body{background:radial-gradient(90% 60% at 8% -10%,#EFEAFF 0,transp
 
 /* Language switcher in the top bar */
 .lang-switch{display:inline-flex;gap:.15rem;align-items:center;margin-inline-start:.6rem}
+.guest .auth-card{position:relative}
+.guest .auth-lang{position:absolute;top:.95rem;inset-inline-end:1rem}
+.guest .lang-switch{margin:0}
+.guest .lang-switch button{color:var(--ink);opacity:.6}
+.guest .lang-switch button.active{background:var(--accent-soft);color:var(--accent-ink);opacity:1}
 .lang-switch form{display:inline}
 .lang-switch button{background:none;border:0;color:inherit;font:inherit;font-size:.82rem;font-weight:650;cursor:pointer;padding:.15rem .45rem;border-radius:8px;opacity:.7}
 .lang-switch button:hover{opacity:1}
