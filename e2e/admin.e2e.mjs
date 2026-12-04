@@ -54,13 +54,13 @@ try {
   await step('merged jobs page separates a record and keeps both jobs', async () => {
     await page.goto(base + '/admin/merges');
     await page.waitForSelector('.card');
-    assert.match(await page.locator('.card').first().innerText(), /Fixture PHP Developer/);
+    assert.match(await page.locator('.card').first().innerText(), /PHP Developer/);
     await page.locator('.card').first().getByRole('button', { name: 'Separate' }).last().click();
     await page.waitForFunction(() => /Record separated/.test(document.body.innerText));
     // Time-independent: search for the pair instead of assuming page-1 placement (filler fixtures drift newer as real time passes).
-    await page.goto(base + '/jobs?q=Fixture+PHP+Developer');
+    await page.goto(base + '/jobs?q=PHP+Developer');
     await page.waitForSelector('article');
-    assert.equal(await page.locator('article', { hasText: 'Fixture PHP Developer' }).count(), 2);
+    assert.equal(await page.locator('article', { hasText: 'PHP Developer' }).count(), 2);
   });
   await page.goto(base + '/admin/sources');
   await page.screenshot({ path: process.env.SHOT2 || '/tmp/admin-e2e.png', fullPage: true });

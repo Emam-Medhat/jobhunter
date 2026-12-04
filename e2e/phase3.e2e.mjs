@@ -37,7 +37,7 @@ try {
     await waitCount(page, '25 jobs');
     await page.selectOption('select[aria-label=Country]', 'United Arab Emirates');
     await waitCount(page, '1 job');
-    assert.ok(await card(page, 'Fixture Senior Laravel Engineer').isVisible());
+    assert.ok(await card(page, 'Senior Laravel Engineer').isVisible());
   });
   await step('city filter narrows within the country', async () => {
     await page.selectOption('select[aria-label=Country]', '');
@@ -71,7 +71,7 @@ try {
     await waitCount(page, '30 jobs');
     await page.selectOption('select[aria-label=Source]', { label: 'Remote OK' });
     await waitCount(page, '1 job');
-    assert.ok(await card(page, 'Fixture PHP Developer').isVisible());
+    assert.ok(await card(page, 'PHP Developer').isVisible());
     await page.selectOption('select[aria-label=Source]', '');
     await waitCount(page, '30 jobs');
   });
@@ -85,7 +85,7 @@ try {
     await page.screenshot({ path: shots + '/p3-gulf-only.png', fullPage: true });
     await page.fill('input[type=search]', 'Remote Saudi');
     await waitCount(page, '1 job');
-    assert.ok(await card(page, 'Fixture Remote Saudi Analyst').isVisible());
+    assert.ok(await card(page, 'Remote Saudi Analyst').isVisible());
     await page.fill('input[type=search]', 'Unknown Location');
     await waitCount(page, '0 jobs');
     await page.fill('input[type=search]', 'PHP Developer');
@@ -94,7 +94,7 @@ try {
     await waitCount(page, '27 jobs');
     await page.check('input[aria-label="Remote only"]');
     await waitCount(page, '1 job'); // only the explicitly-allowed Saudi remote; Dubai remote is location_only (Phase A rule)
-    assert.ok(!(await card(page, 'Fixture Senior Laravel Engineer').isVisible().catch(() => false)));
+    assert.ok(!(await card(page, 'Senior Laravel Engineer').isVisible().catch(() => false)));
     await page.uncheck('input[aria-label="Remote only"]');
     await page.getByTestId('gulf-only').uncheck();
     await waitCount(page, '30 jobs');
@@ -106,11 +106,13 @@ try {
   await step('text search uses the database and combines with filters', async () => {
     await page.fill('input[type=search]', 'Laravel');
     await waitCount(page, '1 job');
-    await page.fill('input[type=search]', 'Fixture');
-    await waitCount(page, '6 jobs');
+    await page.fill('input[type=search]', 'Junior Support');
+    await card(page, 'Junior Support Agent').waitFor();
+    await waitCount(page, '1 job');
     await page.selectOption('select[aria-label=Country]', 'Egypt');
     await waitCount(page, '1 job');
-    assert.ok(await card(page, 'Fixture Junior Support Agent').isVisible());
+    await card(page, 'Junior Support Agent').waitFor();
+    assert.ok(await card(page, 'Junior Support Agent').isVisible());
   });
   await step('filters live in the URL and survive a reload; reset clears them', async () => {
     assert.match(page.url(), /country=Egypt/);
@@ -125,7 +127,7 @@ try {
     await page.selectOption('select[aria-label="Sort by"]', 'company');
     await page.waitForFunction(() => document.querySelector('article h3 a')?.innerText.length > 0);
     const first = await page.locator('article p').first().innerText();
-    assert.match(first, /^(Filler Co|Marsa|Delta|Brightwell|Harbor|Najd|Lantern|Fixture)/);
+    assert.match(first, /^(Filler Co|Marsa|Delta|Brightwell|Harbor|Najd|Lantern)/);
     await page.selectOption('select[aria-label="Sort by"]', 'newest');
     await page.waitForFunction(() => document.querySelector('article h3')?.innerText.includes('Senior Laravel'));
   });
@@ -139,8 +141,8 @@ try {
   await step('detail page shows source, dates, original link and safe description', async () => {
     await page.fill('input[type=search]', 'Laravel');
     await waitCount(page, '1 job');
-    await Promise.all([page.waitForURL(/\/jobs\/\d+$/), card(page, 'Fixture Senior Laravel Engineer').locator('h3 a').click()]);
-    assert.ok(await page.locator('h1', { hasText: 'Fixture Senior Laravel Engineer' }).isVisible());
+    await Promise.all([page.waitForURL(/\/jobs\/\d+$/), card(page, 'Senior Laravel Engineer').locator('h3 a').click()]);
+    assert.ok(await page.locator('h1', { hasText: 'Senior Laravel Engineer' }).isVisible());
     const body = await page.innerText('main, .content, body');
     assert.match(body, /Published/i); assert.match(body, /Source: Greenhouse boards|Greenhouse boards/);
     assert.match(body, /USD 8,000 to 12,000/);
@@ -154,17 +156,17 @@ try {
     await page.screenshot({ path: `${shots}/p3-detail.png`, fullPage: true });
   });
   await step('merged job detail lists both sources and says it is shown once', async () => {
-    await page.goto(base + '/jobs'); await page.fill('input[type=search]', 'Fixture PHP');
+    await page.goto(base + '/jobs'); await page.fill('input[type=search]', 'PHP');
     await waitCount(page, '1 job');
-    await Promise.all([page.waitForURL(/\/jobs\/\d+$/), card(page, 'Fixture PHP Developer').locator('h3 a').click()]);
+    await Promise.all([page.waitForURL(/\/jobs\/\d+$/), card(page, 'PHP Developer').locator('h3 a').click()]);
     assert.equal(await page.locator('[data-source-record]').count(), 2);
     assert.match(await page.innerText('[data-testid=sources]'), /Listed by 2 sources and shown once/);
   });
   await step('saved, favorite and applied persist across reload and appear in their tabs', async () => {
     await page.goto(base + '/jobs'); await page.waitForSelector('article');
-    await page.fill('input[type=search]', 'Fixture Junior');
+    await page.fill('input[type=search]', 'Junior');
     await waitCount(page, '1 job');
-    const c = card(page, 'Fixture Junior Support Agent');
+    const c = card(page, 'Junior Support Agent');
     await c.locator('[data-action=saved]').click();
     await page.waitForFunction(() => document.querySelector('[data-action=saved]')?.getAttribute('aria-pressed') === 'true');
     await c.locator('[data-action=favorite]').click();
@@ -172,12 +174,12 @@ try {
     await c.locator('[data-action=applied]').click();
     await page.waitForFunction(() => document.querySelector('[data-action=applied]')?.getAttribute('aria-pressed') === 'true');
     await page.goto(base + '/jobs'); await page.waitForSelector('article');
-    for (const [view, text] of [['saved', 'Fixture Junior'], ['favorites', 'Fixture Junior'], ['applied', 'Fixture Junior']]) {
+    for (const [view, text] of [['saved', 'Junior'], ['favorites', 'Junior'], ['applied', 'Junior']]) {
       await page.locator(`[data-view=${view}]`).click();
       await page.waitForFunction(() => document.querySelectorAll('article').length === 1);
       assert.ok(await card(page, text).isVisible());
     }
-    await card(page, 'Fixture Junior').locator('[data-action=applied]').click();
+    await card(page, 'Junior').locator('[data-action=applied]').click();
     await page.waitForFunction(() => document.querySelectorAll('article').length === 0);
     await page.locator('[data-view=saved]').click();
     await page.waitForFunction(() => document.querySelectorAll('article').length === 1);

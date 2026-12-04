@@ -25,9 +25,9 @@ try {
     assert.match(await page.getByTestId('result-count').innerText(), /^30 jobs/);
   });
   await step('merged job shows both source attributions with original links', async () => {
-    await page.fill('input[type=search]', 'Fixture');
-    await page.waitForFunction(() => document.querySelectorAll('article').length === 6);
-    const card = page.locator('article', { hasText: 'Fixture PHP Developer' });
+    await page.fill('input[type=search]', 'PHP Developer');
+    await page.waitForFunction(() => document.querySelectorAll('article').length === 1);
+    const card = page.locator('article', { hasText: 'PHP Developer' });
     const text = await card.innerText();
     assert.match(text, /Source: Remotive \(remotive\.com\)/);
     assert.match(text, /Source: Remote OK \(remoteok\.com\)/);
@@ -36,14 +36,16 @@ try {
     for (const h of hrefs) { assert.match(h[1], /noopener/); assert.match(h[1], /nofollow/); assert.equal(h[2], '_blank'); }
   });
   await step('single-source job links to its own original posting', async () => {
-    const card = page.locator('article', { hasText: 'Fixture Designer' });
+    await page.fill('input[type=search]', 'Designer');
+    await page.waitForFunction(() => document.querySelectorAll('article').length === 1);
+    const card = page.locator('article', { hasText: 'Designer' });
     assert.equal(await card.locator('a', { hasText: 'View original posting' }).getAttribute('href'), 'https://remotive.com/remote-jobs/e2e-6');
   });
   await step('search filters the list live', async () => {
     await page.fill('input[type=search]', 'Designer');
     await page.waitForFunction(() => document.querySelectorAll('article').length === 1);
-    assert.ok(await page.getByText('Fixture Designer').isVisible());
-    assert.equal(await page.getByText('Fixture PHP Developer').count(), 0);
+    assert.ok(await page.getByText('Designer').isVisible());
+    assert.equal(await page.getByText('PHP Developer').count(), 0);
   });
   await step('candidate cannot open the admin sources page', async () => {
     const r = await page.goto(base + '/admin/sources');

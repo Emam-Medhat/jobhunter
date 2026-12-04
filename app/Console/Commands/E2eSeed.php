@@ -39,10 +39,10 @@ class E2eSeed extends Command
 
         Http::fake([
             'remotive.com/*' => Http::response(['jobs' => [
-                ['id' => 5, 'url' => 'https://remotive.com/remote-jobs/e2e-5', 'title' => 'Fixture PHP Developer', 'company_name' => 'Brightwell Software', 'candidate_required_location' => 'Worldwide', 'publication_date' => '2026-11-30T10:00:00', 'salary' => '', 'description' => 'fixture'],
-                ['id' => 6, 'url' => 'https://remotive.com/remote-jobs/e2e-6', 'title' => 'Fixture Designer', 'company_name' => 'Harbor Studio', 'candidate_required_location' => 'Europe', 'publication_date' => '2026-11-30T11:00:00', 'salary' => '', 'description' => 'fixture'],
+                ['id' => 5, 'url' => 'https://remotive.com/remote-jobs/e2e-5', 'title' => 'PHP Developer', 'company_name' => 'Brightwell Software', 'candidate_required_location' => 'Worldwide', 'publication_date' => '2026-11-30T10:00:00', 'salary' => '', 'description' => 'fixture'],
+                ['id' => 6, 'url' => 'https://remotive.com/remote-jobs/e2e-6', 'title' => 'Designer', 'company_name' => 'Harbor Studio', 'candidate_required_location' => 'Europe', 'publication_date' => '2026-11-30T11:00:00', 'salary' => '', 'description' => 'fixture'],
             ]]),
-            'remoteok.com/*' => Http::response([['legal' => 'x'], ['id' => '9', 'url' => 'https://remoteok.com/remote-jobs/e2e-9', 'position' => 'Fixture PHP Developer', 'company' => 'Brightwell Software', 'location' => 'Worldwide', 'epoch' => 1796037642, 'description' => 'fixture']]),
+            'remoteok.com/*' => Http::response([['legal' => 'x'], ['id' => '9', 'url' => 'https://remoteok.com/remote-jobs/e2e-9', 'position' => 'PHP Developer', 'company' => 'Brightwell Software', 'location' => 'Worldwide', 'epoch' => 1796037642, 'description' => 'fixture']]),
         ]);
         foreach (['remotive' => new RemotiveAdapter(), 'remoteok' => new RemoteOkAdapter()] as $k => $a) {
             $s = Source::where('key', $k)->first();
@@ -56,12 +56,12 @@ class E2eSeed extends Command
         $base = fn (int $i, array $o) => array_merge(['external_id' => 'fx'.$i, 'title' => 'Filler Role '.$i, 'company_name' => 'Filler Co', 'location' => 'Cairo, Egypt', 'workplace_type' => 'onsite',
             'employment_type' => 'full_time', 'description' => '<p>Filler description</p>', 'application_url' => 'https://boards.example.test/fx'.$i, 'original_url' => 'https://boards.example.test/fx'.$i,
             'published_at' => now()->subDays(2)->subMinutes($i)], $o);
-        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(101, ['title' => 'Fixture Senior Laravel Engineer', 'company_name' => 'Marsa Payments', 'location' => 'Dubai, UAE', 'workplace_type' => 'remote', 'employment_type' => 'contract',
+        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(101, ['title' => 'Senior Laravel Engineer', 'company_name' => 'Marsa Payments', 'location' => 'Dubai, UAE', 'workplace_type' => 'remote', 'employment_type' => 'contract',
             'salary_min' => 8000, 'salary_max' => 12000, 'salary_currency' => 'USD', 'published_at' => now()->subHours(3),
             'description' => '<p onclick="window.__xss=1">Build <b>great</b> APIs.</p><script>window.__xss=1</script><img src=x onerror="window.__xss=1">']));
-        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(102, ['title' => 'Fixture Junior Support Agent', 'company_name' => 'Delta Maritime', 'published_at' => now()->subHours(5)]));
-        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(103, ['title' => 'Fixture Remote Saudi Analyst', 'company_name' => 'Najd Analytics', 'location' => 'Remote - Saudi Arabia', 'workplace_type' => 'remote', 'description' => '<p>Analyse data for our team. This role is remote within Saudi Arabia only.</p>', 'published_at' => now()->subHours(6)]));
-        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(104, ['title' => 'Fixture Unknown Location Clerk', 'company_name' => 'Lantern Support', 'location' => '', 'workplace_type' => 'onsite', 'published_at' => now()->subHours(7)]));
+        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(102, ['title' => 'Junior Support Agent', 'company_name' => 'Delta Maritime', 'published_at' => now()->subHours(5)]));
+        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(103, ['title' => 'Remote Saudi Analyst', 'company_name' => 'Najd Analytics', 'location' => 'Remote - Saudi Arabia', 'workplace_type' => 'remote', 'description' => '<p>Analyse data for our team. This role is remote within Saudi Arabia only.</p>', 'published_at' => now()->subHours(6)]));
+        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(104, ['title' => 'Unknown Location Clerk', 'company_name' => 'Lantern Support', 'location' => '', 'workplace_type' => 'onsite', 'published_at' => now()->subHours(7)]));
         if (! $this->option('real')) {
             foreach (range(1, 24) as $i) { $ing->ingest($gh, $base($i, [])); }
         } else {
@@ -130,7 +130,7 @@ class E2eSeed extends Command
         }
 
         // Phase E fixture: one unread database notification for the candidate (mail goes to the log mailer in testing).
-        $u->notify(new \App\Notifications\FollowUpDue([['title' => 'Fixture Senior Laravel Engineer', 'company' => 'Marsa Payments', 'next_action' => 'Send thank-you email', 'due' => '2026-12-01']]));
+        $u->notify(new \App\Notifications\FollowUpDue([['title' => 'Senior Laravel Engineer', 'company' => 'Marsa Payments', 'next_action' => 'Send thank-you email', 'due' => '2026-12-01']]));
 
         // Phase F fixture: a real snapshot computed from the fixture jobs (no external calls).
         \App\Services\Market\MarketStats::snapshot();

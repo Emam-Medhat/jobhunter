@@ -46,7 +46,7 @@ try {
     assert.ok(await page.locator('a[href^="https://search.gleif.org/"]').count());
     await page.click('[data-testid=tab-jobs]');
     await page.waitForSelector('[data-testid=panel-jobs]');
-    assert.match(await page.getByTestId('panel-jobs').innerText(), /Fixture Senior Laravel Engineer/);
+    assert.match(await page.getByTestId('panel-jobs').innerText(), /Senior Laravel Engineer/);
     assert.equal(await page.getByTestId('admin-lookup').count(), 0);
     await page.screenshot({ path: shots + '/pD-company.png', fullPage: true });
   });

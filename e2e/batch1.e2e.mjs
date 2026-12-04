@@ -45,7 +45,7 @@ try {
     assert.ok(about.includes('Payments'), 'specialties missing');
     await page.click('[data-testid=tab-jobs]');
     await page.waitForSelector('[data-testid=panel-jobs]');
-    assert.ok((await page.textContent('[data-testid=panel-jobs]')).includes('Fixture Senior Laravel Engineer'));
+    assert.ok((await page.textContent('[data-testid=panel-jobs]')).includes('Senior Laravel Engineer'));
     await page.click('[data-testid=tab-posts]');
     await page.waitForSelector('[data-testid=panel-posts]');
     assert.ok((await page.textContent('[data-testid=panel-posts]')).includes('second engineering hub in Cairo'), 'company post missing');
