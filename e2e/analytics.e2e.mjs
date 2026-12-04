@@ -20,6 +20,11 @@ try {
   assert.match(total, /^\d+$/, 'applications total must be a real number');
   assert.ok(await page.getByTestId('stage-wishlist').isVisible(), 'every stage row renders');
   assert.ok((await page.content()).includes('Companies with the most jobs'));
+  assert.ok(await page.getByTestId('analytics-days').isVisible(), 'the date range selector renders');
+  assert.ok(await page.getByTestId('analytics-sources').isVisible(), 'the per-source section renders');
+  await page.getByTestId('analytics-days').selectOption('30');
+  await page.waitForTimeout(600);
+  assert.ok((await page.content()).includes('Signups, last 30 days'), 'changing the range updates the signup heading');
   await page.screenshot({ path: shots + '/a1-analytics.png', fullPage: true });
   assert.deepEqual(errors, []);
   console.log('PASS analytics page renders with real counts');
