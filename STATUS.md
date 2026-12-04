@@ -1089,3 +1089,10 @@ Terms read on 2026-12-04 before adding anything:
 - Fixed on the way: "Gulf &amp; Egypt Only" showed a literal &amp; on /jobs (label and note); the strip count uses thousands separators.
 - Real seeded run (throwaway DB jobhunter_src2, live Himalayas, 5 pages): 100 new jobs; 2 candidates, 4 saved searches. Notifications written: 2 (Engineer roles: 31, Python: 9) for candidate A. Not written: 1 search with zero matches, 1 owner who switched the category off. A second call straight after wrote 0 (2 on cooldown, 1 zero, 1 opted out). Strip for candidate A, whose previous visit was set to an hour before the run: 3,040 new jobs.
 - Tests: Src3AlertsTest (8). Suite 603 passed (2938 assertions), single full run.
+
+## SRC4 - phone card layout for admin tables, markAllRead scope
+- Every table with a header row becomes one card per row below 768px: first column is the card title, each other cell shows its column label above its value, buttons are full width at the bottom, no horizontal scroll (scrollWidth = viewport at 390 on Sources, Users, Audit log, Notifications, Settings, in Arabic). Done once, for all data tables (Sources, Users, Audit log, Plans, Invoices, Queue and Scheduler monitors, Source health, Analytics, Job intelligence, AI usage and the candidate plan invoices), by public/js/stack-tables.js (copies each header text onto its cells, re-runs on Livewire updates) plus one CSS block. Key/value tables without a header are unchanged.
+- Audit log: empty state line instead of a blank page.
+- markAllRead only marks the categories currently visible.
+- Tests: two more in Src3AlertsTest. Suite 605 passed (2945 assertions), single full run.
+- Not verified: a populated audit log in cards (the throwaway DB had no audit rows; the Users table proves the same mechanism).

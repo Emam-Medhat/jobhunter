@@ -1,5 +1,6 @@
 <div>
     <h1>{{ __('Audit logs') }}</h1>
+    @if($logs->isEmpty())<p class="muted" data-testid="audit-empty">{{ __('No audit entries yet.') }}</p>@endif
     <table class="table"><thead><tr><th>{{ __('When') }}</th><th>{{ __('Actor') }}</th><th>{{ __('Action') }}</th><th>{{ __('Subject') }}</th><th>{{ __('IP') }}</th></tr></thead><tbody>
     @foreach($logs as $l)
         <tr><td>{{ $l->created_at }}</td><td>{{ $l->actor?->email ?? 'system' }}</td><td>{{ $l->action }}</td>

@@ -13,7 +13,7 @@
         </div>
     @endif
     @if($sources->contains(fn ($s) => $s->backfill_state === 'in_progress' && $s->backfill_updated_at?->gt(now()->subMinutes(2))))<div wire:poll.10s></div>@endif
-    <div class="table-wrap"><table class="table sources-table" style="font-size:.8rem"><thead><tr><th>{{ __('Source') }}</th><th>{{ __('Status') }}</th><th>{{ __('Credentials') }}</th><th>{{ __('Limit') }}</th><th>{{ __('Last run') }}</th><th>{{ __('Errors (7 days)') }}</th><th>{{ __('Last error') }}</th><th>{{ __('Next run') }}</th><th></th></tr></thead><tbody>
+    <div class="table-wrap"><table class="table sources-table"><thead><tr><th>{{ __('Source') }}</th><th>{{ __('Status') }}</th><th>{{ __('Credentials') }}</th><th>{{ __('Limit') }}</th><th>{{ __('Last run') }}</th><th>{{ __('Errors (7 days)') }}</th><th>{{ __('Last error') }}</th><th>{{ __('Next run') }}</th><th></th></tr></thead><tbody>
     @foreach($sources as $s)
         <tr wire:key="src-{{ $s->id }}" data-source="{{ $s->key }}">
             <td><strong>{{ $s->name }}</strong></td>

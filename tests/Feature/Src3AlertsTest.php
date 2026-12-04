@@ -136,3 +136,21 @@ it('runs the alerts after a real import run and a failure in them never breaks t
     $n = $u->notifications()->first();
     expect($n)->not->toBeNull()->and($n->data['count'])->toBe(1);
 });
+
+it('marks only the visible categories read', function () {
+    $u = makeUser();
+    foreach (['saved_search_matches', 'post_activity'] as $k) {
+        \Illuminate\Support\Facades\DB::table('notifications')->insert(['id' => (string) \Illuminate\Support\Str::uuid(), 'type' => 'x', 'notifiable_type' => $u::class, 'notifiable_id' => $u->id, 'data' => json_encode(['kind' => $k]), 'created_at' => now(), 'updated_at' => now()]);
+    }
+    NotificationPreference::for($u)->forceFill(['social_activity' => false])->save();
+    Livewire::actingAs($u)->test(\App\Livewire\Candidate\Notifications::class)->call('markAllRead');
+    expect($u->notifications()->whereNull('read_at')->count())->toBe(1)
+        ->and($u->notifications()->whereNull('read_at')->first()->data['kind'])->toBe('post_activity');
+});
+
+it('serves the phone card layout for data tables and shows an empty state on the audit log', function () {
+    $admin = makeUser('super_admin');
+    $this->actingAs($admin)->get('/admin/audit-logs')->assertOk()->assertSee('data-testid="audit-empty"', false)->assertSee('js/stack-tables.js', false);
+    $css = file_get_contents(public_path('css/app.css'));
+    expect($css)->toContain('table[data-stack]')->and(file_get_contents(public_path('js/stack-tables.js')))->toContain("setAttribute('data-stack'");
+});

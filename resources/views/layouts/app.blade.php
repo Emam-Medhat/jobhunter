@@ -76,5 +76,6 @@
     <main class="content" id="main">{{ $slot }}</main>
 </div>
 @livewireScripts
+<script src="{{ asset('js/stack-tables.js') }}" defer></script>
 </body>
 </html>

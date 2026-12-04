@@ -9,7 +9,7 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class Notifications extends Component
 {
-    public function markAllRead(): void { Auth::user()->unreadNotifications->markAsRead(); }
+    public function markAllRead(): void { Auth::user()->visibleNotifications()->whereNull('read_at')->update(['read_at' => now()]); }
 
     public function render()
     {
