@@ -1,5 +1,5 @@
 <div class="job-detail">
-    <p class="crumb"><a href="{{ route('jobs') }}">{{ __('&larr; Back to jobs') }}</a></p>
+    <p class="crumb"><a href="{{ route('jobs') }}">{{ __('← Back to jobs') }}</a></p>
 
     @if($job->status !== 'active')<p class="notice" data-testid="expired-note">{{ __('This job is no longer listed by its sources (') }}{{ \App\Support\Labels::label('job', $job->status) }}{{ __('). Check the original posting before applying.') }}</p>@endif
 

@@ -90,7 +90,9 @@ class JobSearch
 
         return [
             'countries' => $col('country'), 'cities' => $col('city'),
-            'employment_types' => $col('employment_type'), 'experience_levels' => $col('experience_level'),
+            // Only canonical values are offered: raw source strings ("Full-time (Salary)", "Stage") would all render as "Unknown".
+            'employment_types' => array_values(array_intersect($col('employment_type'), array_keys(\App\Support\Labels::SETS['employment']))),
+            'experience_levels' => array_values(array_intersect($col('experience_level'), array_keys(\App\Support\Labels::SETS['experience']))),
             'sources' => \App\Models\Source::whereExists(fn ($e) => $e->selectRaw('1')->from('source_job_records as r')->whereColumn('r.source_id', 'sources.id'))->orderBy('name')->get(['id', 'name']),
         ];
     }

@@ -6,10 +6,10 @@
         <p class="notice" data-testid="matches-needs-cv">{{ __('Upload a CV and set it as default, or add skills to your profile, to see matches.') }} <a href="{{ route('cvs') }}">{{ __('My CVs') }}</a></p>
     @else
         @if($status === 'computing' && ! $stalled)<p data-testid="matches-computing">{{ __('Calculating your matches...') }}</p>@endif
-        @if($status === 'computing' && $stalled)<p class="notice" role="status" data-testid="matches-stalled">{ __('This is taking longer than expected. The background worker may be busy or stopped. Nothing is lost.') } <button type="button" class="btn secondary" wire:click="$refresh">{ __('Refresh') }</button></p>@endif
+        @if($status === 'computing' && $stalled)<p class="notice" role="status" data-testid="matches-stalled">{{ __('This is taking longer than expected. The background worker may be busy or stopped. Nothing is lost.') }} <button type="button" class="btn secondary" wire:click="$refresh">{{ __('Refresh') }}</button></p>@endif
         <form class="filters" wire:submit.prevent>
             <label>{{ __('Minimum score') }} <input type="number" min="0" max="100" wire:model.live.debounce.400ms="min" aria-label="{{ __('Minimum score') }}"></label>
-            <label class="inline"><input type="checkbox" wire:model.live="gulf_only" aria-label="{{ __('Gulf &amp; Egypt Only') }}"> {{ __('Gulf &amp; Egypt Only') }}</label>
+            <label class="inline"><input type="checkbox" wire:model.live="gulf_only" aria-label="{{ __('Gulf & Egypt Only') }}"> {{ __('Gulf & Egypt Only') }}</label>
         </form>
         @if($canRerank)
         <section class="card" data-testid="ai-rerank"><h3>{{ __('AI reranking of your top') }} {{ \App\Services\Ai\AiTasks::RERANK_MAX }}</h3>

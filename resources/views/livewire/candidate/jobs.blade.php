@@ -65,7 +65,7 @@
         <input type="search" wire:model.live.debounce.400ms="q" placeholder="{{ __('Search title or company') }}" aria-label="{{ __('Search jobs') }}">
         <select wire:model.live="country" aria-label="{{ __('Country') }}"><option value="">{{ __('Any country') }}</option>@foreach($options['countries'] as $o)<option>{{ $o }}</option>@endforeach</select>
         <select wire:model.live="city" aria-label="{{ __('City') }}"><option value="">{{ __('Any city') }}</option>@foreach($options['cities'] as $o)<option>{{ $o }}</option>@endforeach</select>
-        <label class="inline"><input type="checkbox" wire:model.live="gulf_only" aria-label="{!! __('Gulf &amp; Egypt Only') !!}" data-testid="gulf-only"> {!! __('Gulf &amp; Egypt Only') !!}</label>
+        <label class="inline"><input type="checkbox" wire:model.live="gulf_only" aria-label="{!! __('Gulf & Egypt Only') !!}" data-testid="gulf-only"> {!! __('Gulf & Egypt Only') !!}</label>
         <label class="inline"><input type="checkbox" wire:model.live="remote" aria-label="{{ __('Remote only') }}"> {{ __('Remote only') }}</label>
         <select wire:model.live="employment_type" aria-label="{{ __('Job type') }}"><option value="">{{ __('Any job type') }}</option>@foreach($options['employment_types'] as $o)<option value="{{ $o }}">{{ \App\Support\Labels::label('employment', $o) }}</option>@endforeach</select>
         <select wire:model.live="experience_level" aria-label="{{ __('Experience level') }}"><option value="">{{ __('Any level') }}</option>@foreach($options['experience_levels'] as $o)<option value="{{ $o }}">{{ \App\Support\Labels::label('experience', $o) }}</option>@endforeach</select>
@@ -94,7 +94,7 @@
     </form>
 
     <p class="muted" data-testid="result-count">{{ trans_choice(':count job|:count jobs', $jobs->total(), ['count' => $jobs->total()]) }}</p>
-    <p class="muted"><small>{!! __('Country, city and level are inferred from the posting text when the source does not provide them. Salary filters only match jobs that state a salary. "Gulf &amp; Egypt Only" keeps jobs whose location is in one of the seven countries. Combined with Remote only, it shows only jobs whose description explicitly says candidates in those countries may do the remote work. A remote label such as "Remote - UAE" alone is not enough. The sources have no eligibility field, so this is read from the text and is not confirmed by the employer: always check the original posting.') !!}</small></p>
+    <p class="muted"><small>{!! __('Country, city and level are inferred from the posting text when the source does not provide them. Salary filters only match jobs that state a salary. "Gulf & Egypt Only" keeps jobs whose location is in one of the seven countries. Combined with Remote only, it shows only jobs whose description explicitly says candidates in those countries may do the remote work. A remote label such as "Remote - UAE" alone is not enough. The sources have no eligibility field, so this is read from the text and is not confirmed by the employer: always check the original posting.') !!}</small></p>
     @if($jobs->count())<div class="job-grid">@endif
     @forelse($jobs as $job)
         @php($st = $states[$job->id] ?? null)

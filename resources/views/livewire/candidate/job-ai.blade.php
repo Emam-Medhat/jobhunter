@@ -1,10 +1,10 @@
 <div @if($pending) wire:poll.3s @endif>
-    <p><a href="{{ route('jobs.show', $job) }}">{{ __('&larr; Back to the job') }}</a></p>
+    <p><a href="{{ route('jobs.show', $job) }}">{{ __('← Back to the job') }}</a></p>
     <h1>{{ __('AI career tools') }}</h1>
     <p class="muted">{{ __('For') }} <strong>{{ $job->title }}</strong> {{ __('at') }} {{ $job->company_name }}{{ __('. Everything here is advice drafted from your CV and the job text. Check it before you use it. Nothing is sent to anyone and no application is submitted for you.') }}</p>
     @if(! $cv)<p class="notice" data-testid="ai-needs-cv">{{ __('Upload a CV to use these tools.') }} <a href="{{ route('cvs') }}">{{ __('My CVs') }}</a></p>
     @else
-    <p class="muted">{{ __('Using your CV:') }} {{ $cv->original_name ?? ('CV #'.$cv->id) }}@if($credits !== null) {{ __('&middot; AI credits:') }} <strong data-testid="credits">{{ $credits }}</strong>@endif</p>
+    <p class="muted">{{ __('Using your CV:') }} {{ $cv->original_name ?? ('CV #'.$cv->id) }}@if($credits !== null) {{ __('· AI credits:') }} <strong data-testid="credits">{{ $credits }}</strong>@endif</p>
     @if($message)<p role="status" class="notice" data-testid="ai-message">{{ $message }}</p>@endif
     @if(! $configured)<p class="notice" data-testid="ai-not-configured">{{ __('AI is not set up on this server yet, so the AI sections cannot run. The free checks work now.') }}</p>@endif
 
@@ -24,7 +24,7 @@
             @if(! $r || in_array($r->status, ['failed', 'not_configured'], true))
                 @if(isset($failed[$f]) && ! $r)<p class="error">Last try failed: {{ $failed[$f]->error }} You were not charged.</p>@endif
                 <button type="button" wire:click="run('{{ $f }}')" data-testid="run-{{ $f }}" @disabled(! $configured)>Run{{ \App\Services\Ai\AiCredits::enabled() ? ' ('.\App\Services\Ai\AiCredits::cost($f).' credits)' : '' }}</button>
-            @elseif($r->status !== 'ok' && \App\Support\Waiting::stalled($r->updated_at ?? $r->created_at))<p class="notice" role="status" data-testid="stalled-{{ $f }}">{ __('This is taking longer than expected. The background worker may be busy or stopped. Nothing is lost.') } <button type="button" class="btn secondary" wire:click="$refresh">{ __('Refresh') }</button></p>
+            @elseif($r->status !== 'ok' && \App\Support\Waiting::stalled($r->updated_at ?? $r->created_at))<p class="notice" role="status" data-testid="stalled-{{ $f }}">{{ __('This is taking longer than expected. The background worker may be busy or stopped. Nothing is lost.') }} <button type="button" class="btn secondary" wire:click="$refresh">{{ __('Refresh') }}</button></p>
             @elseif($r->status !== 'ok')<p data-testid="running-{{ $f }}">{{ __('Working on it...') }}</p>
             @else
                 <p class="muted">Made by {{ $r->provider }} ({{ $r->model }}) on {{ \App\Support\Dates::format($r->completed_at) }}. This is an AI estimate, not a fact.</p>

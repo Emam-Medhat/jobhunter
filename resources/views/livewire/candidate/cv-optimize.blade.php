@@ -1,5 +1,5 @@
 <div>
-    <p><a href="{{ route('cvs.review', $cv) }}">{{ __('&larr; CV version') }} {{ $cv->version }}</a></p>
+    <p><a href="{{ route('cvs.review', $cv) }}">{{ __('← CV version') }} {{ $cv->version }}</a></p>
     <h1>{{ __('Tailor your CV') }} @if($job){{ __('for') }} {{ $job->title }}@endif</h1>
     <p class="notice">{{ __('The AI may only reword your summary and experience descriptions, using facts already in your CV. It cannot add employers, titles, dates, certificates or numbers. Your original CV is never changed. Review every change below, then create a new version.') }}</p>
     @error('optimize')<p class="error" data-testid="optimize-error">{{ $message }}</p>@enderror
@@ -8,7 +8,7 @@
     @foreach($items as $o)
         <article data-optimization="{{ $o->id }}" data-status="{{ $o->status }}" @if(in_array($o->status, ['queued','running']) && ! \App\Support\Waiting::stalled($o->updated_at ?? $o->created_at)) wire:poll.5s @endif>
             <strong>{{ __('Suggestion #') }}{{ $o->id }}</strong> &middot; <span data-testid="optimize-status">{{ \App\Support\Labels::label('ai_status', $o->status) }}</span> @if($o->job)&middot; {{ $o->job->title }}@endif
-            @if(in_array($o->status, ['queued','running']) && \App\Support\Waiting::stalled($o->updated_at ?? $o->created_at))<p class="notice" role="status" data-testid="optimize-stalled">{ __('This is taking longer than expected. The background worker may be busy or stopped. Nothing is lost.') } <button type="button" class="btn secondary" wire:click="$refresh">{ __('Refresh') }</button></p>@endif
+            @if(in_array($o->status, ['queued','running']) && \App\Support\Waiting::stalled($o->updated_at ?? $o->created_at))<p class="notice" role="status" data-testid="optimize-stalled">{{ __('This is taking longer than expected. The background worker may be busy or stopped. Nothing is lost.') }} <button type="button" class="btn secondary" wire:click="$refresh">{{ __('Refresh') }}</button></p>@endif
             @if($o->error)<p class="muted" data-testid="optimize-note">{{ $o->error }}</p>@endif
             @if($o->status === 'ready')
                 @forelse($o->changes ?? [] as $c)

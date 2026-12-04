@@ -74,7 +74,7 @@
             <a href="{{ route('cvs') }}">{{ __('Manage CVs') }}</a></div>
         <div class="card" data-testid="dash-analysis"><span class="muted">{{ __('CV analysis') }}</span>
             @if($latest)
-                <p>{{ __('CV quality') }} <strong>{{ $latest->result['quality_score'] }}</strong>{{ __('/100 &middot; ATS') }} <strong>{{ $latest->result['ats_score'] }}</strong>/100</p>
+                <p>{{ __('CV quality') }} <strong>{{ $latest->result['quality_score'] }}</strong>{{ __('/100 · ATS') }} <strong>{{ $latest->result['ats_score'] }}</strong>/100</p>
                 <p class="muted">{{ __('AI estimate, not a verdict. Level: :level.', ['level' => $latest->result['professional_level']]) }}</p>
             @else<p class="muted">{{ __('No finished analysis yet. Open a CV and run an analysis (needs an AI provider set up by the site admin).') }}</p>@endif
         </div>
@@ -108,7 +108,7 @@
         @empty<p class="muted">{{ __('No CVs uploaded.') }}</p>@endforelse
     </section>
     <section class="card" data-testid="dash-history"><h2>{{ __('Analysis history') }}</h2>
-        @forelse($history as $h)<p>{{ \App\Support\Dates::format($h->created_at) }} &middot; {{ \App\Support\Labels::label('ai_status', $h->status) }} @if($h->status === 'ok') {{ __('&middot; quality') }} {{ $h->result['quality_score'] }}{{ __(', ATS') }} {{ $h->result['ats_score'] }}@elseif($h->error) &middot; {{ $h->error }}@endif</p>
+        @forelse($history as $h)<p>{{ \App\Support\Dates::format($h->created_at) }} &middot; {{ \App\Support\Labels::label('ai_status', $h->status) }} @if($h->status === 'ok') {{ __('· quality') }} {{ $h->result['quality_score'] }}{{ __(', ATS') }} {{ $h->result['ats_score'] }}@elseif($h->error) &middot; {{ $h->error }}@endif</p>
         @empty<p class="muted">{{ __('No analyses yet.') }}</p>@endforelse
     </section>
     </div>

@@ -15,7 +15,7 @@
                     <ul class="u-mt-2">@foreach($n->data['jobs'] ?? [] as $j)<li>{{ $j['title'] }} {{ __('at') }} {{ $j['company'] }}</li>@endforeach</ul>
                     <p class="u-mt-1"><a href="/companies?view=watching">{{ __('See your watched companies') }}</a></p>
                 @elseif(($n->data['kind'] ?? '') === 'saved_search_alert')
-                    <strong>{{ $n->data['count'] ?? 0 }} {{ __('new jobs match &quot;') }}{{ $n->data['name'] ?? '' }}&quot;</strong>
+                    <strong>{{ $n->data['count'] ?? 0 }} {{ __('new jobs match "') }}{{ $n->data['name'] ?? '' }}&quot;</strong>
                     <ul class="u-mt-2">@foreach($n->data['jobs'] ?? [] as $j)<li>{{ $j['title'] }} {{ __('at') }} {{ $j['company'] }}</li>@endforeach</ul>
                     <p class="u-mt-1"><a href="{{ $n->data['url'] ?? '/jobs' }}">{{ __('View matching jobs') }}</a></p>
                 @elseif(($n->data['kind'] ?? '') === 'followup_due')

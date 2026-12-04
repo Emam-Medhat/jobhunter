@@ -1,5 +1,5 @@
 <div>
-    <p><a href="{{ route('cvs') }}">{{ __('&larr; My CVs') }}</a></p>
+    <p><a href="{{ route('cvs') }}">{{ __('← My CVs') }}</a></p>
     <h1>{{ __('Review CV version') }} {{ $cv->version }}</h1>
     <p class="notice">{{ __('Everything below was read automatically from your file and may be wrong or incomplete. Nothing here is confirmed until you check it. Edit anything and save.') }}</p>
     @if($cv->extraction_status === 'failed')
@@ -72,7 +72,7 @@
     @foreach($analyses as $a)
         <article data-analysis="{{ $a->id }}" data-status="{{ $a->status }}" @if(in_array($a->status, ['queued','running']) && ! \App\Support\Waiting::stalled($a->updated_at ?? $a->created_at)) wire:poll.5s @endif>
             <strong>{{ __('Analysis #') }}{{ $a->id }}</strong> &middot; {{ $a->created_at->format('Y-m-d H:i') }} &middot; <span data-testid="analysis-status">{{ \App\Support\Labels::label('ai_status', $a->status) }}</span>
-            @if(in_array($a->status, ['queued','running']) && \App\Support\Waiting::stalled($a->updated_at ?? $a->created_at))<p class="notice" role="status" data-testid="analysis-stalled">{ __('This is taking longer than expected. The background worker may be busy or stopped. Nothing is lost.') } <button type="button" class="btn secondary" wire:click="$refresh">{ __('Refresh') }</button></p>@endif
+            @if(in_array($a->status, ['queued','running']) && \App\Support\Waiting::stalled($a->updated_at ?? $a->created_at))<p class="notice" role="status" data-testid="analysis-stalled">{{ __('This is taking longer than expected. The background worker may be busy or stopped. Nothing is lost.') }} <button type="button" class="btn secondary" wire:click="$refresh">{{ __('Refresh') }}</button></p>@endif
             @if($a->provider)<span class="muted"> &middot; {{ $a->provider }} {{ $a->model }}</span>@endif
             @if($a->status === 'ok' && $a->result)
                 @php $r = $a->result; @endphp

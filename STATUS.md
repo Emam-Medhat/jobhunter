@@ -1343,3 +1343,9 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - The real-job copy re-checks the guard, inserts without INSERT IGNORE, and throws if any copied row is missing afterwards.
 - Tests: FixtureCommandsGuardTest (4). Suite: 739 passed, 5021 assertions.
 - Not done: nothing prevents someone from setting APP_ENV=testing on a production host with a database named jobhunter_test; the database-name check is the second lock.
+
+## WALK1: role walkthrough fixes (candidate and admin)
+- Walked as a person: register, verify (link read from the mail log), login, CV upload, profile, search, filter, save search, save job, mark applied, applications, notifications, Arabic, light theme, 390px; admin: all 22 routes, suspend with and without reason, reinstate, assign plan, retry failed job, hide reported post.
+- Fixed: job-type filter listed raw source strings as many "Unknown" options (only canonical values are offered now); HTML entities printed literally inside translated strings (KB ·, Review & correct, arrows, Brønnøysund, notification title quote, Gulf & Egypt); four stalled-notice blocks printed raw `{ __(...) }` code.
+- Guard test: WalkthroughRegressionTest (2 tests). Suite: 741 passed.
+- Not done: see the walkthrough report (missing flows listed for the user, no product decisions made).

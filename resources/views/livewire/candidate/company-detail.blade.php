@@ -266,7 +266,7 @@
                 @if($company->ch_number) &middot; <a href="https://find-and-update.company-information.service.gov.uk/company/{{ $company->ch_number }}" target="_blank" rel="noopener noreferrer nofollow">{{ __('Companies House') }} {{ $company->ch_number }}</a>@endif
                 @if($company->sec_cik) &middot; <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={{ $company->sec_cik }}" target="_blank" rel="noopener noreferrer nofollow">{{ __('SEC EDGAR CIK') }} {{ $company->sec_cik }}</a>@endif
                 @if($company->fr_siren) &middot; <a href="https://annuaire-entreprises.data.gouv.fr/entreprise/{{ $company->fr_siren }}" target="_blank" rel="noopener noreferrer nofollow">{{ __('SIREN') }} {{ $company->fr_siren }}</a>@endif
-                @if($company->no_orgnr) &middot; <a href="https://virksomhet.brreg.no/nb/oppslag/enheter/{{ $company->no_orgnr }}" target="_blank" rel="noopener noreferrer nofollow">{{ __('Br&oslash;nn&oslash;ysund') }} {{ $company->no_orgnr }}</a>@endif
+                @if($company->no_orgnr) &middot; <a href="https://virksomhet.brreg.no/nb/oppslag/enheter/{{ $company->no_orgnr }}" target="_blank" rel="noopener noreferrer nofollow">{{ __('Brønnøysund') }} {{ $company->no_orgnr }}</a>@endif
                 @if($company->fi_ytunnus) &middot; <a href="https://tietopalvelu.ytj.fi/yritys/{{ $company->fi_ytunnus }}" target="_blank" rel="noopener noreferrer nofollow">{{ __('YTJ') }} {{ $company->fi_ytunnus }}</a> {{ __('(CC BY 4.0)') }}@endif
             </p>
             <p class="muted" data-testid="company-honesty">{{ __('Compiled from the sources above and not guaranteed complete or current; the linked registry pages are the authoritative record.') }}</p>
