@@ -778,3 +778,23 @@ Honest limits of this phase:
 - No calendar integration, no ICS export, no email parsing of invitations.
 - Interview outcome is recorded but does not move the stage automatically.
 - Nothing checks whether a CV was really sent to an employer; the CV field is the user's own record.
+
+## Phase I18N1: Arabic and English with real RTL (Dec 4, 2026)
+
+What already existed: a per-user `locale` column, a `SetUserLocale` middleware, an `ar.json` with 80 keys, a language select buried on the Appearance settings page, and a base `[dir=rtl]` CSS block.
+
+What this phase added:
+- A language switcher (EN / ع) in the top bar of every signed-in screen, posting to `POST /language/{locale}`. The choice is saved on the user row and applied on the next request.
+- `lang/ar.json` grew from 80 to 280 keys, covering the layout, dashboard, jobs list, job detail, company page, profile, applications (including the interview panel), messages and feed.
+- Arabic date formatting without the intl extension: `App\Support\Dates::format()` prints Arabic month names and a ص/م clock for `ar`, and `4 Dec 2026, 6:20 PM` for `en`. All 17 `toDayDateTimeString()` calls in the views were replaced. Digits stay Western, as used in Egypt.
+- RTL layout fixes for the signed-in shell: table cells, notification badge, top-bar user, own message bubbles, analysis accent border, mobile off-canvas sidebar sliding from the right.
+- Tests: LanguageTest 13 passed - default LTR, switch to Arabic persists and renders `dir="rtl"` with Arabic navigation, unsupported locale 404, switch back to English, seven main screens render Arabic with RTL, every key in `ar.json` resolves to its Arabic value, the Appearance page still saves Arabic, and date localization in both locales.
+
+Honest limits:
+- Coverage is the screens listed above. Admin, employer, auth, CV review and AI panels still show English; they fall back to English rather than showing a broken half-translation.
+- Anything built in Blade from data (job titles, company names, descriptions, notes) is shown as stored. No machine translation of content.
+- The `ar.json` strings are keyed by the English source text, so a future wording change to an English label silently drops its Arabic until the key is updated.
+- No RTL check of the email templates, no Arabic search stemming (MySQL full-text search is configured for English), and no Arabic-language AI prompts.
+- No automated visual regression for RTL; the check is a browser screenshot plus the tests above.
+- Interview reminders are still missing (recorded under Phase P1): an interview date is stored and shown, but nothing notifies the user before it.
+

@@ -26,7 +26,7 @@
                 <button type="button" wire:click="run('{{ $f }}')" data-testid="run-{{ $f }}" @disabled(! $configured)>Run{{ \App\Services\Ai\AiCredits::enabled() ? ' ('.\App\Services\Ai\AiCredits::cost($f).' credits)' : '' }}</button>
             @elseif($r->status !== 'ok')<p data-testid="running-{{ $f }}">Working on it...</p>
             @else
-                <p class="muted">Made by {{ $r->provider }} ({{ $r->model }}) on {{ $r->completed_at?->toDayDateTimeString() }}. This is an AI estimate, not a fact.</p>
+                <p class="muted">Made by {{ $r->provider }} ({{ $r->model }}) on {{ \App\Support\Dates::format($r->completed_at) }}. This is an AI estimate, not a fact.</p>
                 @if($f === 'ats_ai')
                     <p><strong>Score {{ $r->result['score'] }}/100</strong></p>
                     <ul>@foreach($r->result['issues'] as $i)<li>[{{ $i['severity'] }}] {{ $i['text'] }}</li>@endforeach</ul>

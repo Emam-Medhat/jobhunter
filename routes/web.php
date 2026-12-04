@@ -72,6 +72,13 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'active', 'verified'])->group(function () {
+    Route::post('/language/{locale}', function (\Illuminate\Http\Request $request, string $locale) {
+        abort_unless(in_array($locale, \App\Http\Middleware\SetUserLocale::LOCALES, true), 404);
+        $request->user()->forceFill(['locale' => $locale])->save();
+        app()->setLocale($locale);
+
+        return back();
+    })->name('language.switch');
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
     Route::get('/jobs', Jobs::class)->name('jobs');
     Route::get('/jobs/{job}', JobDetail::class)->whereNumber('job')->name('jobs.show');

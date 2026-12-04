@@ -27,7 +27,7 @@
             <p>
                 <strong>{{ ucfirst($r->type) }} #{{ $r->target_id }}</strong>
                 <span class="badge">{{ $r->status }}</span>
-                <span class="muted">&middot; {{ __('reported by') }} {{ $r->reporter?->name ?? __('a deleted user') }} &middot; {{ $r->created_at->toDayDateTimeString() }}</span>
+                <span class="muted">&middot; {{ __('reported by') }} {{ $r->reporter?->name ?? __('a deleted user') }} &middot; {{ \App\Support\Dates::format($r->created_at) }}</span>
             </p>
             <p class="muted" data-testid="report-reason">{{ $r->reason }}</p>
             <blockquote data-testid="report-content" style="border-left:3px solid var(--line,#e5e7eb);padding-left:10px;margin:6px 0">

@@ -34,7 +34,7 @@
                 @else
                     <strong>Notification</strong>
                 @endif
-                <p class="muted" style="margin:4px 0 0">{{ $n->created_at->toDayDateTimeString() }}@if($n->read_at) · read @else · unread @endif</p>
+                <p class="muted" style="margin:4px 0 0">{{ \App\Support\Dates::format($n->created_at) }}@if($n->read_at) · read @else · unread @endif</p>
             </article>
         @empty
             <p class="muted">No notifications yet.</p>

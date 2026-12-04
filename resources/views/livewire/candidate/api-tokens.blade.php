@@ -17,7 +17,7 @@
         @forelse($tokens as $t)
             <article class="card" style="margin-bottom:10px" data-testid="token-{{ $t->id }}">
                 <strong>{{ $t->name }}</strong>
-                <p class="muted" style="margin:4px 0">{{ __('Created') }}: {{ $t->created_at->toDayDateTimeString() }}@if($t->last_used_at) · {{ __('Last used') }}: {{ $t->last_used_at->toDayDateTimeString() }}@endif</p>
+                <p class="muted" style="margin:4px 0">{{ __('Created') }}: {{ \App\Support\Dates::format($t->created_at) }}@if($t->last_used_at) · {{ __('Last used') }}: {{ \App\Support\Dates::format($t->last_used_at) }}@endif</p>
                 <button type="button" class="danger" wire:click="revoke({{ $t->id }})" data-testid="revoke-{{ $t->id }}">{{ __('Revoke') }}</button>
             </article>
         @empty

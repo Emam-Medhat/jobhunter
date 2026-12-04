@@ -77,7 +77,7 @@
                     @if($job->remote_eligibility)<dt>{{ __('Remote eligibility') }}</dt><dd data-testid="eligibility">{{ ['explicit_allowed' => 'Description explicitly allows candidates in a Gulf/Egypt country', 'country_mentioned' => 'Remote label names a Gulf/Egypt country, no explicit allowance', 'location_only' => 'Gulf/Egypt place named, remote eligibility not stated', 'other_regions' => 'Restricted to or listed for other regions', 'unknown' => 'Unknown'][$job->remote_eligibility] ?? $job->remote_eligibility }}. <small class="muted">Read from the posting text, not confirmed by the employer.@if($job->remote_eligibility_evidence) Evidence: "{{ $job->remote_eligibility_evidence }}".@endif</small></dd>@endif
                     <dt>{{ __('Completeness') }}</dt><dd data-testid="completeness">{{ $job->completeness_score ?? 'n/a' }}/100 <small class="muted">(how many expected fields the posting fills in)</small></dd>
                     <dt>{{ __('Quality') }}</dt><dd data-testid="quality">{{ $job->quality_score ?? 'n/a' }}/100 <small class="muted">(trust signals: freshness, several sources, direct apply link, stated salary, structure, no red flags)</small></dd>
-                    <dt>{{ __('Last verified') }}</dt><dd data-testid="verified">{{ $records->max('last_seen_at')?->toDayDateTimeString() ?? $job->last_seen_at?->toDayDateTimeString() }} <small class="muted">(when a source last listed it)</small></dd>
+                    <dt>{{ __('Last verified') }}</dt><dd data-testid="verified">{{ \App\Support\Dates::format(\Illuminate\Support\Carbon::parse($records->max('last_seen_at') ?? $job->last_seen_at)) }} <small class="muted">(when a source last listed it)</small></dd>
                 </dl>
             </section>
 

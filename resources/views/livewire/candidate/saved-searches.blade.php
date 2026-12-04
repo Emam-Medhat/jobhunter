@@ -15,7 +15,7 @@
                 </p>
                 <p class="muted" style="margin:4px 0">
                     <a href="{{ $s->url() }}" data-testid="view-{{ $s->id }}">{{ __('View results') }}</a>
-                    · {{ __('Last sent') }}: {{ $s->last_sent_at ? $s->last_sent_at->toDayDateTimeString() : __('never') }}
+                    · {{ __('Last sent') }}: {{ $s->last_sent_at ? \App\Support\Dates::format($s->last_sent_at) : __('never') }}
                     · <button type="button" class="link" wire:click="delete({{ $s->id }})" data-testid="delete-{{ $s->id }}">{{ __('Delete') }}</button>
                 </p>
             </article>

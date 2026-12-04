@@ -147,7 +147,7 @@
                                         @endforeach
                                     </div>
                                 @endif
-                                <p class="muted">{{ $post->created_at->toDayDateTimeString() }}
+                                <p class="muted">{{ \App\Support\Dates::format($post->created_at) }}
                                     @if($post->user)<span> &middot; {{ __('published by') }} {{ $post->user->displayName() }}</span>@endif
                                     &middot; {{ trans_choice(':count like|:count likes', (int) $post->reactions_count, ['count' => (int) $post->reactions_count]) }}
                                     &middot; {{ trans_choice(':count comment|:count comments', (int) $post->comments_count, ['count' => (int) $post->comments_count]) }}
@@ -214,7 +214,7 @@
 
         <footer class="cp-prov">
         @if($company->last_verified_at)
-            <p class="muted cp-verified" data-testid="company-last-verified">{{ __('Last verified') }} {{ $company->last_verified_at->toDayDateTimeString() }}</p>
+            <p class="muted cp-verified" data-testid="company-last-verified">{{ __('Last verified') }} {{ \App\Support\Dates::format($company->last_verified_at) }}</p>
         @endif
             <h2 class="cp-prov-title">{{ __('Where this came from') }}</h2>
             <p class="muted cp-sources" data-testid="company-sources">

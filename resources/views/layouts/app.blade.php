@@ -31,6 +31,11 @@
     <header class="topbar">
         <label for="nav-toggle" class="menu-btn" aria-hidden="true"><x-icon name="menu"/></label>
         <a href="{{ route('dashboard') }}" class="brand"><span class="logo">G</span>{{ config('app.name') }}</a>
+        <span class="lang-switch" data-testid="lang-switch">
+            @foreach(['en' => 'EN', 'ar' => 'ع'] as $code => $label)
+                <form method="POST" action="{{ route('language.switch', $code) }}">@csrf<button type="submit" @class(['active' => app()->getLocale() === $code]) data-testid="lang-{{ $code }}" @if(app()->getLocale() === $code) aria-current="true"@endif>{{ $label }}</button></form>
+            @endforeach
+        </span>
         <span class="topbar-user">{{ auth()->user()->name }}</span>
     </header>
     <label for="nav-toggle" class="scrim" aria-hidden="true"></label>

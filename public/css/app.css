@@ -598,3 +598,21 @@ body.landing-body{background:radial-gradient(90% 60% at 8% -10%,#EFEAFF 0,transp
 .sf-report summary { cursor: pointer; font-size: 13px; }
 .sf-report-box { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
 .sf-report-box input { max-width: 260px; }
+
+/* Language switcher in the top bar */
+.lang-switch{display:inline-flex;gap:.15rem;align-items:center;margin-inline-start:.6rem}
+.lang-switch form{display:inline}
+.lang-switch button{background:none;border:0;color:inherit;font:inherit;font-size:.82rem;font-weight:650;cursor:pointer;padding:.15rem .45rem;border-radius:8px;opacity:.7}
+.lang-switch button:hover{opacity:1}
+.lang-switch button.active{background:rgba(255,255,255,.18);opacity:1}
+
+/* Arabic (RTL) layout fixes for the signed-in shell */
+[dir=rtl] body{text-align:right}
+[dir=rtl] .table th,[dir=rtl] .table td{text-align:right}
+[dir=rtl] .nav-badge{margin-left:0;margin-inline-start:auto}
+[dir=rtl] .topbar-user{margin-left:0;margin-inline-end:auto}
+[dir=rtl] .msg-bubble.mine{margin-left:0;margin-inline-start:auto}
+[dir=rtl] .sf-report{margin-left:0;margin-inline-start:8px}
+[dir=rtl] article[data-optimization],[dir=rtl] article[data-analysis]{border-left:0;border-inline-start:3px solid var(--accent)}
+[dir=rtl] .pf-tip{text-align:right}
+[dir=rtl] .nav-label,[dir=rtl] .sidebar-user div{text-align:right}

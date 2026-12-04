@@ -35,7 +35,7 @@
     @if($done->isNotEmpty())
         <h2>Recently resolved</h2>
         <ul>
-            @foreach($done as $r)<li class="muted">{{ $r->company->name }} ({{ $r->source }}): {{ $r->status }} {{ $r->resolved_at?->toDayDateTimeString() }}</li>@endforeach
+            @foreach($done as $r)<li class="muted">{{ $r->company->name }} ({{ $r->source }}): {{ $r->status }} {{ \App\Support\Dates::format($r->resolved_at) }}</li>@endforeach
         </ul>
     @endif
 </div>

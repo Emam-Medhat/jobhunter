@@ -59,7 +59,7 @@
                     @if($p->media->isNotEmpty())
                         <p class="muted">{{ trans_choice(':count attachment|:count attachments', $p->media->count(), ['count' => $p->media->count()]) }}</p>
                     @endif
-                    <p class="muted">{{ $p->created_at->toDayDateTimeString() }}</p>
+                    <p class="muted">{{ \App\Support\Dates::format($p->created_at) }}</p>
                     <button type="button" class="link" wire:click="deletePost({{ $p->id }})" data-testid="employer-post-delete-{{ $p->id }}">{{ __('Delete') }}</button>
                 </article>
             @empty

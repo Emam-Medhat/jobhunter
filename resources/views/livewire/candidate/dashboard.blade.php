@@ -77,7 +77,7 @@
         @empty<p class="muted">{{ __('No CVs uploaded.') }}</p>@endforelse
     </section>
     <section class="card" data-testid="dash-history"><h2>{{ __('Analysis history') }}</h2>
-        @forelse($history as $h)<p>{{ $h->created_at->toDayDateTimeString() }} &middot; {{ $h->status }} @if($h->status === 'ok') &middot; quality {{ $h->result['quality_score'] }}, ATS {{ $h->result['ats_score'] }}@elseif($h->error) &middot; {{ $h->error }}@endif</p>
+        @forelse($history as $h)<p>{{ \App\Support\Dates::format($h->created_at) }} &middot; {{ $h->status }} @if($h->status === 'ok') &middot; quality {{ $h->result['quality_score'] }}, ATS {{ $h->result['ats_score'] }}@elseif($h->error) &middot; {{ $h->error }}@endif</p>
         @empty<p class="muted">{{ __('No analyses yet.') }}</p>@endforelse
     </section>
     </div>

@@ -52,7 +52,7 @@
         <div data-testid="app-interviews">
             @forelse($open->interviews as $i)
                 <p wire:key="iv-{{ $i->id }}" data-testid="interview-{{ $i->id }}">
-                    <strong>{{ $i->scheduled_at->toDayDateTimeString() }}</strong>
+                    <strong>{{ \App\Support\Dates::format($i->scheduled_at) }}</strong>
                     &middot; {{ \App\Models\ApplicationInterview::KINDS[$i->kind] ?? $i->kind }}
                     @if($i->where) &middot; {{ $i->where }}@endif
                     @if($i->interviewer) &middot; {{ $i->interviewer }}@endif
@@ -79,7 +79,7 @@
         <button type="button" wire:click="addInterview" data-testid="interview-add">{{ __('Record interview') }}</button>
 
         <h3>History</h3>
-        @foreach($open->events as $e)<p class="muted">{{ $e->created_at->toDayDateTimeString() }}: {{ $e->type === 'stage_changed' ? 'moved from '.$e->from_stage.' to '.$e->to_stage : $e->type }}@if($e->note) ({{ $e->note }})@endif</p>@endforeach
+        @foreach($open->events as $e)<p class="muted">{{ \App\Support\Dates::format($e->created_at) }}: {{ $e->type === 'stage_changed' ? 'moved from '.$e->from_stage.' to '.$e->to_stage : $e->type }}@if($e->note) ({{ $e->note }})@endif</p>@endforeach
     </section>
     @endif
 </div>

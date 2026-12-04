@@ -6,7 +6,7 @@
     @if(!$snapshot)
         <p class="muted" data-testid="no-snapshot">No snapshot yet.</p>
     @else
-        <p class="muted" data-testid="snapshot-meta">Snapshot #{{ $snapshot->id }} from {{ $snapshot->computed_at->toDayDateTimeString() }} · {{ $snapshot->active_jobs }} active jobs</p>
+        <p class="muted" data-testid="snapshot-meta">Snapshot #{{ $snapshot->id }} from {{ \App\Support\Dates::format($snapshot->computed_at) }} · {{ $snapshot->active_jobs }} active jobs</p>
 
         <section class="card" data-testid="market-overview">
             <h2>Overview</h2>
