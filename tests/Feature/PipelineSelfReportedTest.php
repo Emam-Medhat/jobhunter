@@ -1,0 +1,95 @@
+<?php
+
+use App\Livewire\Candidate\JobDetail;
+use App\Livewire\Candidate\Jobs as JobsList;
+use App\Models\Application;
+use App\Models\Company;
+use App\Models\Job;
+use App\Models\User;
+use App\Services\Applications\ApplicationTracker;
+use Livewire\Livewire;
+
+function pipeJob(?Company $company = null, ?User $poster = null): Job
+{
+    static $n = 0;
+    $n++;
+
+    return Job::create(['title' => "Pipe Role $n", 'normalized_title' => "pipe role $n", 'company_id' => $company?->id, 'company_name' => $company?->name ?? 'Pipe Co', 'fingerprint' => "pipe$n", 'application_url' => 'https://pipe.example/apply', 'status' => 'active', 'posted_by_user_id' => $poster?->id, 'first_discovered_at' => now(), 'last_seen_at' => now()]);
+}
+
+it('creates a pipeline row at Applied, stamped self-reported, when a job is marked applied from the job page and from the list', function () {
+    $u = User::factory()->create();
+    $a = pipeJob();
+    $b = pipeJob();
+
+    Livewire::actingAs($u)->test(JobDetail::class, ['job' => $a])->call('toggle', 'applied');
+    Livewire::actingAs($u)->test(JobsList::class)->call('toggle', $b->id, 'applied');
+
+    foreach ([$a, $b] as $job) {
+        $row = Application::where('user_id', $u->id)->where('job_id', $job->id)->first();
+        expect($row)->not->toBeNull()->and($row->stage)->toBe('applied')->and($row->marked_applied_at)->not->toBeNull();
+    }
+});
+
+it('withdraws an untouched self-reported row when the mark is undone', function () {
+    $u = User::factory()->create();
+    $job = pipeJob();
+
+    $page = Livewire::actingAs($u)->test(JobDetail::class, ['job' => $job]);
+    $page->call('toggle', 'applied')->call('toggle', 'applied');
+
+    $row = Application::where('user_id', $u->id)->where('job_id', $job->id)->first();
+    expect($row)->not->toBeNull()->and($row->stage)->toBe('withdrawn')->and($row->marked_applied_at)->toBeNull();
+    expect(DB::table('job_user_states')->where('user_id', $u->id)->where('job_id', $job->id)->value('applied_at'))->toBeNull();
+});
+
+it('keeps a row that has moved on or has work in it when the mark is undone', function () {
+    $u = User::factory()->create();
+    $moved = pipeJob();
+    $noted = pipeJob();
+
+    $row = ApplicationTracker::markApplied($u, $moved);
+    ApplicationTracker::move($row, 'interview');
+    expect(ApplicationTracker::unmarkApplied($u, $moved))->toBe('kept');
+    expect($row->fresh()->stage)->toBe('interview');
+
+    $row2 = ApplicationTracker::markApplied($u, $noted);
+    ApplicationTracker::update($row2, ['notes' => 'Spoke to the recruiter on the phone.']);
+    expect(ApplicationTracker::unmarkApplied($u, $noted))->toBe('kept');
+    expect($row2->fresh()->stage)->toBe('applied')->and($row2->fresh()->notes)->toBe('Spoke to the recruiter on the phone.');
+});
+
+it('puts a job that was already saved back to Saved instead of withdrawing it', function () {
+    $u = User::factory()->create();
+    $job = pipeJob();
+    ApplicationTracker::fromJob($u, $job);
+
+    ApplicationTracker::markApplied($u, $job);
+    expect(ApplicationTracker::unmarkApplied($u, $job))->toBe('restored');
+    expect(Application::where('user_id', $u->id)->where('job_id', $job->id)->value('stage'))->toBe('wishlist');
+});
+
+it('tells the employer it was self-reported and links only a public profile', function () {
+    $owner = User::factory()->create();
+    $company = Company::create(['name' => 'Pipe Employer', 'normalized_name' => 'pipe employer', 'owner_user_id' => $owner->id, 'claimed_at' => now(), 'discovery_source' => 'employer']);
+    $job = pipeJob($company, $owner);
+    $pub = User::factory()->create(['name' => 'Public Pia', 'profile_public' => true, 'profile_slug' => 'public-pia']);
+    $priv = User::factory()->create(['name' => 'Hidden Hal', 'profile_public' => false]);
+    $rowPub = ApplicationTracker::markApplied($pub, $job);
+    $rowPriv = ApplicationTracker::markApplied($priv, $job);
+
+    $res = $this->actingAs($owner)->get('/employer/candidates')->assertOk();
+    $res->assertSee('not received through this site')
+        ->assertSee('Self-reported by the candidate')
+        ->assertSee('Public Pia')
+        ->assertSee(route('profile.public', 'public-pia'), false)
+        ->assertDontSee('Hidden Hal')
+        ->assertSee('Private profile');
+});
+
+it('shows the candidate that the row is self-reported in their own pipeline', function () {
+    $u = User::factory()->create();
+    ApplicationTracker::markApplied($u, pipeJob());
+
+    $this->actingAs($u)->get('/applications')->assertOk()->assertSee('Nothing was sent to the employer');
+});

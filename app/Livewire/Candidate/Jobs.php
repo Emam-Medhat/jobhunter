@@ -100,10 +100,12 @@ class Jobs extends Component
     public function toggle(int $jobId, string $what): void
     {
         abort_unless(in_array($what, ['saved', 'favorite', 'applied'], true), 422);
-        Job::findOrFail($jobId);
+        $job = Job::findOrFail($jobId);
         $s = JobUserState::firstOrCreate(['user_id' => Auth::id(), 'job_id' => $jobId]);
         if ($what === 'applied') {
             $s->applied_at = $s->applied_at ? null : now();
+            $tracker = \App\Services\Applications\ApplicationTracker::class;
+            $s->applied_at ? $tracker::markApplied(Auth::user(), $job) : $tracker::unmarkApplied(Auth::user(), $job);
         } else {
             $s->$what = ! $s->$what;
         }

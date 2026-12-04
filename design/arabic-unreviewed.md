@@ -19,3 +19,8 @@ One line per string: key | Arabic | where it appears. Add new lines here in the 
 - Edit | تعديل | Employer postings row button
 - No description yet. This company was added by its employer on this site. | لا يوجد وصف بعد. أضاف صاحب العمل هذه الشركة على هذا الموقع. | Company page overview, employer-created company with no description
 - attachment | مرفق | Upload error wording on the employer post form ("The attachment field must not be greater than...")
+- Applied here means the candidate marked it themselves. It was not received through this site. | «تقدّم» هنا يعني أن المرشح سجّل ذلك بنفسه. لم يصل التقديم عبر هذا الموقع. | Self-reported applications (employer applicants list / candidate pipeline)
+- Private profile | ملف خاص | Self-reported applications (employer applicants list / candidate pipeline)
+- Withdrawn by the candidate | سحبه المرشح | Self-reported applications (employer applicants list / candidate pipeline)
+- Self-reported by the candidate | أبلغ به المرشح بنفسه | Self-reported applications (employer applicants list / candidate pipeline)
+- Self-reported: you marked this as applied. Nothing was sent to the employer. | بلاغ ذاتي: أنت حدّدت أنك تقدّمت. لم يُرسل شيء إلى صاحب العمل. | Self-reported applications (employer applicants list / candidate pipeline)

@@ -17,7 +17,7 @@
         <section class="card" data-stage="{{ $k }}" wire:key="col-{{ $k }}"><h3>{{ $label }} <span class="badge">{{ count($columns[$k] ?? []) }}</span></h3>
         @foreach($columns[$k] ?? [] as $a)
             <article wire:key="app-{{ $a->id }}" data-app="{{ $a->id }}" class="card">
-                <strong>{{ $a->title }}</strong><br><span class="muted">{{ $a->company_name }}</span>
+                <strong>{{ $a->title }}</strong><br><span class="muted">{{ $a->company_name }}</span>@if($a->marked_applied_at)<br><small class="chip" data-testid="self-reported-{{ $a->id }}">{{ __('Self-reported: you marked this as applied. Nothing was sent to the employer.') }}</small>@endif
                 @if($a->next_action_at)<br><small class="{{ $a->next_action_at->lte(today()) ? 'error' : 'muted' }}">{{ $a->next_action ?: 'Follow up' }}: {{ $a->next_action_at->toFormattedDateString() }}</small> <button type="button" class="link" wire:click="snooze({{ $a->id }})" data-testid="snooze-{{ $a->id }}" title="{{ __('Snooze 1 week') }}">{{ __('+1w') }}</button>
                 @elseif(in_array($a->stage, ['applied', 'screening', 'interview', 'offer'], true) && $a->updated_at->lte(now()->subDays(7)))<br><small class="muted" data-testid="stale-{{ $a->id }}">{{ __('No follow-up scheduled') }}</small>@endif
                 <div>

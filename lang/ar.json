@@ -1569,5 +1569,10 @@
   "Saved. The posting is updated.": "تم الحفظ. تم تحديث الإعلان.",
   "Edit": "تعديل",
   "No description yet. This company was added by its employer on this site.": "لا يوجد وصف بعد. أضاف صاحب العمل هذه الشركة على هذا الموقع.",
-  "attachment": "مرفق"
+  "attachment": "مرفق",
+  "Applied here means the candidate marked it themselves. It was not received through this site.": "«تقدّم» هنا يعني أن المرشح سجّل ذلك بنفسه. لم يصل التقديم عبر هذا الموقع.",
+  "Private profile": "ملف خاص",
+  "Withdrawn by the candidate": "سحبه المرشح",
+  "Self-reported by the candidate": "أبلغ به المرشح بنفسه",
+  "Self-reported: you marked this as applied. Nothing was sent to the employer.": "بلاغ ذاتي: أنت حدّدت أنك تقدّمت. لم يُرسل شيء إلى صاحب العمل."
 }

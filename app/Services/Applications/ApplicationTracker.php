@@ -37,6 +37,51 @@ class ApplicationTracker
         return $a;
     }
 
+    /**
+     * "Mark as applied": the candidate says they applied. Puts the job in their pipeline at Applied and stamps it as
+     * self-reported. Nothing is sent to the employer; the employer's list says the candidate reported it.
+     */
+    public static function markApplied(User $user, Job $job): Application
+    {
+        $a = self::fromJob($user, $job, 'applied');
+        $a = self::move($a, 'applied');
+        if (! $a->marked_applied_at) { $a->forceFill(['marked_applied_at' => now()])->save(); }
+
+        return $a;
+    }
+
+    /**
+     * Undo "Mark as applied". A row nobody has touched since (still Applied, no notes, interviews or other moves) is
+     * withdrawn, or put back where it was if it existed before the mark. A row that has moved on is kept untouched.
+     * Returns what happened: 'withdrawn', 'restored' or 'kept'.
+     */
+    public static function unmarkApplied(User $user, Job $job): string
+    {
+        $a = Application::where('user_id', $user->id)->where('job_id', $job->id)->first();
+        if (! $a || ! $a->marked_applied_at) { return 'kept'; }
+
+        $events = DB::table('application_events')->where('application_id', $a->id)->orderBy('id')->get();
+        $untouched = $a->stage === 'applied'
+            && blank($a->notes) && blank($a->next_action) && blank($a->cv_id)
+            && ! $a->interviews()->exists()
+            && $events->every(fn ($e) => in_array($e->type, ['created', 'stage_changed'], true) && ($e->to_stage === 'applied' || $e->type === 'created'));
+        if (! $untouched) { return 'kept'; }
+
+        $first = $events->first();
+        $createdByMark = $first && $first->type === 'created' && $first->to_stage === 'applied';
+        if ($createdByMark) {
+            $a->forceFill(['marked_applied_at' => null])->save();
+            self::move($a, 'withdrawn', 'Unmarked as applied');
+
+            return 'withdrawn';
+        }
+
+        $a->forceFill(['marked_applied_at' => null, 'applied_at' => null])->save();
+        self::move($a, 'wishlist', 'Unmarked as applied');
+
+        return 'restored';
+    }
+
     public static function manual(User $user, array $in): Application
     {
         \App\Support\Throttle::hit('application', $user->id, 30, 60);

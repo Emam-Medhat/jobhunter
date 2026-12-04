@@ -24,7 +24,8 @@ class JobDetail extends Component
         $s = JobUserState::firstOrCreate(['user_id' => Auth::id(), 'job_id' => $this->job->id]);
         if ($what === 'applied') {
             $s->applied_at = $s->applied_at ? null : now();
-            if ($s->applied_at) { \App\Services\Applications\ApplicationTracker::move(\App\Services\Applications\ApplicationTracker::fromJob(Auth::user(), $this->job, 'applied'), 'applied'); }
+            $tracker = \App\Services\Applications\ApplicationTracker::class;
+            $s->applied_at ? $tracker::markApplied(Auth::user(), $this->job) : $tracker::unmarkApplied(Auth::user(), $this->job);
         } else { $s->$what = ! $s->$what; }
         $s->save();
     }
