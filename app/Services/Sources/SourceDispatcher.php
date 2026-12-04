@@ -7,6 +7,7 @@ use App\Services\Sources\Adapters\GreenhouseAdapter;
 use App\Services\Sources\Adapters\JoobleAdapter;
 use App\Services\Sources\Adapters\LeverAdapter;
 use App\Services\Sources\Adapters\UsaJobsAdapter;
+use App\Services\Sources\Adapters\ArbeitnowAdapter;
 use App\Services\Sources\Adapters\RemoteOkAdapter;
 use App\Services\Sources\Adapters\RemotiveAdapter;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,7 @@ class SourceDispatcher
     {
         return match ($s->key) {
             'remotive' => new RemotiveAdapter(),
+            'arbeitnow' => new ArbeitnowAdapter(),
             'remoteok' => new RemoteOkAdapter(),
             'greenhouse' => ($p = $this->boards($s)) ? new GreenhouseAdapter($p) : null,
             'lever' => ($p = $this->boards($s)) ? new LeverAdapter($p) : null,

@@ -858,3 +858,23 @@ Honest limits:
 - Tests: MessagingTest 10 passed (33 assertions) - the badge renders the real count and drops once a thread is opened. Browser check `e2e/messages-badge.e2e.mjs` shows the badge reading 3 and dropping to 1 after opening one thread, with the screenshot taken from that run.
 - Limit: the badge counts across every thread and does not poll, so it updates on the next page load rather than live; there is no per-thread indicator beyond the read state inside the inbox.
 
+## Phase S1: Arbeitnow as a real, keyless source (Dec 4, 2026)
+
+What was checked before writing code, and what was rejected:
+- **Arbeitnow** (`/api/job-board-api`): answers with a real 2.2 MB page of 300 jobs. Its own terms travel in the response: free public API, do not abuse it, link back appreciated, and **commercial use needs their agreement first**. Ships disabled and credits them through the source attribution.
+- **Himalayas**: the API answers, but their terms forbid automated data gathering and explicitly forbid passing listings to job boards or aggregators, including through feeds or JobPosting structured data. Not used.
+- **We Work Remotely**: the RSS feed answers, but the terms page returns 403 to any non-browser request, so permission could not be read. Not used.
+- **SmartRecruiters, Workable, Ashby, Recruitee, Personio**: per-company board APIs meant to publish a company's own board. The two SmartRecruiters slugs tried returned zero postings, Workable returned an empty list, and their terms are written for the company's own site rather than for aggregation. None added.
+- **The Muse** (403 challenge) and **Jobicy** (API answers, docs page 403 behind a challenge) could not be confirmed on terms. Not added.
+
+What this phase added:
+- `App\Services\Sources\Adapters\ArbeitnowAdapter`: page-capped at two pages, maps slug, title, company, description, location, remote flag, job type, publish time and the job URL. It never invents a salary because the feed carries none.
+- `sources:run` used to keep its own hardcoded list of adapters while the scheduler used another, so a new adapter had to be wired twice and `sources:run arbeitnow` reported "no adapter implemented". It now asks `SourceDispatcher` for the adapter, so there is one registry.
+- A SourceSeeder row for Arbeitnow, disabled by default like every other source.
+
+Real import, run once against the dev database: **600 fetched, 295 created, 296 updated, 1 merged, 8 failed, 0 rejected**, from two API pages. 296 source records for 296 distinct jobs.
+Link validity: plain HTTP requests to the stored links return **403** (the host refuses datacenter traffic), so they were checked in a real browser instead: **4 of 4 sampled job pages loaded** with the right title and body. The stored link is the Arbeitnow job page, not the employer's own form, so applying is one click through their page rather than a direct employer link.
+Tests: ArbeitnowSourceTest 4 passed (13 assertions) - field mapping, rows without a title, company or URL skipped, the page cap honoured, and the source shipping disabled.
+
+Honest limits: commercial use of Arbeitnow needs their agreement, so the source stays disabled until the user decides; the feed has no salary, no employer application URL and no structured location beyond a string; and the only worldwide keyless source that passed both the fetch and the terms check is Arbeitnow, so this phase adds one source, not several.
+

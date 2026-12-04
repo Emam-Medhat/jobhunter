@@ -12,6 +12,7 @@ class SourceSeeder extends Seeder
         $rows = [
             ['remotive', 'Remotive', 'pending_credentials', 360, 'Source: Remotive (remotive.com)', 'https://github.com/remotive-com/remote-jobs-api'],
             ['remoteok', 'Remote OK', 'pending_credentials', 360, 'Source: Remote OK (remoteok.com)', 'https://remoteok.com/api'],
+            ['arbeitnow', 'Arbeitnow', 'pending_credentials', 360, 'Source: Arbeitnow (arbeitnow.com)', 'https://www.arbeitnow.com/blog/job-board-api'],
             ['greenhouse', 'Greenhouse boards', 'pending_credentials', 360, null, 'https://developers.greenhouse.io/job-board.html'],
             ['lever', 'Lever postings', 'pending_credentials', 360, null, 'https://github.com/lever/postings-api'],
             ['usajobs', 'USAJOBS', 'pending_credentials', 360, null, 'https://developer.usajobs.gov/guides/authentication'],
