@@ -125,3 +125,13 @@ it('names an upload error "attachment", not the raw field, and drops the old Pub
     $msgs = collect($c->errors()->all())->implode(' ');
     expect($msgs)->not->toContain('post_media')->and($msgs)->toContain('attachment');
 });
+
+it('drops duplicate specialties case-insensitively and keeps the first casing', function () {
+    [$owner, $company] = companyWithOwner();
+
+    Livewire::actingAs($owner)->test(CompanyProfile::class)
+        ->set('specialties_text', 'Hiring, Analytics, hiring, ANALYTICS , Cloud,')
+        ->call('save');
+
+    expect($company->fresh()->specialties)->toBe(['Hiring', 'Analytics', 'Cloud']);
+});

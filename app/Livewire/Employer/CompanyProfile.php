@@ -102,7 +102,7 @@ class CompanyProfile extends Component
         ]);
 
         $specialties = collect(explode(',', $this->specialties_text))
-            ->map(fn ($s) => trim($s))->filter()->unique()->take(20)->values()->all();
+            ->map(fn ($s) => trim($s))->filter()->unique(fn ($s) => mb_strtolower($s))->take(20)->values()->all();
 
         $company->update([
             'tagline' => $this->tagline ?: null,
