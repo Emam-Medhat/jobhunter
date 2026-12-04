@@ -135,3 +135,14 @@ it('drops duplicate specialties case-insensitively and keeps the first casing', 
 
     expect($company->fresh()->specialties)->toBe(['Hiring', 'Analytics', 'Cloud']);
 });
+
+it('names the real server upload limit when PHP is what refused the file, and lets Livewire accept the largest app limit', function () {
+    $msg = trans('validation.uploaded', ['attribute' => 'attachment']);
+    expect($msg)->toContain('upload_max_filesize')->toContain(ini_get('upload_max_filesize'))->toContain('post_max_size');
+
+    expect(config('livewire.temporary_file_upload.rules'))->toContain('max:25600');
+    [$owner] = companyWithOwner();
+    Livewire::actingAs($owner)->test(CompanyProfile::class)
+        ->set('post_media', [\Illuminate\Http\UploadedFile::fake()->create('clip.mp4', 20000, 'video/mp4')])
+        ->assertHasNoErrors('post_media.0');
+});
