@@ -56,6 +56,7 @@ try {
     await page.goto(base + '/companies');
     await page.waitForSelector('article:has-text("Marsa Payments")');
     await page.locator('article:has-text("Marsa Payments") h3 a').click();
+    await page.click('[data-testid=tab-about]');   // the lookup buttons live on the About tab
     await page.waitForSelector('[data-testid=admin-lookup]');
   });
   await step('directory fits a phone screen', async () => {

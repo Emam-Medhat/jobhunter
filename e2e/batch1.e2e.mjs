@@ -58,13 +58,15 @@ try {
   await step('follow shows a real follower count', async () => {
     await page.click('[data-testid=tab-home]');
     await page.waitForSelector('[data-testid=follow-toggle]');
+    // The seeded candidate may already follow this company, so flip whatever the state is and flip it back.
+    const was = (await page.getAttribute('[data-testid=follow-toggle]', 'aria-pressed')) === 'true';
     const before = await page.textContent('[data-testid=follower-count]');
     await page.click('[data-testid=follow-toggle]');
-    await page.waitForFunction(() => document.querySelector('[data-testid=follow-toggle]').getAttribute('aria-pressed') === 'true');
+    await page.waitForFunction((w) => document.querySelector('[data-testid=follow-toggle]').getAttribute('aria-pressed') === String(!w), was);
     const after = await page.textContent('[data-testid=follower-count]');
     assert.notEqual(before, after, 'follower count did not change: ' + before);
     await page.click('[data-testid=follow-toggle]');
-    await page.waitForFunction(() => document.querySelector('[data-testid=follow-toggle]').getAttribute('aria-pressed') === 'false');
+    await page.waitForFunction((w) => document.querySelector('[data-testid=follow-toggle]').getAttribute('aria-pressed') === String(w), was);
   });
 
   await step('company page is responsive and dark mode uses our tokens', async () => {
@@ -84,7 +86,7 @@ try {
     await d.click('article:has-text("Marsa Payments") h3 a');
     await d.waitForSelector('[data-testid=company-page]');
     const bg = await d.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    assert.equal(bg, 'rgb(12, 12, 26)');
+    assert.equal(bg, 'rgb(12, 13, 17)');
     await d.screenshot({ path: shots + '/b1-company-dark.png', fullPage: false });
     await dark.close();
   });

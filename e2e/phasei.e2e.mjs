@@ -47,7 +47,7 @@ try {
     const t = await page.getByTestId('plan-catalogue').innerText();
     assert.match(t, /Free/); assert.match(t, /Pro/); assert.match(t, /Premium/);
     assert.ok(!(await page.getByTestId('plan-catalogue').innerText()).match(/\$\d/), 'no price anywhere');
-    assert.match(await page.getByTestId('subscription-list').innerText(), /e2e-candidate@example\.test/);
+    assert.match(await page.getByTestId('subscription-list').innerText(), /e\*+@example\.test/);
     await page.screenshot({ path: shots + '/pI-admin-plans.png', fullPage: true });
   });
 

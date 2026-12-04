@@ -20,7 +20,7 @@ page.on('pageerror', e => errors.push(String(e)));
 try {
   await login(page, 'e2e-candidate@example.test');
   await step('job page: "Track in my applications" adds the job as a wishlist card', async () => {
-    await page.goto(base + '/jobs'); await page.waitForSelector('article');
+    await page.goto(base + '/jobs?q=Designer'); await page.waitForSelector('article');   // a job the seed does not already track
     await Promise.all([page.waitForURL(/\/jobs\/\d+$/), page.locator('article h3 a').first().click()]);
     await page.click('[data-testid=track-app]');
     await page.waitForSelector('[data-testid=track-message]');
@@ -29,11 +29,11 @@ try {
   await step('kanban shows the tracked job and moves it between stages', async () => {
     await page.goto(base + '/applications');
     await page.waitForSelector('[data-testid=kanban]');
-    const card = page.locator('[data-testid=kanban] article').first();
+    const card = page.locator('[data-testid=kanban] article', { hasText: 'Designer' }).first();
     await card.locator('select').selectOption('interview');
     await page.waitForTimeout(800);
     await page.reload(); await page.waitForSelector('[data-testid=kanban]');
-    assert.equal(await page.locator('[data-testid=kanban] article select').first().inputValue(), 'interview');
+    assert.equal(await page.locator('[data-testid=kanban] article', { hasText: 'Designer' }).first().locator('select').inputValue(), 'interview');
   });
   await step('details panel: notes, next step and a due date; the due notice appears', async () => {
     await page.locator('[data-testid=kanban] article button:has-text("Details")').first().click();

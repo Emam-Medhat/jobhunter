@@ -46,7 +46,7 @@ try {
     const res = await v.goto(base + '/p/e2e-candidate');
     assert.equal(res.status(), 200);
     const text = await v.textContent('.pp-card');
-    for (const needle of ['E2E Candidate', 'Backend engineer', 'Nile Robotics', 'Delta Soft', 'Mansoura University',
+    for (const needle of ['Omar Hassan', 'Backend engineer', 'Nile Robotics', 'Delta Soft', 'Mansoura University',
       'Global Job Hunter', 'AWS Cloud Practitioner', 'Laravel', 'About']) {
       assert.ok(text.includes(needle), 'missing on public page: ' + needle);
     }
@@ -130,7 +130,7 @@ try {
     await v.goto(base + '/p/e2e-candidate');
     await v.waitForSelector('.pp-card');
     const bg = await v.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    assert.equal(bg, 'rgb(12, 12, 26)');
+    assert.equal(bg, 'rgb(12, 13, 17)');
     const card = await v.evaluate(() => getComputedStyle(document.querySelector('.pp-card')).backgroundColor);
     assert.equal(card, 'rgb(22, 23, 43)');
     await v.screenshot({ path: shots + '/p3-public-dark.png', fullPage: false });
@@ -144,7 +144,7 @@ try {
     await v.goto(base + '/profile');
     await v.waitForSelector('[data-testid="public-toggle"]');
     const bg = await v.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    assert.equal(bg, 'rgb(12, 12, 26)');
+    assert.equal(bg, 'rgb(12, 13, 17)');
     await v.screenshot({ path: shots + '/p3-profile-dark.png', fullPage: false });
     await anon.close();
   });

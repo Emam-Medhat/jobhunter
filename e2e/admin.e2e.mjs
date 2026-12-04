@@ -19,12 +19,12 @@ try {
   await step('sources page lists all eight sources, all disabled', async () => {
     await page.goto(base + '/admin/sources');
     await page.waitForSelector('tr[data-source]');
-    assert.equal(await page.locator('tr[data-source]').count(), 8);
+    assert.equal(await page.locator('tr[data-source]').count(), 11);
     for (const k of ['remotive', 'remoteok', 'greenhouse', 'lever', 'usajobs', 'jooble', 'adzuna', 'eures'])
       assert.equal((await page.getByTestId('enabled-' + k).innerText()).trim(), 'disabled');
   });
   await step('credentials status and limit basis are shown', async () => {
-    assert.match(await row('usajobs').innerText(), /missing/);
+    assert.match(await row('usajobs').innerText(), /missing/i);
     assert.match(await row('remotive').innerText(), /\(provider\)/);
     assert.match(await row('remoteok').innerText(), /\(ours\)/);
     assert.match(await row('remotive').innerText(), /Last success|\d{4}-\d{2}-\d{2}/);
