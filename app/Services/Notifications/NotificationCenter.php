@@ -47,6 +47,32 @@ class NotificationCenter
     }
 
     /** @return int users notified */
+    /** Reminds users about interviews they recorded in the next $hours, once each. */
+    public static function sendInterviewReminders(int $hours = 24): int
+    {
+        $sent = 0;
+        self::recipients('followup_reminders', 1)->each(function (User $u) use (&$sent, $hours) {
+            $rows = \App\Models\ApplicationInterview::where('user_id', $u->id)
+                ->whereNull('reminded_at')
+                ->where(fn ($q) => $q->whereNull('outcome')->orWhere('outcome', 'pending'))
+                ->whereBetween('scheduled_at', [now(), now()->addHours($hours)])
+                ->with('application')->orderBy('scheduled_at')->limit(10)->get();
+            if ($rows->isEmpty()) { return; }
+            $items = $rows->map(fn ($r) => [
+                'title' => $r->application?->title ?? 'Interview',
+                'company' => $r->application?->company_name ?? '',
+                'when' => \App\Support\Dates::format($r->scheduled_at),
+                'type' => \App\Models\ApplicationInterview::KINDS[$r->kind] ?? $r->kind,
+                'where' => (string) $r->where,
+            ])->all();
+            $u->notify(new \App\Notifications\InterviewSoon($items));
+            \App\Models\ApplicationInterview::whereIn('id', $rows->pluck('id'))->update(['reminded_at' => now()]);
+            $sent++;
+        });
+
+        return $sent;
+    }
+
     public static function sendFollowUps(): int
     {
         $sent = 0;

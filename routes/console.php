@@ -19,3 +19,4 @@ Illuminate\Support\Facades\Schedule::command('notifications:send --kind=followup
 Illuminate\Support\Facades\Schedule::command('notifications:send --kind=alerts-daily')->dailyAt('08:10')->withoutOverlapping();
 Illuminate\Support\Facades\Schedule::command('notifications:send --kind=alerts-weekly')->weeklyOn(1, '08:10')->withoutOverlapping();
 Illuminate\Support\Facades\Schedule::command('notifications:send --kind=watch-alerts')->dailyAt('08:20')->withoutOverlapping();
+Illuminate\Support\Facades\Schedule::command('notifications:send --kind=interviews')->hourly()->withoutOverlapping();

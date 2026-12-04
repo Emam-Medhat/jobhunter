@@ -774,7 +774,7 @@ What this phase added or changed:
 - Browser: phasec E2E re-run green (6 steps) - track a job, move it between stages, notes and due date, manual add, archive, phone layout.
 
 Honest limits of this phase:
-- Interview reminders are not scheduled: an interview date is recorded and shown, but nothing notifies the user before it. The existing reminder covers the application's next step and due date, not interviews.
+- Interview reminders were not scheduled in this phase; they were added in Phase P1b below.
 - No calendar integration, no ICS export, no email parsing of invitations.
 - Interview outcome is recorded but does not move the stage automatically.
 - Nothing checks whether a CV was really sent to an employer; the CV field is the user's own record.
@@ -797,4 +797,19 @@ Honest limits:
 - No RTL check of the email templates, no Arabic search stemming (MySQL full-text search is configured for English), and no Arabic-language AI prompts.
 - No automated visual regression for RTL; the check is a browser screenshot plus the tests above.
 - Interview reminders are still missing (recorded under Phase P1): an interview date is stored and shown, but nothing notifies the user before it.
+
+## Phase P1b: interview reminders (Dec 4, 2026)
+
+What this added:
+- `application_interviews.reminded_at` (additive), so an interview is only announced once.
+- `App\Notifications\InterviewSoon`: in-app and email, following the same per-user notification preferences as the follow-up reminder. The mail says what the interview is, when it is and where, and links to the applications page. It never contacts an employer.
+- `NotificationCenter::sendInterviewReminders()`: interviews in the next 24 hours whose outcome is still open and which have not been reminded yet, grouped per user, at most 10 per message.
+- `notifications:send --kind=interviews`, scheduled hourly in `routes/console.php`. Without a server cron it does not run on its own, the same limit as every other scheduled command here.
+- Tests: InterviewReminderTest 3 passed (13 assertions) - a reminder is written once with the interview's title, company and place, and a second run adds nothing; interviews in the past, more than a day away, already finished or already reminded are skipped; a user who turned the in-app channel off gets nothing. Full Pest 501 passed (2373 assertions).
+
+Honest limits:
+- The window is 24 hours and the schedule is hourly, so a user hears about an interview somewhere between 23 and 24 hours before it, not at a time they choose.
+- Only the in-app and email channels; no push notification and no SMS.
+- Nothing is added to a calendar and there is no ICS export.
+- A reminder is sent once per interview. Changing the interview's date does not re-arm it.
 
