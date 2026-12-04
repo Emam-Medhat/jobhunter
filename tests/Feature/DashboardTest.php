@@ -44,7 +44,7 @@ it('keeps every dashboard section for an empty account', function () {
     foreach (['dash-profile', 'dash-cvs', 'dash-analysis', 'dash-applications', 'dash-matches', 'dash-missing', 'dash-versions', 'dash-history'] as $id) {
         $r->assertSee('data-testid="'.$id.'"', false);
     }
-    $r->assertSee('Welcome back, '.$u->name);
+    $r->assertSee('Welcome back, <bdi>'.e($u->name).'</bdi>', false);
 });
 
 it('requires sign in', function () {

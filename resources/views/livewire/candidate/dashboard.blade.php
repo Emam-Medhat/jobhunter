@@ -2,7 +2,7 @@
     <header class="dash-head">
         <div>
             <span class="eyebrow">{{ __('Your workspace') }}</span>
-            <h1>{{ __('Welcome back, :name', ['name' => auth()->user()->name]) }}</h1>
+            <h1>{!! __('Welcome back, :name', ['name' => '<bdi>'.e(auth()->user()->name).'</bdi>']) !!}</h1>
             <p class="muted">{{ __('Here is where your search stands today. Everything below is your own data.') }}</p>
         </div>
         <div class="dash-head-actions">

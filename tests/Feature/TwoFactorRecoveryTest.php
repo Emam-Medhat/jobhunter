@@ -129,3 +129,12 @@ it('every recovery string has an Arabic translation, with six plural forms where
     foreach (['I lost my device: use a recovery code', 'Recovery code', 'Invalid or already used recovery code.', 'Save these recovery codes now. They are shown only once.', 'Create recovery codes'] as $k) { expect($ar)->toHaveKey($k); }
     expect(count(explode('|', $ar[':count recovery code left|:count recovery codes left'])))->toBe(6);
 });
+
+it('isolates the display name in the welcome line, for Latin and Arabic names, and escapes it', function () {
+    foreach (['Match Run Fixture', 'إمام مدحت', '<b>x</b>'] as $name) {
+        $u = \App\Models\User::factory()->create(['name' => $name, 'locale' => 'ar']);
+        $html = $this->actingAs($u)->get('/dashboard')->assertOk()->getContent();
+        expect($html)->toContain('<bdi>'.e($name).'</bdi>');
+    }
+    expect($html)->not->toContain('<bdi><b>');
+});
