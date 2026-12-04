@@ -91,10 +91,10 @@ class MatchEngine
     {
         $parts = [];
         foreach (Weights::LABELS as $k => $label) {
-            $parts[] = $label.': '.($comp[$k] === null ? 'not enough data' : $comp[$k].'%');
+            $parts[] = $label.': '.($comp[$k] === null ? __('not enough data') : $comp[$k].'%');
         }
-        $skillsLine = $comp['skills'] === null ? 'The posting names no skills we recognise, so skills did not affect the score.' : count($matching).' of '.(count($matching) + count($missing)).' skills the job mentions are in your profile.';
+        $skillsLine = $comp['skills'] === null ? __('The posting names no skills we recognise, so skills did not affect the score.') : count($matching).' '.__('of').' '.(count($matching) + count($missing)).' '.__('skills the job mentions are in your profile.');
 
-        return "Score $score/100 is the weighted average of the criteria that have data on both sides (criteria without data are left out, not counted against you). $skillsLine ".implode('; ', $parts).'.';
+        return __('Score :score/100 is the weighted average of the criteria that have data on both sides (criteria without data are left out, not counted against you).', ['score' => $score]).' '.$skillsLine.' '.implode('; ', $parts).'.';
     }
 }

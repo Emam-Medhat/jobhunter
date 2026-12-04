@@ -1,6 +1,6 @@
 <div>
-    <h1>System health</h1>
-    <p class="muted">Every value below is measured from the live system when this page renders; nothing is cached or sampled.</p>
+    <h1>{{ __('System health') }}</h1>
+    <p class="muted">{{ __('Every value below is measured from the live system when this page renders; nothing is cached or sampled.') }}</p>
 
     <div data-testid="health-checks">
     @foreach($checks as $name => $c)
@@ -12,14 +12,14 @@
     </div>
 
     <section class="card" data-testid="health-env">
-        <h2 style="margin-top:0">Runtime</h2>
+        <h2 style="margin-top:0">{{ __('Runtime') }}</h2>
         <table class="table"><tbody>
-            <tr><td>PHP</td><td>{{ $env['php'] }}</td></tr>
-            <tr><td>Laravel</td><td>{{ $env['laravel'] }}</td></tr>
-            <tr><td>Environment</td><td>{{ $env['env'] }} (debug {{ $env['debug'] }})</td></tr>
-            <tr><td>Cache</td><td>{{ $env['cache'] }}</td></tr>
-            <tr><td>Session</td><td>{{ $env['session'] }}</td></tr>
-            <tr><td>Queue connection</td><td>{{ $env['queue_conn'] }}</td></tr>
+            <tr><td>{{ __('PHP') }}</td><td>{{ $env['php'] }}</td></tr>
+            <tr><td>{{ __('Laravel') }}</td><td>{{ $env['laravel'] }}</td></tr>
+            <tr><td>{{ __('Environment') }}</td><td>{{ $env['env'] }} {{ __('(debug') }} {{ $env['debug'] }})</td></tr>
+            <tr><td>{{ __('Cache') }}</td><td>{{ $env['cache'] }}</td></tr>
+            <tr><td>{{ __('Session') }}</td><td>{{ $env['session'] }}</td></tr>
+            <tr><td>{{ __('Queue connection') }}</td><td>{{ $env['queue_conn'] }}</td></tr>
         </tbody></table>
     </section>
 </div>

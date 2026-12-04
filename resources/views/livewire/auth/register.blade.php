@@ -1,14 +1,14 @@
 <div>
-    <h1>Create your account</h1>
+    <h1>{{ __('Create your account') }}</h1>
     <form wire:submit="register">
-        <label>Name <input type="text" wire:model="name" autocomplete="name" required></label>
+        <label>{{ __('Name') }} <input type="text" wire:model="name" autocomplete="name" required></label>
         @error('name')<p class="err">{{ $message }}</p>@enderror
-        <label>Email <input type="email" wire:model="email" autocomplete="email" required></label>
+        <label>{{ __('Email') }} <input type="email" wire:model="email" autocomplete="email" required></label>
         @error('email')<p class="err">{{ $message }}</p>@enderror
-        <label>Password <input type="password" wire:model="password" autocomplete="new-password" required></label>
+        <label>{{ __('Password') }} <input type="password" wire:model="password" autocomplete="new-password" required></label>
         @error('password')<p class="err">{{ $message }}</p>@enderror
-        <label>Confirm password <input type="password" wire:model="password_confirmation" autocomplete="new-password" required></label>
-        <button class="btn" type="submit">Register</button>
+        <label>{{ __('Confirm password') }} <input type="password" wire:model="password_confirmation" autocomplete="new-password" required></label>
+        <button class="btn" type="submit">{{ __('Register') }}</button>
     </form>
-    <p class="muted">Already registered? <a href="{{ route('login') }}">Sign in</a></p>
+    <p class="muted">{{ __('Already registered?') }} <a href="{{ route('login') }}">{{ __('Sign in') }}</a></p>
 </div>

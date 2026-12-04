@@ -1,9 +1,9 @@
 <div>
-    <h1>Source monitoring</h1>
-    <p class="muted">Real run health per source over the last 14 days (from source_health_metrics), plus current source state. Sources stay disabled until an admin enables them.</p>
+    <h1>{{ __('Source monitoring') }}</h1>
+    <p class="muted">{{ __('Real run health per source over the last 14 days (from source_health_metrics), plus current source state. Sources stay disabled until an admin enables them.') }}</p>
 
     <table class="table" data-testid="source-health-table">
-        <thead><tr><th>Source</th><th>State</th><th>Runs</th><th>OK</th><th>Failed</th><th>Rate-limited</th><th>Fetched</th><th>Created</th><th>Rejected</th><th>Last error</th></tr></thead>
+        <thead><tr><th>{{ __('Source') }}</th><th>{{ __('State') }}</th><th>{{ __('Runs') }}</th><th>{{ __('OK') }}</th><th>{{ __('Failed') }}</th><th>{{ __('Rate-limited') }}</th><th>{{ __('Fetched') }}</th><th>{{ __('Created') }}</th><th>{{ __('Rejected') }}</th><th>{{ __('Last error') }}</th></tr></thead>
         <tbody>
         @foreach($sources as $row)
             @php($s = $row['source']) @php($m = $row['m'])

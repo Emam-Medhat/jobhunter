@@ -10,13 +10,13 @@
             <label>{{ __('Job title') }} <input type="text" wire:model="title" required></label>
             <label>{{ __('Location') }} <input type="text" wire:model="location" placeholder="{{ __('City, country, or Remote') }}"></label>
             <label>{{ __('Workplace') }}
-                <select wire:model="workplace_type"><option value="onsite">onsite</option><option value="remote">remote</option><option value="hybrid">hybrid</option></select></label>
+                <select wire:model="workplace_type"><option value="onsite">{{ __('onsite') }}</option><option value="remote">{{ __('remote') }}</option><option value="hybrid">{{ __('hybrid') }}</option></select></label>
             <label>{{ __('Job type') }}
-                <select wire:model="employment_type"><option value="full_time">full time</option><option value="part_time">part time</option><option value="contract">contract</option><option value="internship">internship</option><option value="freelance">freelance</option></select></label>
+                <select wire:model="employment_type"><option value="full_time">{{ __('full time') }}</option><option value="part_time">{{ __('part time') }}</option><option value="contract">{{ __('contract') }}</option><option value="internship">{{ __('internship') }}</option><option value="freelance">{{ __('freelance') }}</option></select></label>
             <label>{{ __('Salary from') }} <input type="number" min="0" wire:model="salary_min"></label>
             <label>{{ __('Salary to') }} <input type="number" min="0" wire:model="salary_max"></label>
             <label>{{ __('Currency (ISO)') }} <input type="text" maxlength="3" wire:model="salary_currency"></label>
-            <label>{{ __('Application URL') }} <input type="url" wire:model="application_url" placeholder="https://" required></label>
+            <label>{{ __('Application URL') }} <input type="url" wire:model="application_url" placeholder="{{ __('https://') }}" required></label>
         </div>
         <label>{{ __('Description') }} <textarea wire:model="description" rows="8" required></textarea></label>
         @error('title')<p class="err">{{ $message }}</p>@enderror

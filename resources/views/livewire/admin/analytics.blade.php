@@ -37,7 +37,7 @@
             <thead><tr><th>{{ __('Stage') }}</th><th>{{ __('Applications') }}</th></tr></thead>
             <tbody>
             @foreach($m['applications']['byStage'] as $stage => $count)
-                <tr><td>{{ \App\Models\Application::STAGES[$stage] ?? $stage }}</td><td data-testid="stage-{{ $stage }}">{{ $count }}</td></tr>
+                <tr><td>{{ __(\App\Models\Application::STAGES[$stage] ?? $stage) }}</td><td data-testid="stage-{{ $stage }}">{{ $count }}</td></tr>
             @endforeach
             </tbody>
         </table>

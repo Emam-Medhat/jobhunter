@@ -35,7 +35,7 @@ class JobDetail extends Component
     public function track(): void
     {
         $a = \App\Services\Applications\ApplicationTracker::fromJob(Auth::user(), $this->job);
-        $this->trackMessage = 'In your applications as '.\App\Models\Application::STAGES[$a->stage].'.';
+        $this->trackMessage = __('In your applications as :stage.', ['stage' => __(\App\Models\Application::STAGES[$a->stage])]);
     }
 
     public function render()

@@ -3,7 +3,7 @@
     <section class="card" data-testid="employer-applicant-list">
         @forelse($rows as $r)
             <div class="dash-app">
-                <div><strong>{{ $r->title ?: $r->job?->title }}</strong><small class="muted">{{ __('Stage') }}: {{ \App\Models\Application::STAGES[$r->stage] ?? $r->stage }} &middot; {{ $r->updated_at?->diffForHumans() }}</small></div>
+                <div><strong>{{ $r->title ?: $r->job?->title }}</strong><small class="muted">{{ __('Stage') }}: {{ __(\App\Models\Application::STAGES[$r->stage] ?? $r->stage) }} &middot; {{ $r->updated_at?->diffForHumans() }}</small></div>
                 <span class="chip">{{ __('Candidate #:id', ['id' => $r->user_id]) }}</span>
             </div>
         @empty

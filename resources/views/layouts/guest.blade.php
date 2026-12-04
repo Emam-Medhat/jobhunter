@@ -9,7 +9,7 @@
 </head>
 <body class="guest">
     <main class="auth-card">
-        <a href="{{ route('home') }}" class="brand"><span class="logo">G</span>{{ config('app.name') }}</a>
+        <a href="{{ route('home') }}" class="brand"><span class="logo">{{ __('G') }}</span>{{ config('app.name') }}</a>
         {{ $slot }}
         <div class="auth-lang">
             <span class="lang-switch" data-testid="lang-switch">

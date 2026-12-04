@@ -1,6 +1,6 @@
 <div>
-    <h1>Audit logs</h1>
-    <table class="table"><thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Subject</th><th>IP</th></tr></thead><tbody>
+    <h1>{{ __('Audit logs') }}</h1>
+    <table class="table"><thead><tr><th>{{ __('When') }}</th><th>{{ __('Actor') }}</th><th>{{ __('Action') }}</th><th>{{ __('Subject') }}</th><th>{{ __('IP') }}</th></tr></thead><tbody>
     @foreach($logs as $l)
         <tr><td>{{ $l->created_at }}</td><td>{{ $l->actor?->email ?? 'system' }}</td><td>{{ $l->action }}</td>
             <td>{{ $l->subject_type }} {{ $l->subject_id }}</td><td>{{ $l->ip_address }}</td></tr>

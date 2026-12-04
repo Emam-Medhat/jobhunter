@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ config('app.name') }} - every job, with the link that actually applies</title>
+    <title>{{ config('app.name') }} {{ __('- every job, with the link that actually applies') }}</title>
     <meta name="description" content="{{ __('Search real job postings collected from company career sites and job boards. Every posting links back to the original application page.') }}">
     <link rel="canonical" href="{{ url('/') }}">
     <meta property="og:site_name" content="{{ config('app.name') }}">
@@ -16,13 +16,18 @@
 <body class="landing-body">
 <div class="landing">
     <header class="landing-nav">
-        <a href="{{ route('home') }}" class="brand"><span class="logo">G</span>{{ config('app.name') }}</a>
+        <a href="{{ route('home') }}" class="brand"><span class="logo">{{ __('G') }}</span>{{ config('app.name') }}</a>
         <nav>
             <a href="#how">{{ __('How it works') }}</a>
             <a href="#sources">{{ __('Sources') }}</a>
             <a href="#latest">{{ __('Latest jobs') }}</a>
         </nav>
         <div class="landing-nav-actions">
+            <span class="lang-switch" data-testid="lang-switch">
+                @foreach(['en' => 'EN', 'ar' => 'ع'] as $code => $label)
+                    <form method="POST" action="{{ route('language.switch', $code) }}">@csrf<button type="submit" @class(['active' => app()->getLocale() === $code]) data-testid="lang-{{ $code }}" @if(app()->getLocale() === $code) aria-current="true" @endif>{{ $label }}</button></form>
+                @endforeach
+            </span>
             @auth
                 <a class="btn" href="{{ route('dashboard') }}">{{ __('Open dashboard') }}</a>
             @else

@@ -59,7 +59,7 @@
             <a href="{{ route('cvs') }}">{{ __('Manage CVs') }}</a></div>
         <div class="card" data-testid="dash-analysis"><span class="muted">{{ __('CV analysis') }}</span>
             @if($latest)
-                <p>{{ __('CV quality') }} <strong>{{ $latest->result['quality_score'] }}</strong>/100 &middot; ATS <strong>{{ $latest->result['ats_score'] }}</strong>/100</p>
+                <p>{{ __('CV quality') }} <strong>{{ $latest->result['quality_score'] }}</strong>{{ __('/100 &middot; ATS') }} <strong>{{ $latest->result['ats_score'] }}</strong>/100</p>
                 <p class="muted">{{ __('AI estimate, not a verdict. Level: :level.', ['level' => $latest->result['professional_level']]) }}</p>
             @else<p class="muted">{{ __('No finished analysis yet. Open a CV and run an analysis (needs an AI provider set up by the site admin).') }}</p>@endif
         </div>
@@ -74,7 +74,7 @@
                     @if($app->job_id)<a href="{{ route('jobs.show', $app->job_id) }}">{{ $app->title ?: $app->job?->title }}</a>@else{{ $app->title }}@endif
                     <small class="muted">{{ $app->company_name ?: $app->job?->company_name }}</small>
                 </div>
-                <span class="chip">{{ \App\Models\Application::STAGES[$app->stage] ?? $app->stage }}</span>
+                <span class="chip">{{ __(\App\Models\Application::STAGES[$app->stage] ?? $app->stage) }}</span>
             </div>
         @empty
             <p class="muted">{{ __('Nothing in the pipeline yet. When you find a role, track it from the job page.') }}</p>
@@ -89,11 +89,11 @@
         @if($missing->isNotEmpty())<p class="muted">{{ __('Skills most often asked for by your top matches that your CV does not show.') }}</p>@endif
     </section>
     <section class="card" data-testid="dash-versions"><h2>{{ __('CV versions') }}</h2>
-        @forelse($cvs as $c)<p>v{{ $c->version }} &middot; {{ $c->label ?: $c->original_name }} @if($c->derived_from_cv_id)<span class="muted">{{ __('(tailored from v:version)', ['version' => $cvs->firstWhere('id', $c->derived_from_cv_id)?->version ?? '?']) }}</span>@endif @if($c->is_default)<strong>{{ __('default') }}</strong>@endif</p>
+        @forelse($cvs as $c)<p>{{ __('v') }}{{ $c->version }} &middot; {{ $c->label ?: $c->original_name }} @if($c->derived_from_cv_id)<span class="muted">{{ __('(tailored from v:version)', ['version' => $cvs->firstWhere('id', $c->derived_from_cv_id)?->version ?? '?']) }}</span>@endif @if($c->is_default)<strong>{{ __('default') }}</strong>@endif</p>
         @empty<p class="muted">{{ __('No CVs uploaded.') }}</p>@endforelse
     </section>
     <section class="card" data-testid="dash-history"><h2>{{ __('Analysis history') }}</h2>
-        @forelse($history as $h)<p>{{ \App\Support\Dates::format($h->created_at) }} &middot; {{ $h->status }} @if($h->status === 'ok') &middot; quality {{ $h->result['quality_score'] }}, ATS {{ $h->result['ats_score'] }}@elseif($h->error) &middot; {{ $h->error }}@endif</p>
+        @forelse($history as $h)<p>{{ \App\Support\Dates::format($h->created_at) }} &middot; {{ $h->status }} @if($h->status === 'ok') {{ __('&middot; quality') }} {{ $h->result['quality_score'] }}{{ __(', ATS') }} {{ $h->result['ats_score'] }}@elseif($h->error) &middot; {{ $h->error }}@endif</p>
         @empty<p class="muted">{{ __('No analyses yet.') }}</p>@endforelse
     </section>
     </div>

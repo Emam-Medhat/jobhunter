@@ -1018,3 +1018,11 @@ Tests: UserManagementTest 9 passed (53 assertions) - real counts, search by name
 Visual check: `e2e/user-management.e2e.mjs` searches the list as a real admin, suspends with a reason, opens the detail page and reinstates. Screenshots `um1-users.png`, `um2-suspended.png`, `um3-detail-suspended.png`, `um4-detail-active.png`, inspected - the first pass had the count cards stacked full width and the filters stacked, both fixed and re-shot.
 
 Honest limits: the reason is shown to the account holder at sign-in, so it must be written for them to read; there is no email to the suspended person (no SMTP yet); suspension does not touch their applications, posts or messages, which stay exactly as they were; and there is no time-limited suspension or automatic expiry.
+
+## QA1 - Arabic coverage and mobile tables (visual sweep, part A)
+- Sweep: 212 page/width/language combinations. Before: 143 flagged; after: overflow 0, clipped 0.
+- Root cause of the untranslated Arabic: about 530 UI strings were hard-coded English in 48 views, and 20 more came from PHP (stage names, eligibility labels, match explanation, plurals). All now go through `__()`/`trans_choice`; lang/ar.json 648 -> 1247 keys.
+- Guests can switch language (session-stored) from the landing page and auth card.
+- `.table-wrap` now scrolls horizontally, fixing admin Job intelligence (docW 851) and AI usage (715) at 390.
+- Known remaining Latin text on Arabic pages is data (job titles, company and country names, source names, skill names). Country/city names from the database are not translated.
+- Tests: 572 passed (2703 assertions). LanguageTest still checks every ar.json key; a short allow-list keeps proper nouns and commands as-is.

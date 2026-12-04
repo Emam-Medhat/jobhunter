@@ -39,6 +39,7 @@ const probe = () => {
   document.querySelectorAll('h1,h2,h3,td,th,button,a,span,strong,small,label,p,option').forEach((el) => {
     if (el.children.length) return;
     if (el.closest('.sidebar') || el.closest('.scrim')) return;
+    if (el.classList.contains('sr-only')) return; // visually hidden by design
     if (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 2) {
       clipped.push({ tag: el.tagName.toLowerCase(), testid: el.dataset.testid || '', cw: el.clientWidth, sw: el.scrollWidth, text: (el.textContent || '').trim().slice(0, 45) });
     }

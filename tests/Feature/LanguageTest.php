@@ -70,10 +70,16 @@ it('has an Arabic string for every key in the language file', function () {
     $ar = json_decode(file_get_contents(lang_path('ar.json')), true);
     app()->setLocale('ar');
 
+    // Proper nouns, commands and units that stay identical in Arabic by design.
+    $keptAsIs = ['(CC BY 4.0)', '(CC0)', '/p/', 'Ctrl + K', 'G', 'GLEIF', 'GLEIF:', 'INSTALL.md', 'IP', 'Laravel', 'PHP', 'SEC EDGAR CIK', 'SIREN', 'Wikidata', 'Wikidata:', 'YTJ', 'https://', 'ms', 'php artisan db:seed --class=SourceSeeder', 'php artisan jobs:first-import', 'php artisan schedule:run'];
+
     $missing = [];
     foreach ($ar as $key => $value) {
         if (str_contains($key, '|')) {
             continue;   // plural forms are looked up through trans_choice, not __()
+        }
+        if (in_array($key, $keptAsIs, true) && $value === $key) {
+            continue;
         }
         if ($value === '' || $value === $key) {
             $missing[] = $key;

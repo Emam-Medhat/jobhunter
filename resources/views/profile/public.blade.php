@@ -1,4 +1,4 @@
-<x-layouts.public :title="($displayName).' - '.__('Profile')" :description="$headline ?: __('Public profile')">
+<x-layouts.public :title="$displayName.' - '.__('Profile')" :description="$headline ?: __('Public profile')">
     @if($isOwner)
         <div class="pp-owner">
             <span>{{ __('This is how your public profile looks to anyone with the link.') }}</span>

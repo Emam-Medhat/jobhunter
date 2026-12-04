@@ -1,21 +1,21 @@
 <div @if($pending) wire:poll.3s @endif>
-    <p><a href="{{ route('jobs.show', $job) }}">&larr; Back to the job</a></p>
-    <h1>AI career tools</h1>
-    <p class="muted">For <strong>{{ $job->title }}</strong> at {{ $job->company_name }}. Everything here is advice drafted from your CV and the job text. Check it before you use it. Nothing is sent to anyone and no application is submitted for you.</p>
-    @if(! $cv)<p class="notice" data-testid="ai-needs-cv">Upload a CV to use these tools. <a href="{{ route('cvs') }}">My CVs</a></p>
+    <p><a href="{{ route('jobs.show', $job) }}">{{ __('&larr; Back to the job') }}</a></p>
+    <h1>{{ __('AI career tools') }}</h1>
+    <p class="muted">{{ __('For') }} <strong>{{ $job->title }}</strong> {{ __('at') }} {{ $job->company_name }}{{ __('. Everything here is advice drafted from your CV and the job text. Check it before you use it. Nothing is sent to anyone and no application is submitted for you.') }}</p>
+    @if(! $cv)<p class="notice" data-testid="ai-needs-cv">{{ __('Upload a CV to use these tools.') }} <a href="{{ route('cvs') }}">{{ __('My CVs') }}</a></p>
     @else
-    <p class="muted">Using your CV: {{ $cv->original_name ?? ('CV #'.$cv->id) }}@if($credits !== null) &middot; AI credits: <strong data-testid="credits">{{ $credits }}</strong>@endif</p>
+    <p class="muted">{{ __('Using your CV:') }} {{ $cv->original_name ?? ('CV #'.$cv->id) }}@if($credits !== null) {{ __('&middot; AI credits:') }} <strong data-testid="credits">{{ $credits }}</strong>@endif</p>
     @if($message)<p role="status" class="notice" data-testid="ai-message">{{ $message }}</p>@endif
-    @if(! $configured)<p class="notice" data-testid="ai-not-configured">AI is not set up on this server yet, so the AI sections cannot run. The free checks work now.</p>@endif
+    @if(! $configured)<p class="notice" data-testid="ai-not-configured">{{ __('AI is not set up on this server yet, so the AI sections cannot run. The free checks work now.') }}</p>@endif
 
-    <section class="card" data-testid="ats-rules"><h2>ATS readiness (free, rules-based): {{ $ats['score'] }}/100</h2>
-        <p class="muted">Checks what applicant tracking systems commonly need. It does not simulate any specific ATS.</p>
+    <section class="card" data-testid="ats-rules"><h2>{{ __('ATS readiness (free, rules-based):') }} {{ $ats['score'] }}/100</h2>
+        <p class="muted">{{ __('Checks what applicant tracking systems commonly need. It does not simulate any specific ATS.') }}</p>
         <ul>@foreach($ats['checks'] as $c)<li>{{ $c['pass'] ? 'OK' : 'Fix' }}: {{ $c['label'] }}@if(! $c['pass']) <span class="muted">{{ $c['fix'] }}</span>@endif</li>@endforeach</ul></section>
 
-    <section class="card" data-testid="gap-local"><h2>Skills in this job (free)</h2>
-        <p class="muted">Compares skills our list recognises in the job text with your CV. Skills outside our list are not counted.</p>
-        <p><strong>Your CV shows:</strong> {{ $gap['matched'] ? implode(', ', $gap['matched']) : 'none of them' }}</p>
-        <p><strong>Not shown on your CV:</strong> {{ $gap['missing'] ? implode(', ', $gap['missing']) : 'nothing found' }}</p></section>
+    <section class="card" data-testid="gap-local"><h2>{{ __('Skills in this job (free)') }}</h2>
+        <p class="muted">{{ __('Compares skills our list recognises in the job text with your CV. Skills outside our list are not counted.') }}</p>
+        <p><strong>{{ __('Your CV shows:') }}</strong> {{ $gap['matched'] ? implode(', ', $gap['matched']) : 'none of them' }}</p>
+        <p><strong>{{ __('Not shown on your CV:') }}</strong> {{ $gap['missing'] ? implode(', ', $gap['missing']) : 'nothing found' }}</p></section>
 
     @foreach(['ats_ai', 'skills_gap', 'interview_prep', 'application_assist'] as $f)
         @php($r = $results[$f] ?? null)

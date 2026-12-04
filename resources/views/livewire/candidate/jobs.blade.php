@@ -2,7 +2,7 @@
     <div class="top-search">
         <span class="search-icon"><x-icon name="search"/></span>
         <input type="search" id="jobs-quick-search" wire:model.live.debounce.400ms="q" placeholder="{{ __('Search jobs, companies, or skills...') }}" aria-label="{{ __('Search jobs') }}">
-        <span class="kbd">Ctrl + K</span>
+        <span class="kbd">{{ __('Ctrl + K') }}</span>
     </div>
     <script>
         document.addEventListener('keydown', function (e) {
@@ -14,8 +14,8 @@
     </script>
     <section class="hero" data-testid="jobs-hero">
         <div class="hero-copy">
-            <h1>Jobs</h1>
-            <p class="muted">Real openings from public sources. Every listing links to the original posting, and the platform never applies for you.</p>
+            <h1>{{ __('Jobs') }}</h1>
+            <p class="muted">{{ __('Real openings from public sources. Every listing links to the original posting, and the platform never applies for you.') }}</p>
         </div>
         <div class="hero-art">@include('partials.hero-jobs')</div>
     </section>
@@ -31,42 +31,42 @@
     @endif
     @if($catalogueEmpty)
         <div class="card" data-testid="empty-catalogue">
-            <h2>No jobs in the catalogue yet</h2>
-            <p class="muted">This install has not imported anything. Jobs are only stored after a real fetch from a public source, so a fresh database starts empty: no sample rows, no placeholder listings.</p>
+            <h2>{{ __('No jobs in the catalogue yet') }}</h2>
+            <p class="muted">{{ __('This install has not imported anything. Jobs are only stored after a real fetch from a public source, so a fresh database starts empty: no sample rows, no placeholder listings.') }}</p>
             @if($isStaff)
-                <p>Run the first import on the server. It uses the sources that need no key (Remote OK, Remotive, and the approved Greenhouse and Lever boards):</p>
-                <pre><code>php artisan jobs:first-import</code></pre>
-                <p class="muted">Then reload this page. Setup steps, the full source list and which ones need a key are in <code>INSTALL.md</code>. Per-source state is on <a href="{{ route('admin.sources') }}">Job sources</a>.</p>
+                <p>{{ __('Run the first import on the server. It uses the sources that need no key (Remote OK, Remotive, and the approved Greenhouse and Lever boards):') }}</p>
+                <pre><code>{{ __('php artisan jobs:first-import') }}</code></pre>
+                <p class="muted">{{ __('Then reload this page. Setup steps, the full source list and which ones need a key are in') }} <code>{{ __('INSTALL.md') }}</code>{{ __('. Per-source state is on') }} <a href="{{ route('admin.sources') }}">{{ __('Job sources') }}</a>.</p>
                 <form wire:submit="runFirstImport" class="import-form">
                     <button type="submit" data-testid="run-import">{{ __('Run import') }}</button>
                     <small class="muted">{{ __('Fetches Remote OK and Remotive now. The company boards run from the terminal.') }}</small>
                 </form>
             @else
-                <p class="muted">An administrator still has to run the first import before jobs appear here.</p>
+                <p class="muted">{{ __('An administrator still has to run the first import before jobs appear here.') }}</p>
             @endif
         </div>
     @else
     @if($importMessage)<p role="status" class="notice" data-testid="import-message">{{ $importMessage }}</p>@endif
-    <nav class="tabs" aria-label="Job lists">
+    <nav class="tabs" aria-label="{{ __('Job lists') }}">
         @foreach(['all' => __('All jobs'), 'saved' => __('Saved'), 'favorites' => __('Favorites'), 'applied' => __('Applied')] as $k => $label)
             <button type="button" wire:click="$set('view', '{{ $k }}')" data-view="{{ $k }}" @class(['tab', 'active' => $view === $k])>{{ $label }}</button>
         @endforeach
     </nav>
     <form class="filters" wire:submit.prevent>
-        <input type="search" wire:model.live.debounce.400ms="q" placeholder="Search title, description or company" aria-label="Search jobs">
-        <select wire:model.live="country" aria-label="Country"><option value="">Any country</option>@foreach($options['countries'] as $o)<option>{{ $o }}</option>@endforeach</select>
-        <select wire:model.live="city" aria-label="City"><option value="">Any city</option>@foreach($options['cities'] as $o)<option>{{ $o }}</option>@endforeach</select>
-        <label class="inline"><input type="checkbox" wire:model.live="gulf_only" aria-label="Gulf &amp; Egypt Only" data-testid="gulf-only"> Gulf &amp; Egypt Only</label>
-        <label class="inline"><input type="checkbox" wire:model.live="remote" aria-label="Remote only"> Remote only</label>
-        <select wire:model.live="employment_type" aria-label="Job type"><option value="">Any job type</option>@foreach($options['employment_types'] as $o)<option value="{{ $o }}">{{ str_replace('_', ' ', $o) }}</option>@endforeach</select>
-        <select wire:model.live="experience_level" aria-label="Experience level"><option value="">Any level</option>@foreach($options['experience_levels'] as $o)<option value="{{ $o }}">{{ $o }}</option>@endforeach</select>
-        <input type="number" min="0" step="1000" wire:model.live.debounce.500ms="salary_min" placeholder="Min salary" aria-label="Minimum salary">
-        <input type="text" wire:model.live.debounce.500ms="company" placeholder="Company" aria-label="Company">
-        <select wire:model.live="source" aria-label="Source"><option value="">Any source</option>@foreach($options['sources'] as $o)<option value="{{ $o->id }}">{{ $o->name }}</option>@endforeach</select>
-        <select wire:model.live="sort" aria-label="Sort by">
-            <option value="newest">Newest</option><option value="oldest">Oldest</option><option value="salary_high">Highest salary</option><option value="company">Company A-Z</option><option value="relevance">Relevance</option>
+        <input type="search" wire:model.live.debounce.400ms="q" placeholder="{{ __('Search title, description or company') }}" aria-label="{{ __('Search jobs') }}">
+        <select wire:model.live="country" aria-label="{{ __('Country') }}"><option value="">{{ __('Any country') }}</option>@foreach($options['countries'] as $o)<option>{{ $o }}</option>@endforeach</select>
+        <select wire:model.live="city" aria-label="{{ __('City') }}"><option value="">{{ __('Any city') }}</option>@foreach($options['cities'] as $o)<option>{{ $o }}</option>@endforeach</select>
+        <label class="inline"><input type="checkbox" wire:model.live="gulf_only" aria-label="{{ __('Gulf &amp; Egypt Only') }}" data-testid="gulf-only"> {{ __('Gulf &amp; Egypt Only') }}</label>
+        <label class="inline"><input type="checkbox" wire:model.live="remote" aria-label="{{ __('Remote only') }}"> {{ __('Remote only') }}</label>
+        <select wire:model.live="employment_type" aria-label="{{ __('Job type') }}"><option value="">{{ __('Any job type') }}</option>@foreach($options['employment_types'] as $o)<option value="{{ $o }}">{{ str_replace('_', ' ', $o) }}</option>@endforeach</select>
+        <select wire:model.live="experience_level" aria-label="{{ __('Experience level') }}"><option value="">{{ __('Any level') }}</option>@foreach($options['experience_levels'] as $o)<option value="{{ $o }}">{{ $o }}</option>@endforeach</select>
+        <input type="number" min="0" step="1000" wire:model.live.debounce.500ms="salary_min" placeholder="{{ __('Min salary') }}" aria-label="{{ __('Minimum salary') }}">
+        <input type="text" wire:model.live.debounce.500ms="company" placeholder="{{ __('Company') }}" aria-label="{{ __('Company') }}">
+        <select wire:model.live="source" aria-label="{{ __('Source') }}"><option value="">{{ __('Any source') }}</option>@foreach($options['sources'] as $o)<option value="{{ $o->id }}">{{ $o->name }}</option>@endforeach</select>
+        <select wire:model.live="sort" aria-label="{{ __('Sort by') }}">
+            <option value="newest">{{ __('Newest') }}</option><option value="oldest">{{ __('Oldest') }}</option><option value="salary_high">{{ __('Highest salary') }}</option><option value="company">{{ __('Company A-Z') }}</option><option value="relevance">{{ __('Relevance') }}</option>
         </select>
-        <button type="button" wire:click="resetFilters">Reset</button>
+        <button type="button" wire:click="resetFilters">{{ __('Reset') }}</button>
     </form>
     <form wire:submit="saveSearch" class="filters" data-testid="save-search-form" aria-label="{{ __('Save this search') }}">
         <label>{{ __('Save this search') }}
@@ -84,8 +84,8 @@
         @error('saveName')<p role="alert" class="muted" style="align-self:center;margin:0">{{ $message }}</p>@enderror
     </form>
 
-    <p class="muted" data-testid="result-count">{{ $jobs->total() }} {{ \Illuminate\Support\Str::plural('job', $jobs->total()) }}</p>
-    <p class="muted"><small>Country, city and level are inferred from the posting text when the source does not provide them. Salary filters only match jobs that state a salary. "Gulf &amp; Egypt Only" keeps jobs whose location is in one of the seven countries. Combined with Remote only, it shows only jobs whose description explicitly says candidates in those countries may do the remote work. A remote label such as "Remote - UAE" alone is not enough. The sources have no eligibility field, so this is read from the text and is not confirmed by the employer: always check the original posting.</small></p>
+    <p class="muted" data-testid="result-count">{{ trans_choice(':count job|:count jobs', $jobs->total(), ['count' => $jobs->total()]) }}</p>
+    <p class="muted"><small>{{ __('Country, city and level are inferred from the posting text when the source does not provide them. Salary filters only match jobs that state a salary. "Gulf &amp; Egypt Only" keeps jobs whose location is in one of the seven countries. Combined with Remote only, it shows only jobs whose description explicitly says candidates in those countries may do the remote work. A remote label such as "Remote - UAE" alone is not enough. The sources have no eligibility field, so this is read from the text and is not confirmed by the employer: always check the original posting.') }}</small></p>
     @if($jobs->count())<div class="job-grid">@endif
     @forelse($jobs as $job)
         @php($st = $states[$job->id] ?? null)

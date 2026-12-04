@@ -84,14 +84,21 @@ Route::middleware('auth')->group(function () {
     })->name('logout');
 });
 
-Route::middleware(['auth', 'active', 'verified'])->group(function () {
-    Route::post('/language/{locale}', function (\Illuminate\Http\Request $request, string $locale) {
-        abort_unless(in_array($locale, \App\Http\Middleware\SetUserLocale::LOCALES, true), 404);
+// Language switch is guest-accessible: guests keep their pick in the session,
+// signed-in users on their account (SetUserLocale reads the user first).
+Route::post('/language/{locale}', function (\Illuminate\Http\Request $request, string $locale) {
+    abort_unless(in_array($locale, \App\Http\Middleware\SetUserLocale::LOCALES, true), 404);
+    if ($request->user()) {
         $request->user()->forceFill(['locale' => $locale])->save();
-        app()->setLocale($locale);
+    } else {
+        $request->session()->put('locale', $locale);
+    }
+    app()->setLocale($locale);
 
-        return back();
-    })->name('language.switch');
+    return back();
+})->name('language.switch');
+
+Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
     Route::get('/jobs', Jobs::class)->name('jobs');
     Route::get('/jobs/{job}', JobDetail::class)->whereNumber('job')->name('jobs.show');

@@ -51,7 +51,7 @@
                         @if($c->tagline)<span class="co-tagline">{{ $c->tagline }}</span>@endif
                     </div>
                     @if($c->jobs_count > 0)
-                        <span class="badge ok">{{ $c->jobs_count }} {{ \Illuminate\Support\Str::plural('job', $c->jobs_count) }}</span>
+                        <span class="badge ok">{{ trans_choice(':count job|:count jobs', $c->jobs_count, ['count' => $c->jobs_count]) }}</span>
                     @else
                         <span class="badge">{{ __('not currently hiring') }}</span>
                     @endif
@@ -59,10 +59,10 @@
                 <div class="co-meta">
                     @if($c->industry)<span class="chip">{{ $c->industry }}</span>@endif
                     @if($c->employee_count)<span class="chip">~{{ number_format($c->employee_count) }} {{ __('employees') }}</span>@endif
-                    @if($c->wikidata_qid)<span class="chip" title="Wikidata">Wikidata</span>@endif
-                    @if($c->lei)<span class="chip" title="GLEIF">GLEIF</span>@endif
-                    @if($c->ch_number)<span class="chip" title="Companies House">Companies House</span>@endif
-                    @if($c->sec_cik)<span class="chip" title="SEC EDGAR">SEC EDGAR</span>@endif
+                    @if($c->wikidata_qid)<span class="chip" title="{{ __('Wikidata') }}">{{ __('Wikidata') }}</span>@endif
+                    @if($c->lei)<span class="chip" title="{{ __('GLEIF') }}">{{ __('GLEIF') }}</span>@endif
+                    @if($c->ch_number)<span class="chip" title="{{ __('Companies House') }}">{{ __('Companies House') }}</span>@endif
+                    @if($c->sec_cik)<span class="chip" title="{{ __('SEC EDGAR') }}">{{ __('SEC EDGAR') }}</span>@endif
                     @if($c->discovery_source)<span class="chip">{{ __('discovered via :source', ['source' => ['wikidata' => 'Wikidata', 'gleif' => 'GLEIF', 'companies_house' => 'Companies House', 'sec_edgar' => 'SEC EDGAR'][$c->discovery_source] ?? $c->discovery_source]) }}</span>@endif
                 </div>
                 <div class="co-links">

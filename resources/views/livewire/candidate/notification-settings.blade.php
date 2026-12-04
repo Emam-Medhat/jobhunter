@@ -1,24 +1,24 @@
 <div>
-    <h1>Notification settings</h1>
+    <h1>{{ __('Notification settings') }}</h1>
     @if($message)<p role="status" class="notice" data-testid="notif-message">{{ $message }}</p>@endif
     <section class="card" data-testid="notif-settings">
-        <label>Recommended jobs digest
-            <select wire:model="matches_digest" aria-label="Recommended jobs digest">
-                <option value="off">Off</option>
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
+        <label>{{ __('Recommended jobs digest') }}
+            <select wire:model="matches_digest" aria-label="{{ __('Recommended jobs digest') }}">
+                <option value="off">{{ __('Off') }}</option>
+                <option value="daily">{{ __('Daily') }}</option>
+                <option value="weekly">{{ __('Weekly') }}</option>
             </select>
         </label>
-        <label class="inline"><input type="checkbox" wire:model="followup_reminders" aria-label="Follow-up reminders"> Remind me about due application follow-ups</label>
-        <label class="inline"><input type="checkbox" wire:model="social_activity" data-testid="social-notif-toggle" aria-label="Likes, comments and connection requests"> Likes, comments and connection requests</label>
+        <label class="inline"><input type="checkbox" wire:model="followup_reminders" aria-label="{{ __('Follow-up reminders') }}"> {{ __('Remind me about due application follow-ups') }}</label>
+        <label class="inline"><input type="checkbox" wire:model="social_activity" data-testid="social-notif-toggle" aria-label="{{ __('Likes, comments and connection requests') }}"> {{ __('Likes, comments and connection requests') }}</label>
         <fieldset style="border:0;padding:0;margin-top:8px">
-            <legend class="muted">Deliver by</legend>
-            <label class="inline"><input type="checkbox" wire:model="channel_database" aria-label="On this site"> On this site</label>
-            <label class="inline"><input type="checkbox" wire:model="channel_email" aria-label="Email"> Email</label>
+            <legend class="muted">{{ __('Deliver by') }}</legend>
+            <label class="inline"><input type="checkbox" wire:model="channel_database" aria-label="{{ __('On this site') }}"> {{ __('On this site') }}</label>
+            <label class="inline"><input type="checkbox" wire:model="channel_email" aria-label="{{ __('Email') }}"> {{ __('Email') }}</label>
             @if(config('mail.default') !== 'smtp')
-                <p class="muted" data-testid="mail-log-note">Email is in test mode: messages are written to the server log, not delivered, until an email account is connected.</p>
+                <p class="muted" data-testid="mail-log-note">{{ __('Email is in test mode: messages are written to the server log, not delivered, until an email account is connected.') }}</p>
             @endif
         </fieldset>
-        <p><button type="button" wire:click="save" data-testid="save-notifications">Save</button></p>
+        <p><button type="button" wire:click="save" data-testid="save-notifications">{{ __('Save') }}</button></p>
     </section>
 </div>

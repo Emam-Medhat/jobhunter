@@ -1,7 +1,7 @@
 <div class="job-detail">
-    <p class="crumb"><a href="{{ route('jobs') }}">&larr; Back to jobs</a></p>
+    <p class="crumb"><a href="{{ route('jobs') }}">{{ __('&larr; Back to jobs') }}</a></p>
 
-    @if($job->status !== 'active')<p class="notice" data-testid="expired-note">This job is no longer listed by its sources ({{ $job->status }}). Check the original posting before applying.</p>@endif
+    @if($job->status !== 'active')<p class="notice" data-testid="expired-note">{{ __('This job is no longer listed by its sources (') }}{{ $job->status }}{{ __('). Check the original posting before applying.') }}</p>@endif
 
     <section class="job-head card">
         <div class="job-head-main">
@@ -19,7 +19,7 @@
                 @if($first)
                     <a class="btn" href="{{ $first->original_url }}" target="_blank" rel="noopener noreferrer nofollow" data-testid="apply-original">{{ __('View original posting') }}</a>
                 @endif
-                <button type="button" wire:click="toggle('saved')" data-action="saved" aria-pressed="{{ $state?->saved ? 'true' : 'false' }}">{{ $state?->saved ? 'Saved' : 'Save' }}</button>
+                <button type="button" wire:click="toggle('saved')" data-action="saved" aria-pressed="{{ $state?->saved ? 'true' : 'false' }}">{{ $state?->saved ? __('Saved') : __('Save') }}</button>
                 <button type="button" wire:click="toggle('favorite')" data-action="favorite" aria-pressed="{{ $state?->favorite ? 'true' : 'false' }}">{{ $state?->favorite ? 'Favorited' : 'Favorite' }}</button>
                 <button type="button" wire:click="toggle('applied')" data-action="applied" aria-pressed="{{ $state?->applied_at ? 'true' : 'false' }}">{{ $state?->applied_at ? 'Applied (undo)' : 'Mark as applied' }}</button>
                 <button type="button" wire:click="track" data-testid="track-app">{{ __('Track in my applications') }}</button>
@@ -74,7 +74,7 @@
                     <dt>{{ __('Country / city') }}</dt><dd>{{ $job->country ?? 'Unknown' }}{{ $job->city ? ' / '.$job->city : '' }}</dd>
                     <dt>{{ __('Salary') }}</dt><dd data-testid="salary">{{ $job->salary_max ? $job->salary_currency.' '.number_format($job->salary_min ?? 0).' to '.number_format($job->salary_max).($job->salary_period ? ' per '.$job->salary_period : ' (period not stated)').' (as stated by the source)' : 'Not stated' }}</dd>
                     @if($job->salary_max_usd_year)<dt>{{ __('Estimated in USD') }}</dt><dd data-testid="salary-usd">About USD {{ number_format($job->salary_min_usd_year ?? 0) }} to {{ number_format($job->salary_max_usd_year) }} per year. This is an estimate: rate {{ rtrim(rtrim((string) $job->salary_fx_rate, '0'), '.') }} from {{ $job->salary_fx_source }}, dated {{ $job->salary_fx_date?->toDateString() }}.</dd>@endif
-                    @if($job->remote_eligibility)<dt>{{ __('Remote eligibility') }}</dt><dd data-testid="eligibility">{{ ['explicit_allowed' => 'Description explicitly allows candidates in a Gulf/Egypt country', 'country_mentioned' => 'Remote label names a Gulf/Egypt country, no explicit allowance', 'location_only' => 'Gulf/Egypt place named, remote eligibility not stated', 'other_regions' => 'Restricted to or listed for other regions', 'unknown' => 'Unknown'][$job->remote_eligibility] ?? $job->remote_eligibility }}. <small class="muted">Read from the posting text, not confirmed by the employer.@if($job->remote_eligibility_evidence) Evidence: "{{ $job->remote_eligibility_evidence }}".@endif</small></dd>@endif
+                    @if($job->remote_eligibility)<dt>{{ __('Remote eligibility') }}</dt><dd data-testid="eligibility">{{ __(['explicit_allowed' => 'Description explicitly allows candidates in a Gulf/Egypt country', 'country_mentioned' => 'Remote label names a Gulf/Egypt country, no explicit allowance', 'location_only' => 'Gulf/Egypt place named, remote eligibility not stated', 'other_regions' => 'Restricted to or listed for other regions', 'unknown' => 'Unknown'][$job->remote_eligibility] ?? $job->remote_eligibility) }}. <small class="muted">Read from the posting text, not confirmed by the employer.@if($job->remote_eligibility_evidence) Evidence: "{{ $job->remote_eligibility_evidence }}".@endif</small></dd>@endif
                     <dt>{{ __('Completeness') }}</dt><dd data-testid="completeness">{{ $job->completeness_score ?? 'n/a' }}/100 <small class="muted">(how many expected fields the posting fills in)</small></dd>
                     <dt>{{ __('Quality') }}</dt><dd data-testid="quality">{{ $job->quality_score ?? 'n/a' }}/100 <small class="muted">(trust signals: freshness, several sources, direct apply link, stated salary, structure, no red flags)</small></dd>
                     <dt>{{ __('Last verified') }}</dt><dd data-testid="verified">{{ \App\Support\Dates::format(\Illuminate\Support\Carbon::parse($records->max('last_seen_at') ?? $job->last_seen_at)) }} <small class="muted">(when a source last listed it)</small></dd>

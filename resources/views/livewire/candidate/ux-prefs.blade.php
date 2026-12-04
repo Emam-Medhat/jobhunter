@@ -12,7 +12,7 @@
             </label>
             <label>{{ __('Language') }}
                 <select wire:model="locale" data-testid="locale-select">
-                    <option value="en">English</option>
+                    <option value="en">{{ __('English') }}</option>
                     <option value="ar">العربية</option>
                 </select>
             </label>

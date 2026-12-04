@@ -33,16 +33,16 @@
         $item('admin.plans', __('Plans'), 'list'), $item('admin.invoices', __('Invoices'), 'list'),
     ];
 @endphp
-<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle menu" data-testid="nav-toggle">
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="{{ __('Toggle menu') }}" data-testid="nav-toggle">
 <div class="shell">
     <header class="topbar">
         <label for="nav-toggle" class="menu-btn" aria-hidden="true"><x-icon name="menu"/></label>
-        <a href="{{ route('dashboard') }}" class="brand"><span class="logo">G</span>{{ config('app.name') }}</a>
+        <a href="{{ route('dashboard') }}" class="brand"><span class="logo">{{ __('G') }}</span>{{ config('app.name') }}</a>
         <span class="topbar-user">{{ auth()->user()->name }}</span>
     </header>
     <label for="nav-toggle" class="scrim" aria-hidden="true"></label>
-    <aside class="sidebar" aria-label="Main navigation">
-        <a href="{{ route('dashboard') }}" class="brand"><span class="logo">G</span>{{ config('app.name') }}</a>
+    <aside class="sidebar" aria-label="{{ __('Main navigation') }}">
+        <a href="{{ route('dashboard') }}" class="brand"><span class="logo">{{ __('G') }}</span>{{ config('app.name') }}</a>
         <nav>
             <span class="nav-label">{{ __('Main menu') }}</span>
             @foreach($main as $i)<a href="{{ route($i['route']) }}" @class(['active' => request()->routeIs($i['match'])]) @if(request()->routeIs($i['match'])) aria-current="page"@endif @if($i['route'] === 'notifications') data-testid="nav-notifications" @endif><x-icon :name="$i['icon']"/>{{ $i['label'] }}@if($i['route'] === 'notifications' && $unreadNotifications > 0)<span class="nav-badge" data-testid="nav-notifications-badge">{{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}</span>@endif@if($i['route'] === 'messages' && $unreadMessages > 0)<span class="nav-badge" data-testid="nav-messages-badge">{{ $unreadMessages > 99 ? '99+' : $unreadMessages }}</span>@endif</a>@endforeach

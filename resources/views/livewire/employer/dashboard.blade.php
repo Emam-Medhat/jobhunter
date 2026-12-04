@@ -21,7 +21,7 @@
             <p class="muted">{{ __('If your company is already in our directory, an administrator has to attach your account to it. We never guess a match.') }}</p>
             <div class="grid">
                 <label>{{ __('Company name') }} <input type="text" wire:model="name" required></label>
-                <label>{{ __('Website') }} <input type="url" wire:model="website" placeholder="https://"></label>
+                <label>{{ __('Website') }} <input type="url" wire:model="website" placeholder="{{ __('https://') }}"></label>
                 <label>{{ __('Industry') }} <input type="text" wire:model="industry"></label>
                 <label>{{ __('Country') }} <input type="text" wire:model="country"></label>
                 <label>{{ __('City') }} <input type="text" wire:model="city"></label>
@@ -54,7 +54,7 @@
                 <div class="card-head"><h2>{{ __('Recent candidates') }}</h2><a href="{{ route('employer.applicants') }}">{{ __('See all') }} &rarr;</a></div>
                 @forelse($applications as $a)
                     <div class="dash-app">
-                        <div><strong>{{ $a->title ?: $a->job?->title }}</strong><small class="muted">{{ \App\Models\Application::STAGES[$a->stage] ?? $a->stage }}</small></div>
+                        <div><strong>{{ $a->title ?: $a->job?->title }}</strong><small class="muted">{{ __(\App\Models\Application::STAGES[$a->stage] ?? $a->stage) }}</small></div>
                         <span class="chip">{{ $a->updated_at?->diffForHumans() }}</span>
                     </div>
                 @empty

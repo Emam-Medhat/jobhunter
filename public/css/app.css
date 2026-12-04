@@ -90,6 +90,7 @@ fieldset{margin:0 0 1rem;padding:1rem 1.25rem;min-width:0}legend{font-weight:700
 button[wire\:click*=delete],button[wire\:click*=Delete]{color:var(--danger);border-color:#EBC3BA;background:var(--control-bg)}
 
 /* ---------- tables ---------- */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .table{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin:1rem 0;overflow:hidden;font-size:.92rem}
 .table th{background:var(--surface-2);color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
 .table th,.table td{padding:.72rem .95rem;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:top}.table tr:last-child td{border-bottom:0}
