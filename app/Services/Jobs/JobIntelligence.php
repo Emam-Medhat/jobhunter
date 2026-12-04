@@ -24,7 +24,7 @@ class JobIntelligence
             'remote_eligibility' => $elig, 'remote_eligibility_reason' => $reason, 'remote_eligibility_at' => $now, 'remote_eligibility_evidence' => $evidence ? mb_substr($evidence, 0, 300) : null,
             'completeness_score' => $c, 'completeness_details' => json_encode($cDetails),
             'quality_score' => $q, 'quality_details' => json_encode($details), 'quality_scored_at' => $now,
-            'salary_period' => $s['period'], 'salary_period_basis' => $s['basis'], 'salary_fx_rate' => $s['rate'], 'salary_fx_source' => $s['rate_source'], 'salary_fx_date' => $s['rate_date'], 'salary_min_usd_year' => $s['min'], 'salary_max_usd_year' => $s['max'], 'salary_normalized_at' => $now,
+            'salary_period' => $s['period'], 'salary_period_basis' => $s['basis'], 'salary_fx_rate' => $s['rate'], 'salary_fx_source' => $s['rate_source'], 'salary_fx_date' => $s['rate_date'], 'salary_min_usd_year' => $s['min'], 'salary_max_usd_year' => $s['max'], 'salary_text_min' => $s['tmin'], 'salary_text_max' => $s['tmax'], 'salary_text_currency' => $s['tcur'], 'salary_normalized_at' => $now,
         ];
     }
 }

@@ -43,6 +43,8 @@ class MatchNotes
             'salary_job_currency' => __('The job\'s salary cannot be compared with yours.'),
             'salary_reaches' => __('The job pays up to :max :cur, which reaches your floor of :floor (:est).', $p),
             'salary_below' => __('The job pays up to :max :cur, below your floor of :floor (:est).', $p),
+            'salary_from_reaches' => __('The job pays from :max :cur, which already reaches your floor of :floor (:est).', $p),
+            'salary_from_only' => __('The job states only a starting salary, below your floor, so the real pay is unknown.'),
             'remote_any' => __('You are open to any workplace type.'),
             'remote_cand_unknown' => __('You have not set a remote preference.'),
             'remote_job_unknown' => __('The job does not say remote, hybrid or on-site.'),
@@ -58,5 +60,5 @@ class MatchNotes
     }
 
     /** Distinct sentences used by the views and tests, so ar.json can be checked for completeness. */
-    public const CODES = ['title_unknown', 'title_target', 'title_past', 'seniority_cmp', 'seniority_job_unknown', 'seniority_cand_unknown', 'skills_cmp', 'skills_cmp_few', 'skills_none_named', 'experience_cmp', 'experience_job_unknown', 'experience_cand_unknown', 'location_city', 'location_country', 'location_pref_country', 'location_remote_other', 'location_remote_nocountry', 'location_other_country', 'location_cand_unknown', 'location_job_unknown', 'employment_cmp', 'employment_unknown', 'salary_no_floor', 'salary_job_none', 'salary_floor_currency', 'salary_floor_period', 'salary_job_period', 'salary_job_currency', 'salary_reaches', 'salary_below', 'remote_any', 'remote_cand_unknown', 'remote_job_unknown', 'remote_cmp', 'remote_restricted'];
+    public const CODES = ['title_unknown', 'title_target', 'title_past', 'seniority_cmp', 'seniority_job_unknown', 'seniority_cand_unknown', 'skills_cmp', 'skills_cmp_few', 'skills_none_named', 'experience_cmp', 'experience_job_unknown', 'experience_cand_unknown', 'location_city', 'location_country', 'location_pref_country', 'location_remote_other', 'location_remote_nocountry', 'location_other_country', 'location_cand_unknown', 'location_job_unknown', 'employment_cmp', 'employment_unknown', 'salary_no_floor', 'salary_job_none', 'salary_floor_currency', 'salary_floor_period', 'salary_job_period', 'salary_job_currency', 'salary_reaches', 'salary_below', 'salary_from_reaches', 'salary_from_only', 'remote_any', 'remote_cand_unknown', 'remote_job_unknown', 'remote_cmp', 'remote_restricted'];
 }

@@ -11,7 +11,7 @@ use App\Models\Job;
 class MatchEngine
 {
     /** Bump when scoring rules change, so every stored score is recomputed. */
-    public const VERSION = 3;
+    public const VERSION = 5;
     public const MIN_SKILLS = 3;
     public const GATE_BELOW = 30;
     public const CAP_MISS = 39;
@@ -108,22 +108,29 @@ class MatchEngine
     private static function salary(Candidate $c, Job $job): array
     {
         if (! $c->expectedSalary) { return [null, ['salary_no_floor']]; }
-        if (! $job->salary_max) { return [null, ['salary_job_none']]; }
+        $fieldSet = (bool) $job->salary_max;
+        $jMax = $fieldSet ? $job->salary_max : $job->salary_text_max;
+        $jMin = $fieldSet ? $job->salary_min : $job->salary_text_min;
+        $jCur = $fieldSet ? $job->salary_currency : $job->salary_text_currency;
+        if (! $jMax && ! $jMin) { return [null, ['salary_job_none']]; }
         if (! $c->currency) { return [null, ['salary_floor_currency']]; }
         if (! $c->floorPeriod) { return [null, ['salary_floor_period']]; }
         $mult = ['hour' => 2080, 'month' => 12, 'year' => 1][$c->floorPeriod] ?? null;
         $rate = config('fx.to_usd')[strtoupper($c->currency)] ?? null;
         if (! $mult || ! $rate) { return [null, ['salary_floor_currency']]; }
-        if ($job->salary_period && $job->salary_currency && strcasecmp($job->salary_currency, $c->currency) === 0 && $job->salary_period === $c->floorPeriod) {
-            $max = (float) $job->salary_max; $floor = (float) $c->expectedSalary; $cur = strtoupper($c->currency); $est = false;
-        } elseif ($job->salary_max_usd_year) {
-            $max = (float) $job->salary_max_usd_year; $floor = $c->expectedSalary * $mult * $rate; $cur = 'USD/year'; $est = true;
+        $open = ! $jMax;   // "from X": only a lower bound is known
+        $val = $open ? $jMin : $jMax;
+        if ($job->salary_period && $jCur && strcasecmp($jCur, $c->currency) === 0 && $job->salary_period === $c->floorPeriod) {
+            $max = (float) $val; $floor = (float) $c->expectedSalary; $cur = strtoupper($c->currency); $est = false;
+        } elseif ($open ? $job->salary_min_usd_year : $job->salary_max_usd_year) {
+            $max = (float) ($open ? $job->salary_min_usd_year : $job->salary_max_usd_year); $floor = $c->expectedSalary * $mult * $rate; $cur = 'USD/year'; $est = true;
         } else {
             return [null, [$job->salary_period ? 'salary_job_currency' : 'salary_job_period']];
         }
+        if ($open && $max < $floor) { return [null, ['salary_from_only']]; }   // a lower bound below your floor says nothing about the real pay
         $score = $max >= $floor ? 100 : (int) round(100 * $max / $floor);
 
-        return [$score, [$max >= $floor ? 'salary_reaches' : 'salary_below', ['max' => number_format($max), 'floor' => number_format($floor), 'cur' => $cur, 'est' => $est ? 'estimated with a fixed rate table' : 'same currency and period']]];
+        return [$score, [$open ? 'salary_from_reaches' : ($max >= $floor ? 'salary_reaches' : 'salary_below'), ['max' => number_format($max), 'floor' => number_format($floor), 'cur' => $cur, 'est' => $est ? 'estimated with a fixed rate table' : 'same currency and period']]];
     }
 
     /** Workplace type against the candidate's remote preference. Unknown when either side did not say. */
