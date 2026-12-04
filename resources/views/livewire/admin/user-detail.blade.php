@@ -30,7 +30,7 @@
         @can('assignRoles', $user)
             <label>{{ __('Role') }}
                 <select wire:change="setRole($event.target.value)" data-testid="user-role-select">
-                    @foreach(['candidate','admin','super_admin'] as $r)<option value="{{ $r }}" @selected($user->hasRole($r))>{{ $r }}</option>@endforeach
+                    @foreach(['candidate','admin','super_admin'] as $r)<option value="{{ $r }}" @selected($user->hasRole($r))>{{ __($r) }}</option>@endforeach
                 </select>
             </label>
         @endcan

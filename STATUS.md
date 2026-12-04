@@ -1096,3 +1096,8 @@ Terms read on 2026-12-04 before adding anything:
 - markAllRead only marks the categories currently visible.
 - Tests: two more in Src3AlertsTest. Suite 605 passed (2945 assertions), single full run.
 - Not verified: a populated audit log in cards (the throwaway DB had no audit rows; the Users table proves the same mechanism).
+
+## SRC5 - role names in Arabic, heading wrap
+- Role names (users list select, user page select, role cell) go through __(); 'super_admin' added to ar.json. Filters, user page badge and sidebar already translated.
+- Checked every h1/h2/h3 and page width at 390 in Arabic on 27 candidate and admin pages: no heading or page overflowed (employer/company returns 403 for the admin account, expected). Added overflow-wrap:anywhere on headings as a guard. I could not reproduce the clipped settings title.
+- Suite 606 passed (2948 assertions), single full run.

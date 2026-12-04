@@ -39,8 +39,8 @@
                     <td>{{ $u->email }}</td>
                     <td>@can('assignRoles', $u)
                         <select wire:change="setRole({{ $u->id }}, $event.target.value)" aria-label="{{ __('Role for :name', ['name' => $u->name]) }}">
-                            @foreach(['candidate','admin','super_admin'] as $r)<option value="{{ $r }}" @selected($u->hasRole($r))>{{ $r }}</option>@endforeach
-                        </select>@else {{ $u->getRoleNames()->implode(', ') }} @endcan</td>
+                            @foreach(['candidate','admin','super_admin'] as $r)<option value="{{ $r }}" @selected($u->hasRole($r))>{{ __($r) }}</option>@endforeach
+                        </select>@else {{ $u->getRoleNames()->map(fn ($r) => __($r))->implode(', ') }} @endcan</td>
                     <td>
                         @if($u->isSuspended())
                             <span class="badge warn" data-testid="status-suspended-{{ $u->id }}">{{ __('Suspended') }}</span>

@@ -682,3 +682,4 @@ body.landing-body{background:radial-gradient(90% 60% at 8% -10%,#EFEAFF 0,transp
   table[data-stack] td[data-label=""]::before{display:none}
 }
 @media (max-width:768px){table[data-stack] td:not([data-label])::before{display:none}}
+h1,h2,h3{overflow-wrap:anywhere}

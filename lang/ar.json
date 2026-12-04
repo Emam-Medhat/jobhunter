@@ -1322,5 +1322,6 @@
   ":count new job since your last visit|:count new jobs since your last visit": ":count وظيفة جديدة منذ زيارتك الأخيرة|:count وظائف جديدة منذ زيارتك الأخيرة",
   "first seen after": "ظهرت بعد",
   "Nothing new since your last visit on :when.": "لا جديد منذ زيارتك الأخيرة في :when.",
-  "No audit entries yet.": "لا توجد سجلات تدقيق بعد."
+  "No audit entries yet.": "لا توجد سجلات تدقيق بعد.",
+  "super_admin": "مدير عام"
 }

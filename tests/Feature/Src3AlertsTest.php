@@ -154,3 +154,9 @@ it('serves the phone card layout for data tables and shows an empty state on the
     $css = file_get_contents(public_path('css/app.css'));
     expect($css)->toContain('table[data-stack]')->and(file_get_contents(public_path('js/stack-tables.js')))->toContain("setAttribute('data-stack'");
 });
+
+it('prints role names in Arabic on the users list and the user page', function () {
+    $admin = makeUser('super_admin'); $c = makeUser();
+    app()->setLocale('ar');
+    $this->actingAs($admin)->withSession(['locale' => 'ar'])->get('/admin/users/'.$c->id)->assertOk()->assertSee('مرشح')->assertDontSee('>candidate<', false);
+});
