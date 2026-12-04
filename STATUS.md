@@ -1408,3 +1408,8 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - The newest message scrolls into view on open and after sending.
 - Test: 3 messages in order, then 205 more: newest shown, oldest dropped, order kept.
 - Full suite: 756 passed, 5091 assertions (first run had one failure in Phase4MatchingTest via HotQueryBudgetTest, score 33 vs <30; it passed alone and on the rerun; not diagnosed).
+
+## FLAKE1 - matching test was not hermetic
+- Cause: `makeUser()` fills the candidate profile with faker values (headline, country, years, remote preference). A random "Marketing ..." headline scored the bad-match job 33 instead of under 30 (reproduced: Marketing Manager in Cairo scores 33).
+- Fix: `candidateWithCv()` pins those profile fields (callers can override). No product change; scoring is the same.
+- Full suite: 756 passed, 5091 assertions.

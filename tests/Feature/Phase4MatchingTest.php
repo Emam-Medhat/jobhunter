@@ -28,7 +28,11 @@ function candidateWithCv($u, array $data = [], array $profile = []): Cv
     $cv = Cv::create(['user_id' => $u->id, 'version' => 1, 'original_name' => 'cv.pdf', 'storage_path' => 'cvs/x', 'mime' => 'application/pdf', 'size_bytes' => 1, 'sha256' => str_repeat('a', 64), 'is_default' => true, 'extraction_status' => 'ok']);
     CvParsed::create(['cv_id' => $cv->id, 'parser_version' => 't', 'data' => array_merge(['full_name' => 'T', 'location' => 'Cairo, Egypt', 'skills' => ['PHP', 'Laravel', 'MySQL', 'Docker'],
         'experience' => [['title' => 'Senior Backend Developer', 'company' => 'X', 'start' => 'Jan 2018', 'end' => 'Present', 'description' => '']]], $data)]);
-    if ($profile) { CandidateProfile::updateOrCreate(['user_id' => $u->id], $profile + ['full_name' => 'T']); }
+    // makeUser() fills the profile with faker values (headline, country, years, remote preference), and those feed the score.
+    // A random "Marketing ..." headline made the bad-match test score 33 instead of under 30. Pin them here; callers still override.
+    $pinned = ['headline' => 'Senior Backend Developer', 'current_position' => 'Senior Backend Developer', 'current_country' => 'Egypt', 'current_city' => 'Cairo',
+        'years_of_experience' => 6, 'remote_preference' => 'onsite', 'expected_salary' => null];
+    CandidateProfile::updateOrCreate(['user_id' => $u->id], $profile + $pinned + ['full_name' => 'T']);
 
     return $cv;
 }
