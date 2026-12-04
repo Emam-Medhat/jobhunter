@@ -36,6 +36,30 @@ class Jobs extends Component
 
     public ?string $importMessage = null;
 
+    /** Start of the "new since your last visit" window, fixed when the page loads (null on a first visit). */
+    public ?string $newSince = null;
+
+    /** A visit is a page load more than 30 minutes after the previous one, so reloads do not empty the strip. */
+    public function mount(): void
+    {
+        $u = Auth::user();
+        if (! $u) { return; }
+        if (! $u->jobs_last_visit_at || $u->jobs_last_visit_at->lt(now()->subMinutes(30))) {
+            $u->forceFill(['jobs_prev_visit_at' => $u->jobs_last_visit_at, 'jobs_last_visit_at' => now()])->save();
+        }
+        $this->newSince = $u->jobs_prev_visit_at?->toDateTimeString();
+    }
+
+    /** @return array{since:?string,count:int} */
+    private function sinceLastVisit(): array
+    {
+        if (! $this->newSince) { return ['since' => null, 'count' => 0]; }
+        $count = JobSearch::query($this->only(['q', 'country', 'city', 'remote', 'gulf_only', 'employment_type', 'experience_level', 'salary_min', 'company', 'source']))
+            ->where('jobs.first_discovered_at', '>', $this->newSince)->count();
+
+        return ['since' => $this->newSince, 'count' => $count];
+    }
+
     public string $saveName = '';
     public string $saveFrequency = 'daily';
     public ?string $saveMessage = null;
@@ -148,6 +172,6 @@ class Jobs extends Component
         $catalogueEmpty = Job::query()->count() === 0;
         $isStaff = (bool) Auth::user()?->isStaff();
 
-        return view('livewire.candidate.jobs', ['jobs' => $jobs, 'states' => $states, 'options' => JobSearch::options(), 'catalogueEmpty' => $catalogueEmpty, 'isStaff' => $isStaff, 'stats' => $this->stats()]);
+        return view('livewire.candidate.jobs', ['visit' => $this->sinceLastVisit(), 'jobs' => $jobs, 'states' => $states, 'options' => JobSearch::options(), 'catalogueEmpty' => $catalogueEmpty, 'isStaff' => $isStaff, 'stats' => $this->stats()]);
     }
 }

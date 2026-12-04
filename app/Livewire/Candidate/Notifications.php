@@ -13,6 +13,6 @@ class Notifications extends Component
 
     public function render()
     {
-        return view('livewire.candidate.notifications', ['rows' => Auth::user()->notifications()->paginate(25)]);
+        return view('livewire.candidate.notifications', ['rows' => Auth::user()->visibleNotifications()->paginate(25)]);
     }
 }

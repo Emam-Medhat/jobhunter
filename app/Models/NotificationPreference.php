@@ -10,7 +10,7 @@ class NotificationPreference extends Model
 
     protected function casts(): array
     {
-        return ['followup_reminders' => 'bool', 'social_activity' => 'bool', 'channel_database' => 'bool', 'channel_email' => 'bool', 'digest_last_sent_at' => 'datetime'];
+        return ['followup_reminders' => 'bool', 'social_activity' => 'bool', 'saved_search_matches' => 'bool', 'channel_database' => 'bool', 'channel_email' => 'bool', 'digest_last_sent_at' => 'datetime'];
     }
 
     /** The user's preferences, creating the defaults on first use. */

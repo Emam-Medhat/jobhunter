@@ -39,7 +39,7 @@ class Dashboard extends Component
             'active' => Application::where('user_id', $uid)->whereNull('archived_at')->whereIn('stage', ['applied', 'screening', 'interview', 'offer'])->count(),
             'matches' => JobMatch::where('user_id', $uid)->count(),
             'saved' => JobUserState::where('user_id', $uid)->where('saved', true)->count(),
-            'unread' => $user->unreadNotifications()->count(),
+            'unread' => $user->visibleUnreadCount(),
         ];
 
         return view('livewire.candidate.dashboard', [

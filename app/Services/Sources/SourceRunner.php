@@ -27,6 +27,7 @@ class SourceRunner
             Log::info('source run skipped, lock held', ['source' => $source->key]);
             return null;
         }
+        $startedAt = now()->subSecond();
         $cid = (string) Str::uuid();
         $logId = DB::table('source_scan_logs')->insertGetId(['source_id' => $source->id, 'company_career_page_id' => $pageId, 'correlation_id' => $cid, 'outcome' => 'running', 'started_at' => now()]);
         $created = $updated = $merged = $rejected = $failedRows = $fetched = 0;
@@ -54,6 +55,9 @@ class SourceRunner
             }
             DB::table('source_scan_logs')->where('id', $logId)->update(['outcome' => 'success', 'fetched_count' => $fetched, 'created_count' => $created, 'merged_count' => $merged, 'updated_count' => $updated, 'rejected_count' => $rejected, 'failed_count' => $failedRows, 'finished_at' => now()]);
             $source->forceFill(['last_success_at' => now(), 'consecutive_failures' => 0, 'last_error' => null, 'retry_after_until' => null])->save();
+            if ($created + $merged + $updated > 0) {
+                try { \App\Services\Notifications\ImportAlerts::forRun($startedAt); } catch (\Throwable $e) { Log::error('import alerts failed', ['source' => $source->key, 'error' => substr($e->getMessage(), 0, 300)]); }
+            }
         } catch (RateLimitedException $e) {
             $wait = max($e->retryAfterSeconds ?? 0, $e->retryAfterSeconds ? 0 : 3600);
             DB::table('source_scan_logs')->where('id', $logId)->update(['outcome' => 'rate_limited', 'fetched_count' => $fetched, 'created_count' => $created, 'merged_count' => $merged, 'updated_count' => $updated, 'rejected_count' => $rejected, 'failed_count' => $failedRows, 'retry_after_seconds' => $wait, 'error' => $e->getMessage(), 'finished_at' => now()]);

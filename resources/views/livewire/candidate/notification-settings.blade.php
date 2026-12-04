@@ -9,7 +9,8 @@
                 <option value="weekly">{{ __('Weekly') }}</option>
             </select>
         </label>
-        <label class="inline"><input type="checkbox" wire:model="followup_reminders" aria-label="{{ __('Follow-up reminders') }}"> {{ __('Remind me about due application follow-ups') }}</label>
+        <label class="inline"><input type="checkbox" wire:model="saved_search_matches" data-testid="saved-search-notif-toggle" aria-label="{{ __('Jobs that match my saved searches') }}"> {{ __('Jobs that match my saved searches') }}</label>
+        <label class="inline"><input type="checkbox" wire:model="followup_reminders" data-testid="reminder-notif-toggle" aria-label="{{ __('Follow-up reminders') }}"> {{ __('Remind me about due application follow-ups') }}</label>
         <label class="inline"><input type="checkbox" wire:model="social_activity" data-testid="social-notif-toggle" aria-label="{{ __('Likes, comments and connection requests') }}"> {{ __('Likes, comments and connection requests') }}</label>
         <fieldset style="border:0;padding:0;margin-top:8px">
             <legend class="muted">{{ __('Deliver by') }}</legend>

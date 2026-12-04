@@ -7,6 +7,9 @@
                 @if(($n->data['kind'] ?? '') === 'matches_digest')
                     <strong>{{ __('New recommended jobs (') }}{{ $n->data['count'] ?? 0 }})</strong>
                     <ul style="margin:6px 0 0">@foreach($n->data['matches'] ?? [] as $m)<li>{{ $m['title'] }} {{ __('at') }} {{ $m['company'] }} {{ __('(match') }} {{ $m['score'] }}%)</li>@endforeach</ul>
+                @elseif(($n->data['kind'] ?? '') === 'saved_search_matches')
+                    <strong data-testid="saved-search-matches">{{ trans_choice(':count job added or refreshed matches ":name"|:count jobs added or refreshed match ":name"', $n->data['count'] ?? 0, ['count' => $n->data['count'] ?? 0, 'name' => $n->data['name'] ?? '']) }}</strong>
+                    <p style="margin:4px 0 0"><a href="{{ $n->data['url'] ?? '/jobs' }}">{{ __('View matching jobs') }}</a></p>
                 @elseif(($n->data['kind'] ?? '') === 'company_watch_alert')
                     <strong>{{ $n->data['count'] ?? 0 }} {{ __('new jobs at companies you watch') }}</strong>
                     <ul style="margin:6px 0 0">@foreach($n->data['jobs'] ?? [] as $j)<li>{{ $j['title'] }} {{ __('at') }} {{ $j['company'] }}</li>@endforeach</ul>

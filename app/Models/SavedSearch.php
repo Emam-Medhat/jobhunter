@@ -12,7 +12,7 @@ class SavedSearch extends Model
 
     protected $fillable = ['user_id', 'name', 'filters', 'frequency', 'last_sent_at'];
 
-    protected $casts = ['filters' => 'array', 'last_sent_at' => 'datetime'];
+    protected $casts = ['filters' => 'array', 'last_sent_at' => 'datetime', 'last_import_alert_at' => 'datetime'];
 
     public function user(): BelongsTo
     {

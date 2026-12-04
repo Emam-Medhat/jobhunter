@@ -34,6 +34,8 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'jobs_last_visit_at' => 'datetime',
+            'jobs_prev_visit_at' => 'datetime',
             'suspended_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_secret' => 'encrypted',
@@ -176,6 +178,34 @@ class User extends Authenticatable implements MustVerifyEmail
     public function suspendedBy(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'suspended_by');
+    }
+
+    /** Notification kinds that belong to each preference category. */
+    public const NOTIFICATION_CATEGORIES = [
+        'saved_search_matches' => ['saved_search_matches', 'saved_search_alert'],
+        'followup_reminders' => ['followup_due', 'interview_soon'],
+        'social_activity' => ['post_activity', 'connection_activity'],
+    ];
+
+    /** Notifications minus the categories this user switched off (the list and the bell badge both read this). */
+    public function visibleNotifications()
+    {
+        $p = \App\Models\NotificationPreference::where('user_id', $this->id)->first();
+        $hidden = [];
+        foreach (self::NOTIFICATION_CATEGORIES as $col => $kinds) {
+            if ($p && ! $p->$col) { $hidden = array_merge($hidden, $kinds); }
+        }
+        $q = $this->notifications();
+        if ($hidden) {
+            $q->whereRaw("COALESCE(JSON_UNQUOTE(JSON_EXTRACT(`data`, '$.kind')), '') NOT IN (".implode(',', array_fill(0, count($hidden), '?')).')', $hidden);
+        }
+
+        return $q;
+    }
+
+    public function visibleUnreadCount(): int
+    {
+        return $this->visibleNotifications()->whereNull('read_at')->count();
     }
 
     public function isStaff(): bool
