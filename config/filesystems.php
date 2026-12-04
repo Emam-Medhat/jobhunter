@@ -43,8 +43,10 @@ return [
 
         'public' => [
             'driver' => 'local',
-            'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // Default: storage/app/public served through the public/storage symlink.
+            // Hosts that forbid symlinks: set PUBLIC_UPLOADS_PATH=public/uploads in .env, so files are written straight under the web root.
+            'root' => env('PUBLIC_UPLOADS_PATH') ? base_path(env('PUBLIC_UPLOADS_PATH')) : storage_path('app/public'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').(env('PUBLIC_UPLOADS_PATH') ? '/'.trim(str_replace('public/', '', env('PUBLIC_UPLOADS_PATH')), '/') : '/storage'),
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

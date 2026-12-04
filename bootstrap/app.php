@@ -16,6 +16,12 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: function () {
+            // One-time installer for hosts with no CLI. Outside the web group (no session or key needed). Absent unless SETUP_TOKEN is set.
+            if (is_file(__DIR__.'/../routes/setup.php')) {
+                \Illuminate\Support\Facades\Route::middleware([])->group(__DIR__.'/../routes/setup.php');
+            }
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [CorrelationId::class, SecurityHeaders::class, SetUserLocale::class]);

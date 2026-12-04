@@ -1,0 +1,15 @@
+# For hosts where the web root cannot be changed to public/ (most free hosts).
+# Put the whole project in the web root. Every request is sent into public/, so .env, vendor, storage, app and database are never reachable by URL.
+# This file does nothing on nginx. See FREE-HOST.md.
+Options -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Never serve dotfiles (.env, .git) or the framework folders, even by guessing their URL.
+    RewriteRule ^(\.|vendor/|storage/|bootstrap/|app/|config/|database/|routes/|resources/|tests/|lang/) - [F,L,NC]
+    # Everything else goes to public/
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<FilesMatch "^(\.env.*|composer\.(json|lock)|artisan|package(-lock)?\.json|.*\.(md|sql|log))$">
+    Require all denied
+</FilesMatch>
