@@ -18,7 +18,7 @@
     ];
     $account = [$item('settings.security', __('Security'), 'lock'), $item('settings.notifications', __('Notification settings'), 'sliders'), $item('my-plan', __('My plan'), 'star'), $item('settings.privacy', __('Privacy & data'), 'shield'), $item('settings.appearance', __('Appearance'), 'sliders'), $item('settings.api', __('API tokens'), 'key')];
     $admin = [
-        $item('admin.overview', __('Overview'), 'grid'), $item('admin.users', __('Users'), 'users'), $item('admin.sources', __('Sources'), 'globe'),
+        $item('admin.overview', __('Overview'), 'grid'), $item('admin.analytics', __('Analytics'), 'grid'), $item('admin.users', __('Users'), 'users'), $item('admin.sources', __('Sources'), 'globe'),
         $item('admin.credentials', __('Credentials'), 'key'), $item('admin.settings', __('System settings'), 'sliders'),
         $item('admin.merges', __('Merged jobs'), 'merge'), $item('admin.job-intelligence', __('Job intelligence'), 'grid'), $item('admin.ai-usage', __('AI usage'), 'sliders'), $item('admin.company-reviews', __('Company reviews'), 'globe'), $item('admin.audit', __('Audit logs'), 'list'),
         $item('admin.health', __('System health'), 'grid'), $item('admin.queue', __('Queue'), 'list'), $item('admin.scheduler', __('Scheduler'), 'list'),

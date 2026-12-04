@@ -121,6 +121,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
 
 Route::middleware(['auth', 'active', 'verified', 'staff'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', Overview::class)->name('overview');
+    Route::get('/analytics', \App\Livewire\Admin\Analytics::class)->name('analytics');
     Route::get('/users', AdminUsers::class)->name('users');
     Route::get('/sources', AdminSources::class)->name('sources');
     Route::get('/credentials', AdminCredentials::class)->name('credentials');

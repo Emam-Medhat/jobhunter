@@ -813,3 +813,17 @@ Honest limits:
 - Nothing is added to a calendar and there is no ICS export.
 - A reminder is sent once per interview. Changing the interview's date does not re-arm it.
 
+## Phase A1: admin analytics (Dec 4, 2026)
+
+What already existed: admin pages for users, sources, credentials, merges, AI usage, job intelligence, audit logs, health, queue, scheduler, failed jobs, source health, usage, plans, invoices, moderation and company reviews. The admin overview showed four counts.
+
+What this phase added:
+- `App\Services\Analytics\PlatformMetrics`: users (total, new in 7 and 30 days, email verified), jobs (total, added in the last 7 days, grouped by status), applications (total, every stage in the user's order including the empty ones, interviews still ahead), messages, posts, companies, signups per day for the last 14 days with empty days shown as zero, and the five companies with the most jobs.
+- `/admin/analytics` behind the same staff middleware as the rest of admin, with a nav entry. Every number is a live count; nothing is cached, estimated or invented.
+- Tests: AdminAnalyticsTest 3 passed (13 assertions) - real counts on a seeded fixture including an empty stage reading zero, a candidate gets 403, and the page renders Arabic with `dir="rtl"`. Full Pest 504 passed (2386 assertions).
+
+Honest limits:
+- The page counts; it does not chart. No retention or cohort maths, no revenue (there is no payment provider yet), no per-source job counts because the source column is on the source records rather than on jobs.
+- Each visit runs its queries fresh. On a large catalogue the signup and status groupings should be indexed and cached; that work is not done.
+- No export and no date-range picker: the windows are fixed at 7, 14 and 30 days.
+
