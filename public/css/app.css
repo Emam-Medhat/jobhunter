@@ -623,3 +623,9 @@ body.landing-body{background:radial-gradient(90% 60% at 8% -10%,#EFEAFF 0,transp
 .sidebar-foot{position:static;margin-top:0;flex:none}
 .lang-switch{justify-content:flex-end;gap:.3rem;margin:0 0 .5rem;padding:0 .1rem}
 
+/* Language switcher: both buttons fully visible in the sidebar footer, in either direction */
+.lang-switch{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;width:100%;justify-content:flex-start;margin:0 0 .45rem;padding:0}
+.lang-switch form{display:inline-flex;margin:0}
+.lang-switch button{min-width:2.3rem;text-align:center;padding:.22rem .5rem;border-radius:8px;line-height:1.35}
+.sidebar-foot{padding-inline:.15rem}
+

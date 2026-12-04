@@ -54,6 +54,22 @@ try {
     await page.setViewportSize({ width: 1280, height: 1000 });
   });
 
+  await step('both language buttons render fully inside the sidebar at a short height', async () => {
+    for (const height of [900, 700]) {
+      await page.setViewportSize({ width: 1213, height });
+      await page.goto(base + '/dashboard');
+      const side = await page.locator('.sidebar').boundingBox();
+      for (const code of ['en', 'ar']) {
+        const btn = await page.locator(`[data-testid=lang-${code}]`).boundingBox();
+        assert.ok(btn, `lang-${code} must be laid out at ${height}px`);
+        assert.ok(btn.x >= side.x - 1 && btn.x + btn.width <= side.x + side.width + 1, `lang-${code} must sit inside the sidebar at ${height}px`);
+        assert.ok(btn.y + btn.height <= side.y + side.height + 1, `lang-${code} must not fall outside the sidebar at ${height}px`);
+      }
+      if (height === 700) { await page.screenshot({ path: shots + '/i18n-ar-sidebar-700.png' }); }
+    }
+    await page.setViewportSize({ width: 1280, height: 1000 });
+  });
+
   await step('main screens render Arabic with RTL', async () => {
     for (const [url, text] of [['/jobs', 'عرض الإعلان الأصلي'], ['/applications', 'طلبات التقديم'], ['/messages', 'الرسائل'], ['/feed', 'اكتب منشوراً'], ['/profile', 'حفظ الملف الشخصي']]) {
       await page.goto(base + url);
