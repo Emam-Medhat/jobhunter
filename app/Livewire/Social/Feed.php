@@ -55,7 +55,7 @@ class Feed extends Component
         }
 
         $this->reset('body', 'media');
-        $this->message = $count > 0 ? __('Posted with :count attachment.', ['count' => $count]) : __('Posted.');
+        $this->message = $count > 0 ? trans_choice('Posted with :count attachment.|Posted with :count attachments.', $count, ['count' => $count]) : __('Posted.');
     }
 
     /** Resolves a post the current user is allowed to see; anything else is a plain 404. */

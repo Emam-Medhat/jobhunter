@@ -47,7 +47,7 @@ it('caps saved searches per user', function () {
     }
     Livewire\Livewire::actingAs($u)->test(\App\Livewire\Candidate\Jobs::class)
         ->set('saveName', 'one too many')->call('saveSearch')
-        ->assertSet('saveMessage', __('You have reached the limit of :n saved searches.', ['n' => SavedSearch::PER_USER_LIMIT]));
+        ->assertSet('saveMessage', trans_choice('You have reached the limit of :count saved search.|You have reached the limit of :count saved searches.', SavedSearch::PER_USER_LIMIT, ['count' => SavedSearch::PER_USER_LIMIT]));
     expect(SavedSearch::count())->toBe(SavedSearch::PER_USER_LIMIT);
 });
 

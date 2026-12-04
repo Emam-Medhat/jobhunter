@@ -39,7 +39,7 @@ class Sources extends Component
         if (! $adapter) { $this->message = __(':name has nothing to run yet (no approved board or no adapter).', ['name' => $source->name]); return; }
         if ($source->retry_after_until?->isFuture()) { $this->message = __(':name asked us to wait until :time.', ['name' => $source->name, 'time' => $source->retry_after_until->toDateTimeString()]); return; }
         if ($source->max_requests_per_day && \DB::table('source_scan_logs')->where('source_id', $source->id)->whereIn('outcome', ['success', 'failure'])->where('started_at', '>=', now()->subDay())->count() >= $source->max_requests_per_day) {
-            $this->message = __(':name has reached its limit of :n runs in 24 hours.', ['name' => $source->name, 'n' => $source->max_requests_per_day]); return;
+            $this->message = trans_choice(':name has reached its limit of :count run in 24 hours.|:name has reached its limit of :count runs in 24 hours.', (int) $source->max_requests_per_day, ['name' => $source->name, 'count' => $source->max_requests_per_day]); return;
         }
         $logId = $runner->run($source, $adapter, true);
         $log = $logId ? \DB::table('source_scan_logs')->find($logId) : null;

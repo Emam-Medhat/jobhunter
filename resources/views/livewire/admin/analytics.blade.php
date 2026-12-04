@@ -53,7 +53,7 @@
     </section>
 
     <section class="card" data-testid="analytics-signups">
-        <h2>{{ __('Signups, last :days days', ['days' => $days]) }}</h2>
+        <h2>{{ trans_choice('Signups, last :count day|Signups, last :count days', (int) $days, ['count' => $days]) }}</h2>
         <table class="table">
             <thead><tr><th>{{ __('Day') }}</th><th>{{ __('Signups') }}</th></tr></thead>
             <tbody>

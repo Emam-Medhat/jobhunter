@@ -23,7 +23,7 @@ class LoginOtpCode extends Notification
             ->subject(__('Your sign-in code'))
             ->line(__('Use this code to finish signing in:'))
             ->line($this->code)
-            ->line(__('It expires in :min minutes and works once.', ['min' => $this->ttlMinutes]))
+            ->line(trans_choice('It expires in :count minute and works once.|It expires in :count minutes and works once.', $this->ttlMinutes, ['count' => $this->ttlMinutes]))
             ->line(__('If you did not try to sign in, change your password.'));
     }
 }

@@ -72,7 +72,7 @@ class Jobs extends Component
             'saveFrequency' => 'in:off,daily,weekly',
         ], [], ['saveName' => 'name']);
         if (SavedSearch::where('user_id', Auth::id())->count() >= SavedSearch::PER_USER_LIMIT) {
-            $this->saveMessage = __('You have reached the limit of :n saved searches.', ['n' => SavedSearch::PER_USER_LIMIT]);
+            $this->saveMessage = trans_choice('You have reached the limit of :count saved search.|You have reached the limit of :count saved searches.', SavedSearch::PER_USER_LIMIT, ['count' => SavedSearch::PER_USER_LIMIT]);
             return;
         }
         SavedSearch::create([
@@ -149,7 +149,7 @@ class Jobs extends Component
         Artisan::call('jobs:first-import', ['--boards' => 0]);
         $after = Job::query()->count();
         $this->importMessage = $after > $before
-            ? __('Imported :n real jobs from Remote OK and Remotive. For the company boards run php artisan jobs:first-import --boards=24 in the terminal.', ['n' => $after - $before])
+            ? trans_choice('Imported :count real job from Remote OK and Remotive. For the company boards run php artisan jobs:first-import --boards=24 in the terminal.|Imported :count real jobs from Remote OK and Remotive. For the company boards run php artisan jobs:first-import --boards=24 in the terminal.', $after - $before, ['count' => $after - $before])
             : __('The import wrote nothing. Check /admin/source-health for the reason.');
         $this->resetPage();
     }

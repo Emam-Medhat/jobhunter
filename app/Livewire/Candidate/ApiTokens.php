@@ -18,7 +18,7 @@ class ApiTokens extends Component
     {
         $this->validate(['name' => 'required|string|min:3|max:60']);
         if (Auth::user()->tokens()->count() >= 10) {
-            $this->message = __('You have reached the limit of :n active tokens.', ['n' => 10]);
+            $this->message = trans_choice('You have reached the limit of :count active token.|You have reached the limit of :count active tokens.', 10, ['count' => 10]);
             return;
         }
         $this->plainTextToken = Auth::user()->createToken(mb_substr(trim($this->name), 0, 60))->plainTextToken;

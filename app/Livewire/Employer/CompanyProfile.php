@@ -148,7 +148,7 @@ class CompanyProfile extends Component
 
         $this->reset('post_body', 'post_media');
         $this->postMessage = $count > 0
-            ? __('Published with :count attachment. It is on your company page now.', ['count' => $count])
+            ? trans_choice('Published with :count attachment. It is on your company page now.|Published with :count attachments. It is on your company page now.', $count, ['count' => $count])
             : __('Published. It is on your company page now.');
     }
 

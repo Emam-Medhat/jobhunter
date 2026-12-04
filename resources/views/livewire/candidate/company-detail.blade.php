@@ -77,7 +77,7 @@
                             <p class="muted">{{ __('No open jobs from this company right now.') }}</p>
                         @endforelse
                         @if($openJobsCount > $jobs->count())
-                            <p><button type="button" class="btn secondary" wire:click="setTab('jobs')">{{ __('See all :count jobs', ['count' => $openJobsCount]) }}</button></p>
+                            <p><button type="button" class="btn secondary" wire:click="setTab('jobs')">{{ trans_choice('See all :count job|See all :count jobs', (int) $openJobsCount, ['count' => $openJobsCount]) }}</button></p>
                         @endif
 
                         @if($people->isNotEmpty())

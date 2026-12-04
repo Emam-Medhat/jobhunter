@@ -58,7 +58,7 @@ it('gives staff the real import button and refuses it to candidates', function (
     Livewire::actingAs($admin)->test(JobsPage::class)
         ->assertSeeHtml('data-testid="run-import"')
         ->call('runFirstImport')
-        ->assertSee('Imported 1 real jobs')
+        ->assertSee('Imported 1 real job from')
         ->assertSet('importMessage', fn ($m) => str_contains($m, 'Remote OK'));
 
     expect(Job::count())->toBe(1)
