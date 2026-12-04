@@ -1383,3 +1383,10 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - `/employer/candidates` redirects an account without a company to `/employer` (was a raw 403).
 - Not done: employer stage control and "Mark as applied" pipeline behaviour (waiting on the user).
 - Full suite: 752 passed, 5074 assertions.
+
+## EMP3 - polish on the employer pages
+- Mobile 390: posted-job row stacks (title and meta, then actions underneath).
+- Number inputs in the employer form hide the spinner, so "Salary from" and "Salary to" look alike.
+- Sidebar link reads "Your postings" once the account has a company; "Hire on this site" stays for accounts without one.
+- Cost: one extra query per page for that label (EmployerAccess::hasCompany). Dashboard query budget moved 24 -> 25 for it.
+- Full suite: 753 passed, 5077 assertions.

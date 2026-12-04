@@ -101,3 +101,12 @@ it('sends an account without a company from the applicants page back to the empl
     $u->assignRole(\App\Models\User::ROLE_CANDIDATE);
     $this->actingAs($u)->get('/employer/candidates')->assertRedirect(route('employer.dashboard'));
 });
+
+it('labels the employer sidebar link by what is inside once the account has a company', function () {
+    app(\Database\Seeders\RolesAndPermissionsSeeder::class)->run();
+    $u = \App\Models\User::factory()->create(['email_verified_at' => now()]);
+    $u->assignRole(\App\Models\User::ROLE_CANDIDATE);
+    $this->actingAs($u)->get('/dashboard')->assertSee('Hire on this site');
+    \App\Models\Company::create(['name' => 'LabelCo', 'normalized_name' => 'labelco', 'owner_user_id' => $u->id]);
+    $this->actingAs($u)->get('/dashboard')->assertDontSee('Hire on this site')->assertSee('Your postings');
+});
