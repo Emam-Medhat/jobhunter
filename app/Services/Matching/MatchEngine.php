@@ -10,6 +10,19 @@ use App\Models\Job;
  */
 class MatchEngine
 {
+    /** Bump when scoring rules change, so every stored score is recomputed. */
+    public const VERSION = 3;
+    public const MIN_SKILLS = 3;
+    public const GATE_BELOW = 30;
+    public const CAP_MISS = 39;
+    public const CAP_UNKNOWN = 50;
+    public const LEVELS = ['Intern', 'Junior', 'Mid-level', 'Senior', 'Lead', 'Director or above'];
+
+    public static function status(?int $v): string
+    {
+        return $v === null ? 'unknown' : ($v >= 70 ? 'match' : ($v >= 30 ? 'partial' : 'miss'));
+    }
+
     public static function score(Candidate $c, Job $job, array $w): array
     {
         $text = ($job->title.' '.($job->description ?? ''));
@@ -19,29 +32,35 @@ class MatchEngine
         $missing = array_values(array_diff(array_keys($jobSkills), $matching));
         $comp = [];
 
-        $comp['skills'] = $jobSkills ? (int) round(100 * count($matching) / count($jobSkills)) : null;
+        $d = [];
+        // One named skill out of one is thin evidence, so the ratio is taken over at least MIN_SKILLS.
+        $comp['skills'] = $jobSkills ? (int) round(100 * count($matching) / max(count($jobSkills), self::MIN_SKILLS)) : null;
+        $d['skills'] = $comp['skills'] === null ? ['skills_none_named'] : [count($jobSkills) < self::MIN_SKILLS ? 'skills_cmp_few' : 'skills_cmp', ['have' => count($matching), 'total' => count($jobSkills), 'min' => self::MIN_SKILLS]];
 
         $req = Text::requiredYears($text);
         $comp['experience'] = ($req !== null && $c->years !== null) ? (int) round(100 * min(1, $c->years / $req)) : null;
+        $d['experience'] = $comp['experience'] === null ? [$req === null ? 'experience_job_unknown' : 'experience_cand_unknown'] : ['experience_cmp', ['req' => $req, 'you' => $c->years]];
 
-        $jt = Text::tokens($job->title); $best = 0.0;
-        foreach ($c->titles as $t) {
-            $ct = Text::tokens($t);
-            if ($ct && $jt) { $best = max($best, count(array_intersect($jt, $ct)) / min(count($jt), count($ct))); }
+        // Title: the target titles the candidate typed win; past CV titles are the fallback. Synonyms collapse to shared tags.
+        $basisTitles = $c->targetTitles ?: $c->titles; $jt = Text::roleTokens($job->title); $best = 0.0; $bestTitle = null;
+        foreach ($basisTitles as $t) {
+            $ct = Text::roleTokens($t);
+            if ($ct && $jt) { $r = count(array_intersect($jt, $ct)) / min(count($jt), count($ct)); if ($r > $best) { $best = $r; $bestTitle = $t; } }
         }
-        $comp['title'] = ($c->titles && $jt) ? (int) round(100 * $best) : null;
+        $comp['title'] = ($basisTitles && $jt) ? (int) round(100 * $best) : null;
+        $d['title'] = $comp['title'] === null ? ['title_unknown'] : ($c->targetTitles ? ['title_target', ['job' => $job->title, 'target' => (string) $bestTitle]] : ['title_past', ['job' => $job->title, 'target' => (string) $bestTitle]]);
 
-        $js = Text::seniority($job->title);
-        $comp['seniority'] = ($js !== null && $c->seniority !== null) ? [100, 60, 20, 0, 0, 0][min(5, abs($js - $c->seniority))] : null;
+        $js = Text::seniority($job->title); $cs = $c->targetSeniority ?? $c->seniority;
+        $comp['seniority'] = ($js !== null && $cs !== null) ? [100, 60, 20, 0, 0, 0][min(5, abs($js - $cs))] : null;
+        $d['seniority'] = $comp['seniority'] === null ? [$js === null ? 'seniority_job_unknown' : 'seniority_cand_unknown'] : ['seniority_cmp', ['job' => self::LEVELS[$js], 'you' => self::LEVELS[$cs], 'basis' => $c->targetSeniority !== null ? 'your target' : 'your CV']];
 
-        $comp['location'] = self::location($c, $job);
+        [$comp['location'], $d['location']] = self::locationDetail($c, $job);
 
         $comp['employment_type'] = ($c->employmentTypes && $job->employment_type) ? (in_array($job->employment_type, $c->employmentTypes, true) ? 100 : 30) : null;
+        $d['employment_type'] = $comp['employment_type'] === null ? ['employment_unknown'] : ['employment_cmp', ['job' => str_replace('_', ' ', $job->employment_type)]];
 
-        $comp['salary'] = null;
-        if ($c->expectedSalary && $job->salary_max && $job->salary_currency && $c->currency && strcasecmp($job->salary_currency, $c->currency) === 0) {
-            $comp['salary'] = $job->salary_max >= $c->expectedSalary ? 100 : (int) round(100 * $job->salary_max / $c->expectedSalary);
-        }
+        [$comp['salary'], $d['salary']] = self::salary($c, $job);
+        [$comp['remote'], $d['remote']] = self::remote($c, $job);
 
         $sum = 0.0; $den = 0.0;
         foreach ($comp as $k => $v) {
@@ -49,23 +68,80 @@ class MatchEngine
         }
         $score = $den > 0 ? (int) round($sum / $den) : 0;
 
-        $out = ['score' => $score, 'components' => collect($comp)->map(fn ($v, $k) => ['score' => $v, 'weight' => $w[$k] ?? 0])->all(),
-            'matching_skills' => array_slice($matching, 0, 40), 'missing_skills' => array_slice($missing, 0, 40)];
+        // Fit gate: location, salary, remote and experience can all be perfect for a job that has nothing to do with the candidate's work.
+        // So when title and skills (the two criteria that say whether the ROLE fits) both fail, the score is capped; when neither can be computed it is capped at 50.
+        $rs = 0.0; $rd = 0.0;
+        foreach (['title', 'skills'] as $k) { if ($comp[$k] !== null && ($w[$k] ?? 0) > 0) { $rs += $w[$k] * $comp[$k]; $rd += $w[$k]; } }
+        $relevance = $rd > 0 ? (int) round($rs / $rd) : null;
+        $gate = null;
+        if ($relevance === null) { $gate = ['relevance' => null, 'cap' => self::CAP_UNKNOWN]; }
+        elseif ($relevance < self::GATE_BELOW) { $gate = ['relevance' => $relevance, 'cap' => self::CAP_MISS]; }
+        if ($gate && $score > $gate['cap']) { $gate['applied'] = true; $gate['raw'] = $score; $score = $gate['cap']; } elseif ($gate) { $gate['applied'] = false; }
+
+        $out = ['score' => $score, 'components' => collect($comp)->map(fn ($v, $k) => ['score' => $v, 'weight' => $w[$k] ?? 0, 'status' => self::status($v), 'note' => $d[$k] ?? null])->all(),
+            'gate' => $gate, 'matching_skills' => array_slice($matching, 0, 40), 'missing_skills' => array_slice($missing, 0, 40)];
         [$out['strengths'], $out['weaknesses']] = self::notes($comp, $matching, $missing, $c, $job, $req);
         $out['explanation'] = self::explain($score, $comp, $matching, $missing, $den);
 
         return $out;
     }
 
-    private static function location(Candidate $c, Job $job): ?int
+    /** @return array{0:?int,1:array} */
+    private static function locationDetail(Candidate $c, Job $job): array
     {
         $remote = $job->workplace_type === 'remote';
-        if ($job->country && $c->country && strcasecmp($job->country, $c->country) === 0) { return 100; }
-        if ($job->country && in_array($job->country, $c->countries, true)) { return 90; }
-        if ($remote) { return $job->country ? ($c->relocation === 'yes' ? 60 : 40) : 60; }   // remote with no stated country: eligibility unknown, not assumed
-        if ($job->country && ($c->country || $c->countries)) { return $c->relocation === 'yes' ? 50 : ($c->relocation === 'maybe' ? 30 : 5); }
+        $cityHit = $job->city && $c->cities && collect($c->cities)->contains(fn ($x) => mb_strtolower(trim($x)) === mb_strtolower($job->city));
+        if ($cityHit && ! $remote) { return [100, ['location_city', ['city' => $job->city]]]; }
+        if ($job->country && $c->country && strcasecmp($job->country, $c->country) === 0) { return [100, ['location_country', ['country' => $job->country]]]; }
+        if ($job->country && in_array($job->country, $c->countries, true)) { return [90, ['location_pref_country', ['country' => $job->country]]]; }
+        if ($remote) {
+            if ($job->country) { return $c->relocation === 'yes' ? [60, ['location_remote_other', ['country' => $job->country]]] : [40, ['location_remote_other', ['country' => $job->country]]]; }
 
-        return null;
+            return [60, ['location_remote_nocountry']];
+        }
+        if ($job->country && ($c->country || $c->countries)) { return [$c->relocation === 'yes' ? 50 : ($c->relocation === 'maybe' ? 30 : 5), ['location_other_country', ['country' => $job->country]]]; }
+
+        return [null, [$job->country ? 'location_cand_unknown' : 'location_job_unknown']];
+    }
+
+    /** Salary floor: compared in USD per year only when both sides state a period and the currency has a listed rate. Otherwise "not computed". */
+    private static function salary(Candidate $c, Job $job): array
+    {
+        if (! $c->expectedSalary) { return [null, ['salary_no_floor']]; }
+        if (! $job->salary_max) { return [null, ['salary_job_none']]; }
+        if (! $c->currency) { return [null, ['salary_floor_currency']]; }
+        if (! $c->floorPeriod) { return [null, ['salary_floor_period']]; }
+        $mult = ['hour' => 2080, 'month' => 12, 'year' => 1][$c->floorPeriod] ?? null;
+        $rate = config('fx.to_usd')[strtoupper($c->currency)] ?? null;
+        if (! $mult || ! $rate) { return [null, ['salary_floor_currency']]; }
+        if ($job->salary_period && $job->salary_currency && strcasecmp($job->salary_currency, $c->currency) === 0 && $job->salary_period === $c->floorPeriod) {
+            $max = (float) $job->salary_max; $floor = (float) $c->expectedSalary; $cur = strtoupper($c->currency); $est = false;
+        } elseif ($job->salary_max_usd_year) {
+            $max = (float) $job->salary_max_usd_year; $floor = $c->expectedSalary * $mult * $rate; $cur = 'USD/year'; $est = true;
+        } else {
+            return [null, [$job->salary_period ? 'salary_job_currency' : 'salary_job_period']];
+        }
+        $score = $max >= $floor ? 100 : (int) round(100 * $max / $floor);
+
+        return [$score, [$max >= $floor ? 'salary_reaches' : 'salary_below', ['max' => number_format($max), 'floor' => number_format($floor), 'cur' => $cur, 'est' => $est ? 'estimated with a fixed rate table' : 'same currency and period']]];
+    }
+
+    /** Workplace type against the candidate's remote preference. Unknown when either side did not say. */
+    private static function remote(Candidate $c, Job $job): array
+    {
+        $pref = $c->remotePref;
+        if (! $pref || $pref === 'any') { return [null, [$pref === 'any' ? 'remote_any' : 'remote_cand_unknown']]; }
+        $type = $job->workplace_type;
+        if (! in_array($type, ['remote', 'hybrid', 'onsite'], true)) { return [null, ['remote_job_unknown']]; }
+        $grid = ['remote' => ['remote' => 100, 'hybrid' => 50, 'onsite' => 10], 'hybrid' => ['remote' => 70, 'hybrid' => 100, 'onsite' => 60], 'onsite' => ['remote' => 30, 'hybrid' => 70, 'onsite' => 100]];
+        $score = $grid[$pref][$type];
+        $note = ['remote_cmp', ['job' => ucfirst($type), 'you' => ucfirst($pref)]];
+        // A remote job that its own text limits to other regions is not remote for a candidate in Gulf/Egypt.
+        if ($type === 'remote' && $job->remote_eligibility === 'other_regions' && in_array($c->country, \App\Services\Jobs\JobSearch::GULF_EGYPT, true)) {
+            return [10, ['remote_restricted', ['country' => $c->country]]];
+        }
+
+        return [$score, $note];
     }
 
     private static function notes(array $comp, array $matching, array $missing, Candidate $c, Job $job, ?int $req): array

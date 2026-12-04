@@ -37,12 +37,14 @@ class Cvs extends Component
         $cv = CvStore::store(Auth::user(), $this->file, $this->label ?: null);
         AuditLogger::log('cv.uploaded', Auth::user(), ['cv_id' => $cv->id, 'version' => $cv->version]);
         $this->reset(['file', 'label']);
+        \App\Services\Matching\MatchService::refreshQuietly(Auth::user());
         $this->message = 'CV uploaded as version '.$cv->version.'.';
     }
 
     public function makeDefault(int $id): void
     {
         CvStore::makeDefault($this->mine($id));
+        \App\Services\Matching\MatchService::refreshQuietly(Auth::user());
         $this->message = 'Default CV updated.';
     }
 
@@ -51,6 +53,7 @@ class Cvs extends Component
         $cv = $this->mine($id);
         CvStore::delete($cv);
         AuditLogger::log('cv.deleted', Auth::user(), ['cv_id' => $id]);
+        \App\Services\Matching\MatchService::refreshQuietly(Auth::user());
         $this->message = 'CV permanently deleted.';
     }
 

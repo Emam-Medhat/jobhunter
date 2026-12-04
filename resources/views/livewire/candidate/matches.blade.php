@@ -1,5 +1,6 @@
 <div @if(($status === 'computing' && ! $stalled) || in_array($ai?->status, ['queued', 'running'], true)) wire:poll.4s @endif>
     <h1>{{ __('Recommended jobs') }}</h1>
+    <p><a class="btn secondary" href="{{ route('matches.tune') }}" data-testid="tune-link">{{ __('Tune your matching') }}</a></p>
     <p class="muted">{{ __('Scores compare your default CV and profile with active jobs. They are estimates from text, not guarantees. Criteria without data on either side are left out of the score.') }}</p>
     @if($status === 'needs_cv')
         <p class="notice" data-testid="matches-needs-cv">{{ __('Upload a CV and set it as default, or add skills to your profile, to see matches.') }} <a href="{{ route('cvs') }}">{{ __('My CVs') }}</a></p>
@@ -32,11 +33,9 @@
             <article data-match="{{ $m->job_id }}">
                 <div class="match-head"><h3><a href="{{ route('jobs.show', $m->job_id) }}">{{ $m->job->title }}</a></h3> <span class="badge" data-testid="score">{{ $m->score }}%</span></div>
                 <div class="muted">{{ $m->job->company_name }} &middot; {{ $m->job->location }}</div>
-                <p>{{ $m->explanation }}</p>
+                <x-match-criteria :match="$m"/>
                 @if($m->matching_skills)<p><strong>{{ __('Matching skills:') }}</strong> {{ implode(', ', $m->matching_skills) }}</p>@endif
                 @if($m->missing_skills)<p><strong>{{ __('Missing skills:') }}</strong> {{ implode(', ', $m->missing_skills) }}</p>@endif
-                @if($m->strengths)<p><strong>{{ __('Strengths:') }}</strong></p><ul>@foreach($m->strengths as $x)<li>{{ $x }}</li>@endforeach</ul>@endif
-                @if($m->weaknesses)<p><strong>{{ __('Weaknesses:') }}</strong></p><ul>@foreach($m->weaknesses as $x)<li>{{ $x }}</li>@endforeach</ul>@endif
             </article>
         @endforeach
         </div>

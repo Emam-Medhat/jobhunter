@@ -233,6 +233,7 @@ class ProfileForm extends Component
         });
 
         $this->savePublicSettings();
+        \App\Services\Matching\MatchService::refreshQuietly(Auth::user());   // scored now when cheap, no queue worker needed
 
         $this->saved = true;
     }

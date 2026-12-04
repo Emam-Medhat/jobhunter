@@ -48,6 +48,11 @@ class Dashboard extends Component
         if (! Cv::where('user_id', $uid)->exists()) { $todo[] = ['key' => 'cv', 'label' => __('Upload your CV'), 'route' => route('cvs')]; }
         if (! \App\Models\SavedSearch::where('user_id', $uid)->exists()) { $todo[] = ['key' => 'search', 'label' => __('Save one search'), 'route' => route('saved-searches')]; }
 
+        if ($counts['matches'] === 0) {   // first visit with nothing scored yet: score now (inline when small, no queue worker needed)
+            \App\Services\Matching\MatchService::refreshQuietly($user);
+            $counts['matches'] = JobMatch::where('user_id', $uid)->count();
+        }
+
         return view('livewire.candidate.dashboard', [
             'setupTodo' => $todo,
             'applications' => $applications, 'counts' => $counts, 'interviews' => $interviews,

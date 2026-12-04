@@ -12,12 +12,14 @@ require_once __DIR__.'/Phase4MatchingTest.php';
 
 it('stops spinning on matches when the queue never answers and offers a refresh', function () {
     Bus::fake();
+    \App\Services\Matching\MatchService::$syncLimit = 0;   // force the queued path: small tables are now scored inline
     $u = makeUser(); candidateWithCv($u); mj();
     $this->actingAs($u);
     $c = Livewire::test(Matches::class);
     $c->assertSee(__('Calculating your matches...'))->assertDontSee(__('Refresh'))->assertSeeHtml('wire:poll');
     $this->travel(Waiting::AFTER_SECONDS + 5)->seconds();
     $c->call('$refresh')->assertSeeHtml('data-testid="matches-stalled"')->assertDontSee(__('Calculating your matches...'))->assertDontSeeHtml('wire:poll');
+    \App\Services\Matching\MatchService::$syncLimit = 3000;
 });
 
 it('clears the waiting clock once the matches land', function () {

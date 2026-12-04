@@ -31,6 +31,13 @@
 
     <div class="job-body">
         <div class="job-main">
+            @if($match)
+            <section class="card" data-testid="job-match-criteria">
+                <h2>{{ __('How this job matches you') }} <span class="badge">{{ $match->score }}%</span></h2>
+                <x-match-criteria :match="$match"/>
+                <p class="small"><a href="{{ route('matches.tune') }}">{{ __('Tune your matching') }}</a></p>
+            </section>
+            @endif
             <section class="card description" data-testid="description">
                 <h2>{{ __('About this role') }}</h2>
                 <div class="prose">{!! \App\Services\Jobs\HtmlSanitizer::clean($job->description) !!}</div>

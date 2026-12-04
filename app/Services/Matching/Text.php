@@ -81,4 +81,26 @@ class Text
 
         return array_values(array_unique(array_diff($m[0], $stop)));
     }
+
+    private static ?array $roleMap = null;
+
+    /** Title as a set of tags: synonym groups collapse to one tag, other words stay as words. */
+    public static function roleTokens(string $title): array
+    {
+        if (self::$roleMap === null) {
+            self::$roleMap = [];
+            foreach (config('title_synonyms') as $tag => $phrases) { foreach ($phrases as $ph) { self::$roleMap[mb_strtolower($ph)] = 'r_'.$tag; } }
+            uksort(self::$roleMap, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
+        }
+        $t = ' '.preg_replace('/[^\p{L}\p{N}+#\/ \-]+/u', ' ', mb_strtolower($title)).' ';
+        $alt = implode('|', array_map(fn ($p) => preg_quote($p, '/'), array_keys(self::$roleMap)));
+        $t = preg_replace_callback('/(?<![\p{L}\p{N}])('.$alt.')(?![\p{L}\p{N}])/u', fn ($m) => ' '.self::$roleMap[$m[1]].' ', $t);
+        preg_match_all('/[\p{L}\p{N}+#_]{2,}/u', $t, $m);
+        $stop = ['the', 'and', 'of', 'for', 'a', 'an', 'in', 'at', 'to', 'ii', 'iii', 'remote', 'sr', 'jr', 'senior', 'junior', 'lead', 'principal', 'staff', 'mid', 'middle', 'intern', 'with', 'new', 'job', 'jobs'];
+        $tok = array_values(array_unique(array_diff($m[0], $stop)));
+        $domain = array_filter($tok, fn ($x) => in_array($x, ['r_backend', 'r_frontend', 'r_fullstack', 'r_mobile', 'r_devops', 'r_data', 'r_datasci', 'r_dataeng', 'r_qa'], true));
+        if ($domain && in_array('engineer', $tok, true) && ! in_array('r_dev', $tok, true)) { $tok[] = 'r_dev'; $tok = array_values(array_diff($tok, ['engineer'])); }
+
+        return $tok;
+    }
 }

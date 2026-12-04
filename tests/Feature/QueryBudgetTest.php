@@ -67,6 +67,14 @@ it('keeps the candidate dashboard inside a query budget', function () {
         \App\Models\Application::create(['user_id' => $me->id, 'title' => "Role {$i}", 'company_name' => $company->name, 'stage' => 'applied']);
     }
 
+    // First visit with nothing scored yet also scores inline (once): a bounded one-off cost.
+    $first = countQueries(fn () => $this->actingAs($me)->get('/dashboard')->assertOk());
+    fwrite(STDERR, "\ndashboard first-visit queries: {$first}\n");
+    expect($first)->toBeLessThanOrEqual(36);
+
+    // Steady state: matches exist, no scoring work on the dashboard.
+    $job = \App\Models\Job::create(['title' => 'Budget Dev', 'normalized_title' => 'bd', 'company_name' => 'Budget Co', 'application_url' => 'https://example.com/b', 'fingerprint' => hash('sha256', 'budget'), 'status' => 'active', 'first_discovered_at' => now(), 'last_seen_at' => now()]);
+    \App\Models\JobMatch::create(['user_id' => $me->id, 'job_id' => $job->id, 'score' => 50, 'components' => [], 'matching_skills' => [], 'missing_skills' => [], 'strengths' => [], 'weaknesses' => [], 'explanation' => '', 'input_hash' => 'x', 'computed_at' => now()]);
     $n = countQueries(fn () => $this->actingAs($me)->get('/dashboard')->assertOk());
     fwrite(STDERR, "\ndashboard queries: {$n}\n");
 

@@ -14,22 +14,36 @@ class MatchService
     public const FULL_SCAN_LIMIT = 20000;
     public const PREFILTER_LIMIT = 5000;
 
+    /** Up to this many jobs to score, we do it inside the request: it takes a fraction of a second per hundred jobs and needs no queue worker. */
+    public static int $syncLimit = 3000;
+
+    /** Score now when the work is small, otherwise hand it to the queue. Returns 'ready' | 'queued' | 'needs_cv'. */
+    public static function refresh(User $user): string
+    {
+        $c = Candidate::for($user);
+        if (! $c) { JobMatch::where('user_id', $user->id)->delete(); return 'needs_cv'; }
+        $hash = $c->hash(Weights::get());
+        $fresh = JobMatch::where('user_id', $user->id)->where('input_hash', $hash)->exists();
+        $work = $fresh ? self::pending($user->id)->count() : Job::where('status', 'active')->count();
+        if ($work === 0) { return 'ready'; }
+        if ($work <= self::$syncLimit) { self::recompute($user); return 'ready'; }
+        RecomputeMatches::dispatch($user->id);
+
+        return $fresh ? 'ready' : 'queued';
+    }
+
+    /** Same as refresh() but a scoring failure never breaks the save that triggered it; the next page visit retries. */
+    public static function refreshQuietly(User $user): void
+    {
+        try { self::refresh($user); } catch (\Throwable $e) { report($e); }
+    }
+
     /** Match status for the page: ready | computing | needs_cv. Starts a background run when matches are missing or stale. */
     public static function ensureFresh(User $user): string
     {
-        $c = Candidate::for($user);
-        if (! $c) { return 'needs_cv'; }
-        $hash = $c->hash(Weights::get());
-        $stale = ! JobMatch::where('user_id', $user->id)->where('input_hash', $hash)->exists()
-            || JobMatch::where('user_id', $user->id)->where('input_hash', '!=', $hash)->exists();
-        $changed = JobMatch::where('user_id', $user->id)->exists() && self::pending($user->id)->exists();
-        if ($stale || $changed) {
-            RecomputeMatches::dispatch($user->id);
+        $r = self::refresh($user);
 
-            return JobMatch::where('user_id', $user->id)->where('input_hash', $hash)->exists() ? 'ready' : 'computing';
-        }
-
-        return 'ready';
+        return $r === 'queued' ? 'computing' : $r;
     }
 
     public static function recompute(User $user): int
@@ -42,15 +56,15 @@ class MatchService
         if ($same) { $q = self::pending($user->id); }   // unchanged candidate: only new or updated jobs
         elseif ($q->count() > self::FULL_SCAN_LIMIT) { $q = self::prefilter($q, $c); }
         $now = now(); $n = 0;
-        $q->select(['jobs.id', 'jobs.title', 'jobs.description', 'jobs.country', 'jobs.workplace_type', 'jobs.employment_type', 'jobs.salary_max', 'jobs.salary_currency', 'jobs.updated_at'])->chunkById(500, function ($jobs) use ($c, $w, $hash, $user, $now, &$n) {
+        $q->select(['jobs.id', 'jobs.title', 'jobs.description', 'jobs.country', 'jobs.workplace_type', 'jobs.employment_type', 'jobs.salary_max', 'jobs.salary_currency', 'jobs.city', 'jobs.salary_period', 'jobs.salary_max_usd_year', 'jobs.remote_eligibility', 'jobs.updated_at'])->chunkById(500, function ($jobs) use ($c, $w, $hash, $user, $now, &$n) {
             $rows = [];
             foreach ($jobs as $job) {
                 $r = MatchEngine::score($c, $job, $w);
                 $rows[] = ['user_id' => $user->id, 'job_id' => $job->id, 'cv_id' => $c->cvId, 'score' => $r['score'], 'components' => json_encode($r['components']),
                     'matching_skills' => json_encode($r['matching_skills']), 'missing_skills' => json_encode($r['missing_skills']), 'strengths' => json_encode($r['strengths']),
-                    'weaknesses' => json_encode($r['weaknesses']), 'explanation' => $r['explanation'], 'input_hash' => $hash, 'job_updated_at' => $job->updated_at, 'computed_at' => $now, 'created_at' => $now, 'updated_at' => $now];
+                    'weaknesses' => json_encode($r['weaknesses']), 'explanation' => $r['explanation'], 'input_hash' => $hash, 'match_version' => MatchEngine::VERSION, 'gate' => json_encode($r['gate']), 'job_updated_at' => $job->updated_at, 'computed_at' => $now, 'created_at' => $now, 'updated_at' => $now];
             }
-            DB::table('job_matches')->upsert($rows, ['user_id', 'job_id'], ['cv_id', 'score', 'components', 'matching_skills', 'missing_skills', 'strengths', 'weaknesses', 'explanation', 'input_hash', 'job_updated_at', 'computed_at', 'updated_at']);
+            DB::table('job_matches')->upsert($rows, ['user_id', 'job_id'], ['cv_id', 'score', 'components', 'matching_skills', 'missing_skills', 'strengths', 'weaknesses', 'explanation', 'input_hash', 'match_version', 'gate', 'job_updated_at', 'computed_at', 'updated_at']);
             $n += count($rows);
         }, 'jobs.id', 'id');
         // Rows for jobs that are no longer active, or left over from an older candidate state, are removed.

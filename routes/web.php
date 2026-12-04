@@ -128,6 +128,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/connections', \App\Livewire\Social\Connections::class)->name('connections');
     Route::get('/people', \App\Livewire\Social\PeopleSearch::class)->name('people');
     Route::get('/matches', \App\Livewire\Candidate\Matches::class)->name('matches');
+    Route::get('/matches/tune', \App\Livewire\Candidate\MatchTuning::class)->name('matches.tune');
     Route::get('/cvs', \App\Livewire\Candidate\Cvs::class)->name('cvs');
     Route::get('/cvs/{cv}', \App\Livewire\Candidate\CvReview::class)->whereNumber('cv')->name('cvs.review');
     Route::get('/cvs/{cv}/optimize', \App\Livewire\Candidate\CvOptimize::class)->whereNumber('cv')->name('cvs.optimize');

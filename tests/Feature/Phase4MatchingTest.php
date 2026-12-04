@@ -62,11 +62,14 @@ it('leaves out criteria with no data instead of counting them as mismatches', fu
         ->and($r['components']['title']['score'])->toBeGreaterThan(0)->and($r['explanation'])->toContain('not enough data');
 });
 
-it('compares salary only in the same currency and never converts', function () {
+it('compares salary only with a stated period and currency, and never guesses', function () {
     $u = makeUser(); candidateWithCv($u, [], ['expected_salary' => 5000, 'salary_currency' => 'USD']);
-    expect(sc($u, mj(['salary_max' => 6000, 'salary_currency' => 'USD']))['components']['salary']['score'])->toBe(100)
-        ->and(sc($u, mj(['salary_max' => 2500, 'salary_currency' => 'USD']))['components']['salary']['score'])->toBe(50)
-        ->and(sc($u, mj(['salary_max' => 6000, 'salary_currency' => 'EUR']))['components']['salary']['score'])->toBeNull()
+    $u->candidateProfile->preferences()->updateOrCreate([], ['salary_floor_period' => 'month']);
+    $m = function (array $o) { $j = mj($o); $j->forceFill(['salary_period' => 'month'])->saveQuietly(); return $j->fresh(); };
+    expect(sc($u, $m(['salary_max' => 6000, 'salary_currency' => 'USD']))['components']['salary']['score'])->toBe(100)
+        ->and(sc($u, $m(['salary_max' => 2500, 'salary_currency' => 'USD']))['components']['salary']['score'])->toBe(50)
+        ->and(sc($u, $m(['salary_max' => 6000, 'salary_currency' => 'EUR']))['components']['salary']['score'])->toBeNull()
+        ->and(sc($u, mj(['salary_max' => 6000, 'salary_currency' => 'USD']))['components']['salary']['score'])->toBeNull()   // job gives no period: not guessed
         ->and(sc($u, mj(['salary_max' => null]))['components']['salary']['score'])->toBeNull();
 });
 

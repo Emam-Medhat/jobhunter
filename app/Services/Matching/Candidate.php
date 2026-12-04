@@ -14,13 +14,15 @@ class Candidate
         public ?int $cvId, public array $skills, public array $titles, public ?float $years, public ?int $seniority,
         public ?string $country, public ?string $relocation, public ?string $remotePref, public array $employmentTypes,
         public ?int $expectedSalary, public ?string $currency, public array $countries,
+        public array $targetTitles = [], public ?int $targetSeniority = null, public array $cities = [], public ?string $floorPeriod = null,
     ) {}
 
     public static function for(User $user): ?self
     {
         $cv = Cv::where('user_id', $user->id)->where('is_default', true)->with('parsed')->first();
         $d = $cv?->parsed?->data ?? [];
-        $p = $user->candidateProfile?->loadMissing(['skills', 'preferences']);
+        $user->unsetRelation('candidateProfile');   // always the saved state, never a copy cached earlier in the request
+        $p = $user->candidateProfile?->load(['skills', 'preferences']);
         $skills = [];
         foreach (array_merge($d['skills'] ?? [], $p ? $p->skills->pluck('name')->all() : []) as $s) {
             foreach (Text::skills((string) $s) as $c => $t) { $skills[$c] = $t; }
@@ -31,7 +33,8 @@ class Candidate
         foreach (Text::skills($extra) as $c => $t) { $skills[$c] = $t; }
         $skills = array_filter($skills, fn ($t, $k) => $k !== '' && mb_strlen($k) <= 60, ARRAY_FILTER_USE_BOTH);
         $titles = array_values(array_filter(array_merge(array_column($d['experience'] ?? [], 'title'), [$p?->current_position, $p?->headline])));
-        if (! $skills && ! $titles) { return null; }
+        $targetTitles = array_values(array_filter(array_map('trim', (array) ($p?->preferences?->target_titles ?? [])), fn ($t) => $t !== ''));
+        if (! $skills && ! $titles && ! $targetTitles) { return null; }
 
         $years = self::years($d['experience'] ?? []) ?? ($p?->years_of_experience !== null ? (float) $p->years_of_experience : null);
         $latest = ($d['experience'][0]['title'] ?? null) ?: $p?->current_position;
@@ -42,7 +45,7 @@ class Candidate
 
         return new self($cv?->id, $skills, $titles, $years, $sen, $country, $p?->relocation_preference, $p?->remote_preference,
             (array) ($p?->preferences?->preferred_employment_types ?? []), $p?->expected_salary ? (int) $p->expected_salary : null, $p?->salary_currency,
-            (array) ($p?->preferences?->preferred_countries ?? []));
+            (array) ($p?->preferences?->preferred_countries ?? []), $targetTitles, $p?->preferences?->target_seniority, (array) ($p?->preferences?->preferred_cities ?? []), $p?->preferences?->salary_floor_period);
     }
 
     /** Years of work covered by the dated CV entries (overlaps counted once). Null when no dates can be read. */
@@ -76,6 +79,6 @@ class Candidate
     public function hash(array $weights): string
     {
         return hash('sha256', json_encode([$this->cvId, $this->skills, $this->titles, $this->years, $this->seniority, $this->country, $this->relocation, $this->remotePref,
-            $this->employmentTypes, $this->expectedSalary, $this->currency, $this->countries, $weights]));
+            $this->employmentTypes, $this->expectedSalary, $this->currency, $this->countries, $this->targetTitles, $this->targetSeniority, $this->cities, $this->floorPeriod, MatchEngine::VERSION, $weights]));
     }
 }
