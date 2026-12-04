@@ -126,16 +126,21 @@ it('tells the candidate which sections were opened and why, never who opened the
     expect($ar->subject)->toBe('اطّلع فريقنا على بيانات حسابك')->and(implode(' ', $ar->introLines))->toContain('بيانات التواصل');
 });
 
-it('follows the notification toggles for the in-app and the email channel', function () {
+it('always writes the in-app notice, and only the email follows the email toggle', function () {
     $t = sda_target();
     $n = new \App\Notifications\StaffViewedYourData(['contact'], 'A reason that is long enough');
     expect($n->via($t))->toBe(['database', 'mail']);
     \App\Models\NotificationPreference::for($t)->forceFill(['channel_email' => false])->save();
     expect($n->via($t->fresh()))->toBe(['database']);
-    \App\Models\NotificationPreference::for($t)->forceFill(['channel_email' => true, 'channel_database' => false])->save();
-    expect($n->via($t->fresh()))->toBe(['mail']);
+    // in-app switched off and email switched off: the notice is still written and visible, no mail is sent
+    \App\Models\NotificationPreference::for($t)->forceFill(['channel_email' => false, 'channel_database' => false])->save();
+    expect($n->via($t->fresh()))->toBe(['database']);
     $staff = makeUser('admin');
-    \App\Models\NotificationPreference::for($t)->forceFill(['channel_email' => false])->save();
+    \Illuminate\Support\Facades\Mail::fake();
     Livewire::actingAs($staff)->test(UserDetail::class, ['user' => $t->fresh()])->set('accessReason', 'Both channels are switched off')->call('unlock')->assertHasNoErrors();
-    expect($t->notifications()->count())->toBe(0)->and(AuditLog::where('action', 'admin.user_data_viewed')->count())->toBe(1);
+    expect($t->notifications()->count())->toBe(1)->and($t->notifications()->first()->data['kind'])->toBe('staff_data_viewed');
+    $this->actingAs($t->fresh())->get(route('notifications'))->assertOk()->assertSee('Our staff looked at your account data');
+    // email on: the mail channel is used
+    \App\Models\NotificationPreference::for($t)->forceFill(['channel_email' => true])->save();
+    expect($n->via($t->fresh()))->toBe(['database', 'mail']);
 });

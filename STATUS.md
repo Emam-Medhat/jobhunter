@@ -1283,6 +1283,6 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 ## SEC-VIEWNOTICE: the candidate is told when staff open their data (item 3)
 - `StaffDataAccess::unlock` now notifies the account owner after the audit row is written: `StaffViewedYourData` lists the sections viewed and the reason staff gave. It never carries the staff member's name, email or id.
 - In-app: a database notification shown in the Notifications list, with the unread badge on the next page load after login. Email: a notification mail on the configured driver (`log` here, no SMTP).
-- Follows the toggles: `channel_database` and `channel_email`. If a user has both off, they get nothing (the audit row is still written). Not tied to the category switches.
+- Toggles (user decision): the in-app notice is a security record and is always written, it ignores `channel_database`. The email follows `channel_email`. A user can turn off the mail but cannot hide the notice.
 - Arabic and English tested. The reason text is shown to the owner as the staff member typed it.
 - Not done: no login-time popup (the unread badge and list are the in-app signal); no notice for staff views that happen before this commit.

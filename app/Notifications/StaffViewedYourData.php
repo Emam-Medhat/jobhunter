@@ -9,7 +9,7 @@ use Illuminate\Notifications\Notification;
 
 /**
  * Tells a candidate that staff opened their personal data: which sections and why. It never names the staff member.
- * Follows the account's notification toggles (in-app and email channels).
+ * The in-app notice is always written (it ignores channel_database); the email respects channel_email.
  */
 class StaffViewedYourData extends Notification
 {
@@ -22,12 +22,8 @@ class StaffViewedYourData extends Notification
 
     public function via(object $n): array
     {
-        $p = NotificationPreference::for($n);
-        $c = [];
-        if ($p->channel_database) { $c[] = 'database'; }
-        if ($p->channel_email) { $c[] = 'mail'; }
-
-        return $c;
+        // The in-app notice is a security record: it is always written. Only the email follows the user's channel_email toggle.
+        return NotificationPreference::for($n)->channel_email ? ['database', 'mail'] : ['database'];
     }
 
     /** Section names in the reader's language. */
