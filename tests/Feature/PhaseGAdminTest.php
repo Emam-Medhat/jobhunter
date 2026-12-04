@@ -53,7 +53,7 @@ it('scheduler monitor lists the registered schedule and real recorded runs', fun
     Livewire::actingAs(makeUser('candidate'))->test(SchedulerMonitor::class)->assertStatus(403);
     Livewire::actingAs($admin)->test(SchedulerMonitor::class)
         ->assertSee('sources:dispatch')->assertSee('every 30 seconds')   // registered, from the real console routes
-        ->assertSee('jobs:expire')->assertSee('Finished')->assertSee('87 ms');
+        ->assertSee('jobs:expire')->assertSee('Finished')->assertSee('87 milliseconds');
 });
 
 it('scheduler monitor warns when no run was ever recorded', function () {

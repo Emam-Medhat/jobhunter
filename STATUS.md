@@ -1244,3 +1244,10 @@ Screenshots of the four admin pages on a seeded throwaway database (`jobhunter_m
 - Tests: full suite 713 passed, 4749 assertions (no test asserted the changed strings in English, and English output is unchanged).
 - Screenshots (Arabic, RTL, from this committed build): `admin-plans-ar-{390,1440}.png`, `admin-invoices-ar-{390,1440}.png`, `admin-moderation-ar-{390,1440}.png`, `admin-scheduler-ar-{390,1440}.png` in /downloads.
 - Not done: the seeded database has no price on any plan (by design) so every invoice amount reads "غير محدد". The scheduler's own cadence strings (`every 30 seconds`, `daily 03:30`, `Mondays 08:00`) and command names stay in English as configuration identifiers, as do the stored error messages (`HTTP 429 from the source`). The screenshots show two open reports; the hidden and dismissed ones are behind the status filter. Full-page captures at 390 need the viewport set to the page height before the shot: with `fullPage: true` the sticky sidebar makes Chrome capture a narrower, clipped image (210px and 290px wide in two attempts).
+
+## I18N-SHOT2: durations and one wording fix on the scheduler page
+
+- The duration column printed the stored milliseconds (`16500 ms`). It now goes through `App\Support\Durations::format`, which rounds and writes the unit in the reader's language with the project's six Arabic plural forms: 16500 -> "17 ثانية" / "17 seconds", 90000 -> "دقيقتان", and hours above that. A test pins both languages.
+- "لم يُسجَّل أي تشغيل" became "لم يُسجَّل تشغيل", one clear phrase, on the two scheduler tables.
+- Screenshots re-taken from this build at 390 and 1440 (all four pages) and inspected. Full suite 714 passed, 4762 assertions. One older test updated for "87 milliseconds".
+- Not done: the cadence strings and command names stay as configuration identifiers.

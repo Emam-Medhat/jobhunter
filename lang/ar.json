@@ -1521,6 +1521,10 @@
   "attention": "يحتاج انتباه",
   "moved from :from to :to": "انتقل من :from إلى :to",
   "Not stated by the source": "غير مذكور من المصدر",
-  "never recorded": "لم يُسجَّل أي تشغيل",
-  "not set yet": "غير محدد بعد"
+  "never recorded": "لم يُسجَّل تشغيل",
+  "not set yet": "غير محدد بعد",
+  ":count second|:count seconds": "أقل من ثانية|ثانية واحدة|ثانيتان|:count ثوانٍ|:count ثانية|:count ثانية",
+  ":count minute|:count minutes": "أقل من دقيقة|دقيقة واحدة|دقيقتان|:count دقائق|:count دقيقة|:count دقيقة",
+  ":count hour|:count hours": "أقل من ساعة|ساعة واحدة|ساعتان|:count ساعات|:count ساعة|:count ساعة",
+  ":count millisecond|:count milliseconds": "أقل من مللي ثانية|مللي ثانية واحدة|مللي ثانيتين|:count مللي ثانية|:count مللي ثانية|:count مللي ثانية"
 }

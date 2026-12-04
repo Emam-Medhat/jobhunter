@@ -103,3 +103,14 @@ it('shows the Arabic AI feature name on the admin AI usage page, never the code'
 
     expect($html)->toContain($ar['AI ATS review'])->not->toContain('ats_ai');
 });
+
+it('writes a stored duration in words, rounded, in both languages', function () {
+    app()->setLocale('en');
+    expect(\App\Support\Durations::format(16500))->toBe('17 seconds')
+        ->and(\App\Support\Durations::format(87000))->toBe('1 minute')
+        ->and(\App\Support\Durations::format(null))->toBe('-');
+    app()->setLocale('ar');
+    expect(\App\Support\Durations::format(16500))->toBe('17 ثانية')
+        ->and(\App\Support\Durations::format(90000))->toBe('دقيقتان');
+    app()->setLocale('en');
+});

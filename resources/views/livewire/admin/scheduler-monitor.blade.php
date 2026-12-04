@@ -24,7 +24,7 @@
         <div class="table-wrap"><table class="table stack"><thead><tr><th>{{ __('When') }}</th><th>{{ __('Command') }}</th><th>{{ __('Status') }}</th><th>{{ __('Duration') }}</th><th>{{ __('Error') }}</th></tr></thead><tbody>
         @forelse($recent as $r)
             <tr><td>@if($r->finished_at)<bdi style="white-space:nowrap">{{ \App\Support\Dates::format($r->finished_at) }}</bdi>@else -@endif</td><td><bdi dir="ltr"><code>{{ $r->command }}</code></bdi></td><td>{{ \App\Support\Labels::label('scheduler', $r->status) }}</td>
-                <td>@if($r->duration_ms !== null)<bdi dir="ltr">{{ $r->duration_ms.' ms' }}</bdi>@else -@endif</td><td class="muted">{{ $r->error }}</td></tr>
+                <td>@if($r->duration_ms !== null)<bdi>{{ \App\Support\Durations::format($r->duration_ms) }}</bdi>@else -@endif</td><td class="muted">{{ $r->error }}</td></tr>
         @empty
             <tr><td colspan="5" class="muted">{{ __('Nothing recorded yet.') }}</td></tr>
         @endforelse
