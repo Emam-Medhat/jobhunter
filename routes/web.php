@@ -138,7 +138,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/cvs/{cv}/download', function (\App\Models\Cv $cv) {
         abort_unless($cv->user_id === auth()->id(), 404);   // 404, not 403: do not reveal that the id exists
         return \Illuminate\Support\Facades\Storage::disk(\App\Models\Cv::DISK)->download($cv->storage_path, $cv->original_name, ['X-Content-Type-Options' => 'nosniff']);
-    })->whereNumber('cv')->middleware('throttle:60,1')->name('cvs.download');
+    })->whereNumber('cv')->middleware(['throttle:60,1', 'signed'])->name('cvs.download');
     Route::get('/settings/security', Security::class)->name('settings.security');
     Route::get('/settings/notifications', \App\Livewire\Candidate\NotificationSettings::class)->name('settings.notifications');
     Route::get('/notifications', \App\Livewire\Candidate\Notifications::class)->name('notifications');

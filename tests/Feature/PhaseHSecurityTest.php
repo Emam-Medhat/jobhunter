@@ -80,9 +80,9 @@ it('a candidate cannot read or download another candidate\'s CV', function () {
     $a = makeUser('candidate'); $b = makeUser('candidate');
     $cv = Cv::create(['user_id' => $a->id, 'version' => 1, 'original_name' => 'probe.pdf', 'storage_path' => 'cvs/probe.pdf', 'mime' => 'application/pdf', 'size_bytes' => 11, 'sha256' => hash('sha256', 'probe-bytes')]);
 
-    $this->actingAs($b)->get("/cvs/{$cv->id}/download")->assertNotFound();      // 404, not 403
+    $this->actingAs($b)->get($cv->downloadUrl())->assertNotFound();      // 404, not 403
     $this->actingAs($b)->get("/cvs/{$cv->id}")->assertNotFound();
-    $this->actingAs($a)->get("/cvs/{$cv->id}/download")->assertOk();            // the owner can
+    $this->actingAs($a)->get($cv->downloadUrl())->assertOk();            // the owner can
 });
 
 it('the applications page shows only the candidate\'s own applications', function () {

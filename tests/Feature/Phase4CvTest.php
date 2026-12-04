@@ -75,15 +75,15 @@ it('never lets one user list, download, make default or delete another user\'s C
     $a = makeUser(); $b = makeUser();
     upload($a, pdfFile());
     $cv = Cv::first();
-    $this->actingAs($a)->get(route('cvs.download', $cv))->assertOk();
-    $this->actingAs($b)->get(route('cvs.download', $cv))->assertNotFound();
-    $this->actingAs($b)->get(route('cvs.download', 99999))->assertNotFound();
+    $this->actingAs($a)->get($cv->downloadUrl())->assertOk();
+    $this->actingAs($b)->get($cv->downloadUrl())->assertNotFound();
+    $this->actingAs($b)->get(\Illuminate\Support\Facades\URL::temporarySignedRoute('cvs.download', now()->addMinute(), ['cv' => 99999]))->assertNotFound();
     Livewire::actingAs($b)->test(Cvs::class)->assertDontSee($cv->original_name)->call('delete', $cv->id)->assertNotFound();
     Livewire::actingAs($b)->test(Cvs::class)->call('makeDefault', $cv->id)->assertNotFound();
     expect(Cv::count())->toBe(1);
     Storage::disk('local')->assertExists($cv->storage_path);
     auth()->logout();
-    $this->get(route('cvs.download', $cv))->assertRedirect();
+    $this->get($cv->downloadUrl())->assertRedirect();
 });
 
 it('deletes a CV file and its extracted text permanently', function () {

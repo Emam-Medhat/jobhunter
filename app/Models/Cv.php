@@ -29,4 +29,10 @@ class Cv extends Model
         Storage::disk(self::DISK)->delete($this->storage_path);
         $this->delete();
     }
+
+    /** A CV is private: its download link is signed and expires after 10 minutes. The route still checks the owner. */
+    public function downloadUrl(): string
+    {
+        return \Illuminate\Support\Facades\URL::temporarySignedRoute('cvs.download', now()->addMinutes(10), ['cv' => $this->id]);
+    }
 }

@@ -62,6 +62,7 @@ class Messaging
             throw ValidationException::withMessages(['message' => 'You are not part of this conversation.']);
         }
 
+        \App\Support\Throttle::hit('message', $sender->id, 30, 60, 'body');
         $other = $c->otherParty($sender);
         if ($other && UserBlock::between((int) $sender->id, (int) $other->id)) {
             // Either direction: the block stops messages from both sides, whatever the row says.

@@ -97,6 +97,7 @@ class CompanyProfile extends Component
             if (! $this->{$prop}) {
                 continue;
             }
+            \App\Services\Media\ImageGuard::assertSafe($this->{$prop}, $prop);
             $old = $company->{$prop.'_path'};
             $path = $this->{$prop}->store($dir.'/'.$company->id, 'public');
             $company->forceFill([$prop.'_path' => $path])->save();

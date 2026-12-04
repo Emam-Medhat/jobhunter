@@ -26,6 +26,7 @@ class ApplicationTracker
     /** Tracks a job for a user. Returns the existing row if the job is already tracked. */
     public static function fromJob(User $user, Job $job, string $stage = 'wishlist', ?int $cvId = null): Application
     {
+        \App\Support\Throttle::hit('application', $user->id, 30, 60);
         $stage = self::stage($stage);
         $existing = Application::where('user_id', $user->id)->where('job_id', $job->id)->first();
         if ($existing) { return $existing; }
@@ -38,6 +39,7 @@ class ApplicationTracker
 
     public static function manual(User $user, array $in): Application
     {
+        \App\Support\Throttle::hit('application', $user->id, 30, 60);
         $v = validator($in, ['title' => 'required|string|max:190', 'company_name' => 'required|string|max:190', 'location' => 'nullable|string|max:190', 'url' => 'nullable|string|max:500', 'stage' => 'nullable|string'])->validate();
         $stage = self::stage($v['stage'] ?? 'wishlist');
         $a = Application::create(['user_id' => $user->id, 'title' => $v['title'], 'company_name' => $v['company_name'], 'location' => $v['location'] ?? null, 'url' => self::safeUrl($v['url'] ?? null), 'stage' => $stage, 'applied_at' => $stage === 'applied' ? now()->toDateString() : null]);

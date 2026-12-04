@@ -1114,3 +1114,23 @@ Terms read on 2026-12-04 before adding anything:
 - No authorization defect found in these families.
 - Not yet covered: employer company edit by a non-owner, post/comment edit and delete by non-author, profile endorse/recommend/block on another slug, API token scopes, company reviews moderation.
 - Suite 617 passed (3235 assertions), single full run.
+
+## SEC3 - uploads
+- CV download route is now `signed` + auth + throttle; links come from Cv::downloadUrl() (10-minute temporary signed URL). Unsigned, expired, tampered and non-owner requests fail; a logged-out request to the plain storage path returns no bytes; the CV disk is private (storage/app/private).
+- New ImageGuard (real finfo MIME must be jpeg/png/webp; no php/script/svg markers in the first 2 KB) on avatar, cover, company logo and cover. CV uploads refuse spoofed MIME, empty, svg, php, exe, fake docx, oversize; stored names are random.
+- Tests: Sec3UploadTest (6). Caveat: UploadedFile::fake() guesses MIME from the filename, so the fake files do not prove Laravel's `mimes` rule; ImageGuard and PostMediaStore use real finfo and are what is tested.
+- Deployment note: the web server must not execute PHP under /storage.
+
+## SEC4 - abuse limits
+- New Throttle helper: messaging 30/min, posts 10/10min, comments 30/10min, application tracking 30/min, AI calls 20/min per user, login 30/min per IP (on top of 5/min per email+ip). Login runs a dummy hash check for unknown emails so timing does not reveal the account.
+- Already present: register, forgot (same answer for known and unknown), OTP verify/resend, 2FA, verify-email, CV upload, profile actions, search.
+- Tests: Sec4AbuseTest (7), including identical errors and identical lockout message for an existing and an unknown email.
+
+## SEC5 - headers and config
+- SecurityHeaders gains Content-Security-Policy (self-only, object-src none, frame-ancestors self, base-uri/form-action self; 'unsafe-inline'/'unsafe-eval' stay for Livewire and Alpine, so CSP is defence in depth, not the XSS control) and HSTS only on HTTPS requests. Session cookie `secure` defaults to on when APP_ENV=production.
+- .env is untracked and never in git history; .env.example has an empty APP_KEY.
+- Tests: Sec5HeadersConfigTest (5).
+
+## SEC6 - leftover authorization and XSS payloads
+- Sec6LeftoverTest (9): payloads on public profile fields, experience, education, project, recommendation; employer company post/tagline/about; inbox message; non-owner company edit/post delete; non-author post delete (comments have no edit or delete action); block/recommend/endorse on self, private profile, unlisted skill, guest; API token isolation, no writes, inactive job 404; moderation by non-staff.
+- API tokens have no scopes: the API is GET-only and returns the owner's own data.

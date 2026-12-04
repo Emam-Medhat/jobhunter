@@ -77,6 +77,7 @@ class AiManager
      */
     public static function complete(string $feature, ?int $userId, string $system, string $user): array
     {
+        if ($userId) { \App\Support\Throttle::hit('ai', $userId, 20, 60); }
         if (self::$override) {
             $p = (self::$override)();
             $r = $p->completeJson($system, $user);

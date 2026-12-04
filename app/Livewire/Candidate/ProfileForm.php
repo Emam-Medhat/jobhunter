@@ -263,6 +263,7 @@ class ProfileForm extends Component
             if (! $this->{$prop}) {
                 continue;
             }
+            \App\Services\Media\ImageGuard::assertSafe($this->{$prop}, $prop);
             $old = $user->{$prop.'_path'};
             $path = $this->{$prop}->store($dir.'/'.$user->id, self::MEDIA_DISK);
             $user->forceFill([$prop.'_path' => $path])->save();

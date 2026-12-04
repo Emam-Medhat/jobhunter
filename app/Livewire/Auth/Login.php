@@ -26,8 +26,11 @@ class Login extends Component
             return;
         }
 
+        \App\Support\Throttle::hit('login-ip', request()->ip(), 30, 60, 'email');
         $user = User::where('email', $this->email)->first();
-        if (! $user || ! Hash::check($this->password, $user->password)) {
+        // Same work whether or not the account exists, so response time does not reveal it.
+        $ok = Hash::check($this->password, $user?->password ?? Hash::make('no-such-account'));
+        if (! $user || ! $ok) {
             RateLimiter::hit($key, 60);
             $this->addError('email', 'These credentials do not match our records.');
             return;

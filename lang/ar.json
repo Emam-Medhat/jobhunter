@@ -1323,5 +1323,7 @@
   "first seen after": "ظهرت بعد",
   "Nothing new since your last visit on :when.": "لا جديد منذ زيارتك الأخيرة في :when.",
   "No audit entries yet.": "لا توجد سجلات تدقيق بعد.",
-  "super_admin": "مدير عام"
+  "super_admin": "مدير عام",
+  "Only JPEG, PNG or WebP images are accepted.": "تُقبل فقط صور JPEG أو PNG أو WebP.",
+  "You are doing that too often. Try again in :s seconds.": "أنت تكرر هذا الإجراء كثيراً. حاول مجدداً بعد :s ثانية."
 }

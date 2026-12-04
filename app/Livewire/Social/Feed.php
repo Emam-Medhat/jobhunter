@@ -30,6 +30,7 @@ class Feed extends Component
 
     public function post(): void
     {
+        \App\Support\Throttle::hit('post', Auth::id(), 10, 600, 'body');
         $this->validate([
             'body' => 'required|string|max:3000',
             'visibility' => ['required', Rule::in([Post::PUBLIC, Post::CONNECTIONS])],
@@ -83,6 +84,7 @@ class Feed extends Component
 
     public function comment(int $postId): void
     {
+        \App\Support\Throttle::hit('comment', Auth::id(), 30, 600, "comments.$postId");
         $post = $this->visible($postId);
         $text = trim((string) ($this->comments[$postId] ?? ''));
         if ($text === '') {

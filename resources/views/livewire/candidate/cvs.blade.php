@@ -17,7 +17,7 @@
             <div class="muted">{{ $cv->original_name }} &middot; {{ number_format($cv->size_bytes / 1024, 0) }} {{ __('KB &middot;') }} {{ $cv->created_at->format('Y-m-d H:i') }}</div>
             <div class="muted" data-testid="cv-status-{{ $cv->id }}">@if($cv->extraction_status==='ok'){{ __('Text read.') }} <a href="{{ route('cvs.review', $cv) }}">{{ __('Review &amp; correct') }}</a>@elseif($cv->extraction_status==='failed'){{ __('Could not read:') }} {{ $cv->extraction_error }}@else {{ __('Processing...') }}@endif</div>
             <div class="actions">
-                <a href="{{ route('cvs.download', $cv) }}">{{ __('Download') }}</a>
+                <a href="{{ $cv->downloadUrl() }}">{{ __('Download') }}</a>
                 @unless($cv->is_default)<button type="button" wire:click="makeDefault({{ $cv->id }})">{{ __('Make default') }}</button>@endunless
                 <button type="button" wire:click="delete({{ $cv->id }})" wire:confirm="Permanently delete this CV file and everything extracted from it?">{{ __('Delete permanently') }}</button>
             </div>
