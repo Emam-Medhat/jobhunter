@@ -156,3 +156,13 @@ it('shows a thread oldest first and keeps the newest messages when it is long', 
     $t = Livewire\Livewire::actingAs($a)->test(App\Livewire\Messaging\Inbox::class)->call('open', $conv->id);
     $t->assertSee('bulk-205-end')->assertDontSee('Question first')->assertSeeInOrder(['bulk-6-end', 'bulk-7-end', 'bulk-205-end']);
 });
+
+it('does not claim an employer-created company is listed because of jobs or a registry record', function () {
+    app(\Database\Seeders\RolesAndPermissionsSeeder::class)->run();
+    $u = \App\Models\User::factory()->create(['email_verified_at' => now()]);
+    $u->assignRole(\App\Models\User::ROLE_CANDIDATE);
+    $mine = \App\Models\Company::create(['name' => 'Made By Employer', 'normalized_name' => 'made by employer', 'owner_user_id' => $u->id, 'discovery_source' => 'employer']);
+    $imported = \App\Models\Company::create(['name' => 'Imported Co', 'normalized_name' => 'imported co', 'discovery_source' => 'no_brreg']);
+    $this->actingAs($u)->get(route('companies.show', $mine))->assertSee('added by its employer on this site')->assertDontSee('public registry record on file');
+    $this->actingAs($u)->get(route('companies.show', $imported))->assertSee('public registry record on file')->assertDontSee('added by its employer');
+});

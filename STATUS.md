@@ -1413,3 +1413,8 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - Cause: `makeUser()` fills the candidate profile with faker values (headline, country, years, remote preference). A random "Marketing ..." headline scored the bad-match job 33 instead of under 30 (reproduced: Marketing Manager in Cairo scores 33).
 - Fix: `candidateWithCv()` pins those profile fields (callers can override). No product change; scoring is the same.
 - Full suite: 756 passed, 5091 assertions.
+
+## C1 - company page told an employer a false reason
+- A company created by its employer, with no description, said it was in the directory "because it has jobs or a public registry record". Now it says "No description yet. This company was added by its employer on this site." Imported companies keep the old sentence.
+- Arabic string added to design/arabic-unreviewed.md. Test covers both.
+- Full suite: 757 passed, 5095 assertions.

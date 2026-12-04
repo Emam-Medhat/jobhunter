@@ -59,7 +59,7 @@
                         @if($company->about || $company->description)
                             <p class="cp-text">{!! nl2br(e($company->about ?: $company->description)) !!}</p>
                         @else
-                            <p class="muted">{{ __('No description yet. This company is in the directory because it has jobs or a public registry record on file.') }}</p>
+                            <p class="muted">{{ $company->discovery_source === 'employer' ? __('No description yet. This company was added by its employer on this site.') : __('No description yet. This company is in the directory because it has jobs or a public registry record on file.') }}</p>
                         @endif
                         <div class="cp-stats" data-testid="company-stats">
                             <div><span class="cp-stat-value">{{ number_format($openJobsCount) }}</span><span class="cp-stat-label">{{ __('open jobs') }}</span></div>
