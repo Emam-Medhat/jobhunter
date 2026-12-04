@@ -1138,7 +1138,6 @@
   "Your matches": "تطابقاتك",
   "Your new token (shown once)": "رمزك الجديد (يُعرض مرة واحدة)",
   "Your numbers": "أرقامك",
-  "Your own tracker. Moving a card only records it here: nothing is sent to employers and no application is submitted for you.": "متتبعك الخاص. نقل البطاقة يسجّلها هنا فقط: لا يُرسل أي شيء لأصحاب العمل ولا يُقدَّم أي طلب نيابة عنك.",
   "Your password (required to save or remove)": "كلمة مرورك (مطلوبة للحفظ أو الإزالة)",
   "Your plan can be changed or cancelled by an administrator; no payment obligation exists either way.": "يمكن للمدير تغيير باقتك أو إلغاؤها؛ ولا يوجد أي التزام دفع في الحالتين.",
   "Your postings": "إعلاناتك",
@@ -1574,5 +1573,7 @@
   "Private profile": "ملف خاص",
   "Withdrawn by the candidate": "سحبه المرشح",
   "Self-reported by the candidate": "أبلغ به المرشح بنفسه",
-  "Self-reported: you marked this as applied. Nothing was sent to the employer.": "بلاغ ذاتي: أنت حدّدت أنك تقدّمت. لم يُرسل شيء إلى صاحب العمل."
+  "Self-reported: you marked this as applied. Nothing was sent to the employer.": "بلاغ ذاتي: أنت حدّدت أنك تقدّمت. لم يُرسل شيء إلى صاحب العمل.",
+  "Your own tracker. Moving a card only records it here. For a company on this site, marking a job as applied shows you to them as a self-reported applicant, nothing more. No application is submitted for you.": "متتبعك الخاص. نقل البطاقة يسجّلها هنا فقط. إذا كانت الشركة على هذا الموقع، فتحديد الوظيفة كمُتقدَّم لها يعرضك لها كمتقدّم أبلغ بنفسه، ولا شيء غير ذلك. لا يُقدَّم أي طلب نيابةً عنك.",
+  "This employer will only see a candidate number, because your profile is private.": "سيرى صاحب العمل رقم مرشح فقط، لأن ملفك خاص."
 }

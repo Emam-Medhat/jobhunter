@@ -93,3 +93,25 @@ it('shows the candidate that the row is self-reported in their own pipeline', fu
 
     $this->actingAs($u)->get('/applications')->assertOk()->assertSee('Nothing was sent to the employer');
 });
+
+it('tells a candidate with a private profile that the employer sees only a number, and stays quiet when public or not employer-posted', function () {
+    $owner = User::factory()->create();
+    $mine = pipeJob(null, $owner);
+    $mine2 = pipeJob(null, $owner);
+    $plain = pipeJob();
+    $priv = User::factory()->create(['profile_public' => false]);
+    $pub = User::factory()->create(['profile_public' => true, 'profile_slug' => 'open-ola']);
+
+    Livewire::actingAs($priv)->test(JobDetail::class, ['job' => $mine])->call('toggle', 'applied')
+        ->assertSee('only see a candidate number')->assertSee('Make my profile public');
+    Livewire::actingAs($priv)->test(JobsList::class)->call('toggle', $mine2->id, 'applied')
+        ->assertSee('only see a candidate number');
+    Livewire::actingAs($priv)->test(JobDetail::class, ['job' => $plain])->call('toggle', 'applied')->assertDontSee('only see a candidate number');
+    Livewire::actingAs($pub)->test(JobDetail::class, ['job' => $mine])->call('toggle', 'applied')->assertDontSee('only see a candidate number');
+});
+
+it('describes what marking as applied does on the My applications header', function () {
+    $this->actingAs(User::factory()->create())->get('/applications')->assertOk()
+        ->assertSee('self-reported applicant')
+        ->assertDontSee('nothing is sent to employers');
+});

@@ -18,6 +18,9 @@ class JobDetail extends Component
         $this->job = $job;
     }
 
+    /** Set when the candidate marks an employer-posted job while their profile is private: the employer then sees only a number. */
+    public bool $privateNotice = false;
+
     public function toggle(string $what): void
     {
         abort_unless(in_array($what, ['saved', 'favorite', 'applied'], true), 422);
@@ -25,6 +28,7 @@ class JobDetail extends Component
         if ($what === 'applied') {
             $s->applied_at = $s->applied_at ? null : now();
             $tracker = \App\Services\Applications\ApplicationTracker::class;
+            $this->privateNotice = $s->applied_at && $this->job->posted_by_user_id && ! Auth::user()->profile_public;
             $s->applied_at ? $tracker::markApplied(Auth::user(), $this->job) : $tracker::unmarkApplied(Auth::user(), $this->job);
         } else { $s->$what = ! $s->$what; }
         $s->save();

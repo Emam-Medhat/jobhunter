@@ -24,3 +24,6 @@ One line per string: key | Arabic | where it appears. Add new lines here in the 
 - Withdrawn by the candidate | سحبه المرشح | Self-reported applications (employer applicants list / candidate pipeline)
 - Self-reported by the candidate | أبلغ به المرشح بنفسه | Self-reported applications (employer applicants list / candidate pipeline)
 - Self-reported: you marked this as applied. Nothing was sent to the employer. | بلاغ ذاتي: أنت حدّدت أنك تقدّمت. لم يُرسل شيء إلى صاحب العمل. | Self-reported applications (employer applicants list / candidate pipeline)
+- Your own tracker. Moving a card only records it here. For a company on this site, marking a job as applied shows you to them as a self-reported applicant, nothing more. No application is submitted for you. | متتبعك الخاص. نقل البطاقة يسجّلها هنا فقط. إذا كانت الشركة على هذا الموقع، فتحديد الوظيفة كمُتقدَّم لها يعرضك لها كمتقدّم أبلغ بنفسه، ولا شيء غير ذلك. لا يُقدَّم أي طلب نيابةً عنك. | My applications header, rewritten after PIPE1
+- This employer will only see a candidate number, because your profile is private. | سيرى صاحب العمل رقم مرشح فقط، لأن ملفك خاص. | Notice after marking applied with a private profile
+- Make my profile public | اجعل ملفي عاماً | Link in that notice

@@ -1,6 +1,6 @@
 <div>
     <h1>{{ __('My applications') }}</h1>
-    <p class="muted">{{ __('Your own tracker. Moving a card only records it here: nothing is sent to employers and no application is submitted for you.') }}</p>
+    <p class="muted">{{ __('Your own tracker. Moving a card only records it here. For a company on this site, marking a job as applied shows you to them as a self-reported applicant, nothing more. No application is submitted for you.') }}</p>
     @if($message)<p role="status" class="notice" data-testid="app-message">{{ $message }}</p>@endif
     @if($due > 0)<p class="notice" data-testid="due-count">{{ trans_choice(':count follow-up|:count follow-ups', $due, ['count' => $due]) }} {{ __('due today or overdue.') }}</p>@endif
     <form wire:submit="add" class="filters">

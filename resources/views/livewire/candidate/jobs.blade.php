@@ -19,6 +19,7 @@
         </div>
         <div class="hero-art">@include('partials.hero-jobs')</div>
     </section>
+    @if($privateNotice)<p class="notice" data-testid="private-profile-notice">{{ __('This employer will only see a candidate number, because your profile is private.') }} <a href="{{ route('profile') }}">{{ __('Make my profile public') }}</a></p>@endif
     @if($stats)
         <div class="stats" data-testid="jobs-stats">
             @foreach($stats as $s)
