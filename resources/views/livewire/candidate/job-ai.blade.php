@@ -19,7 +19,7 @@
 
     @foreach(['ats_ai', 'skills_gap', 'interview_prep', 'application_assist'] as $f)
         @php($r = $results[$f] ?? null)
-        <section class="card" data-testid="ai-{{ $f }}" wire:key="f-{{ $f }}"><h2>{{ __(\App\Services\Ai\Features\AiFeatures::LABELS[$f]) }}</h2>
+        <section class="card" data-testid="ai-{{ $f }}" wire:key="f-{{ $f }}"><h2>{{ \App\Support\Labels::label('ai_feature', $f) }}</h2>
             @if($f === 'application_assist')<label>Question from the application form (optional) <textarea wire:model="question" maxlength="500" rows="2" aria-label="Application question"></textarea></label>@endif
             @if(! $r || in_array($r->status, ['failed', 'not_configured'], true))
                 @if(isset($failed[$f]) && ! $r)<p class="error">Last try failed: {{ $failed[$f]->error }} You were not charged.</p>@endif

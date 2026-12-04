@@ -33,6 +33,7 @@ class Labels
         'credentials' => ['not_required' => 'Not required', 'configured' => 'Configured', 'missing' => 'Missing'],
         'health' => ['database' => 'Database', 'queue' => 'Queue', 'scheduler' => 'Scheduler', 'storage' => 'Storage', 'mail' => 'Mail'],
         'moderation_type' => ['post' => 'Post', 'comment' => 'Comment', 'message' => 'Message'],
+        'ai_feature' => \App\Services\Ai\Features\AiFeatures::LABELS,
         'review_source' => ['wikidata' => 'Wikidata', 'gleif' => 'GLEIF'],
     ];
 

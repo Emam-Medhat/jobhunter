@@ -30,7 +30,8 @@ it('covers every value the code writes to these columns', function () {
         'credentials' => ['not_required', 'configured', 'missing'], 'health' => ['database', 'queue', 'scheduler', 'storage', 'mail'],
         'moderation_type' => ['post', 'comment', 'message'], 'english_level' => ['none', 'basic', 'intermediate', 'advanced', 'fluent', 'native'],
         'remote_pref' => ['remote', 'hybrid', 'onsite', 'any'], 'relocation' => ['yes', 'no', 'maybe'], 'workplace' => ['remote', 'hybrid', 'onsite'],
-        'employment' => ['full_time', 'part_time', 'contract', 'freelance', 'internship'], 'experience' => ['internship', 'junior', 'mid', 'senior', 'lead']];
+        'employment' => ['full_time', 'part_time', 'contract', 'freelance', 'internship'], 'experience' => ['internship', 'junior', 'mid', 'senior', 'lead'],
+        'ai_feature' => ['ats_ai', 'skills_gap', 'interview_prep', 'application_assist', 'rerank']];
     foreach ($written as $set => $values) { foreach ($values as $v) { expect(Labels::SETS[$set])->toHaveKey($v); } }
 });
 
@@ -90,4 +91,15 @@ it('shows Arabic labels, not the stored word, on a real candidate job page', fun
     expect($html)->toContain($ar['Remote'])->toContain($ar['Full time'])->toContain($ar['Senior'])
         ->not->toContain('>remote<')->not->toContain('>full_time<')->not->toContain('>senior<')
         ->not->toContain('Not stated by the source');
+});
+
+it('shows the Arabic AI feature name on the admin AI usage page, never the code', function () {
+    $ar = json_decode(file_get_contents(base_path('lang/ar.json')), true);
+    $owner = makeUser('super_admin'); $owner->forceFill(['locale' => 'ar'])->save();
+    \Illuminate\Support\Facades\DB::table('ai_results')->insert(['user_id' => $owner->id, 'feature' => 'ats_ai', 'status' => 'ok', 'credits_charged' => 1, 'input_hash' => 'h1', 'created_at' => now(), 'updated_at' => now()]);
+    \Illuminate\Support\Facades\DB::table('ai_usage_logs')->insert(['feature' => 'ats_ai', 'provider' => 'gemini', 'model' => 'x', 'outcome' => 'ok', 'attempt' => 1, 'fallback' => false, 'created_at' => now()]);
+
+    $html = $this->actingAs($owner)->get(route('admin.ai-usage'))->assertOk()->getContent();
+
+    expect($html)->toContain($ar['AI ATS review'])->not->toContain('ats_ai');
 });

@@ -11,9 +11,9 @@
     <div class="card"><h2>{{ __('Failures by kind') }}</h2>
         @forelse($failures as $e)<p>{{ $e->provider }}: {{ \App\Support\Labels::label('ai_error', $e->error_kind) }} {{ __('x') }} {{ $e->n }}</p>@empty<p class="muted">{{ __('None.') }}</p>@endforelse</div>
     <div class="card"><h2>{{ __('Recent requests') }}</h2>
-        @forelse($recent as $r)<p>{{ $r->created_at }} · {{ $r->feature }} · {{ $r->provider }} · {{ \App\Support\Labels::label('ai', $r->outcome) }}@if($r->error_kind) ({{ \App\Support\Labels::label('ai_error', $r->error_kind) }})@endif @if($r->fallback){{ __('· fallback') }} @endif· {{ $r->latency_ms }} {{ __('ms') }}</p>@empty<p class="muted">{{ __('None.') }}</p>@endforelse</div>
+        @forelse($recent as $r)<p>{{ $r->created_at }} · {{ \App\Support\Labels::label('ai_feature', $r->feature) }} · {{ $r->provider }} · {{ \App\Support\Labels::label('ai', $r->outcome) }}@if($r->error_kind) ({{ \App\Support\Labels::label('ai_error', $r->error_kind) }})@endif @if($r->fallback){{ __('· fallback') }} @endif· {{ $r->latency_ms }} {{ __('ms') }}</p>@empty<p class="muted">{{ __('None.') }}</p>@endforelse</div>
     <div class="card" data-testid="ai-features"><h2>{{ __('Features (30 days)') }}</h2>
-        @forelse($results as $r)<p>{{ __(\App\Services\Ai\Features\AiFeatures::LABELS[$r->feature] ?? $r->feature) }}: {{ $r->n }} {{ __('requests,') }} {{ $r->ok }} {{ __('ok,') }} {{ $r->failed }} {{ __('failed,') }} {{ $r->credits }} {{ __('credits charged') }}</p>@empty<p class="muted">{{ __('None.') }}</p>@endforelse</div>
+        @forelse($results as $r)<p>{{ \App\Support\Labels::label('ai_feature', $r->feature) }}: {{ $r->n }} {{ __('requests,') }} {{ $r->ok }} {{ __('ok,') }} {{ $r->failed }} {{ __('failed,') }} {{ $r->credits }} {{ __('credits charged') }}</p>@empty<p class="muted">{{ __('None.') }}</p>@endforelse</div>
     <div class="card" data-testid="ai-credits"><h2>{{ __('AI credits') }}</h2>
         <p class="muted">{{ __('Internal balance, not money. Enter a negative number to remove credits.') }}</p>
         @if($message)<p role="status" class="ok">{{ $message }}</p>@endif
