@@ -125,6 +125,8 @@ php artisan queue:work --tries=3        # run under supervisor in production
 * * * * * cd /path/to/app && php artisan schedule:run >> /dev/null 2>&1
 ```
 
+What that cron entry runs, all of it off by default or harmless when empty: source dispatch, expiry of stale jobs, the daily and weekly digests, saved-search alerts, company watch alerts, application follow-up reminders, and interview reminders (`notifications:send --kind=interviews`, hourly, for interviews in the next 24 hours).
+
 Scheduled discovery stays off until you enable a source at `/admin/sources`. A source is only eligible once it has a verified real fetch, so run the import first.
 
 ## 9. If the import finds nothing

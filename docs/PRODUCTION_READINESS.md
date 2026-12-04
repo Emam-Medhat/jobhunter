@@ -89,3 +89,15 @@ Status levels, per the user's instruction:
 - Implemented + Tested: `jobs:first-import` (keyless sources end to end), SourceSeeder + PlanSeeder in DatabaseSeeder, MySQL defaults in .env.example, staff/candidate empty-catalogue states on /jobs, first-run callout on /admin/sources, INSTALL.md, scripts/fresh-install-check.sh. Full Pest 341 green (1741 assertions).
 - Production Verified: a real run on an empty throwaway database wrote 639 jobs from Remote OK, Remotive and eight approved boards with zero failures, and the same install rendered the empty state before it and the populated list after it.
 - Still not verified: scheduled discovery (off by design until a source is enabled), the keyed sources, SMTP delivery, cron and queue worker (his action items).
+
+## Phase C1 to A2 close (Dec 4)
+
+What shipped in this stretch, each with its own STATUS.md entry: company pages with public-registry enrichment (C1), social notifications (N1), company posts (C2), employer messaging with a report path (MS1), an entitlements and RBAC audit (RB1), post media with a per-plan storage quota (M1), moderation of posts, comments and messages with an audit row (MOD1), the application pipeline in the user's stage names with interviews and a CV version per application (P1), interview reminders (P1b), Arabic and English with real RTL (I18N1), and the admin analytics page with its indexes, short cache, date range and per-source counts (A1, A2).
+
+- Implemented + Tested: full Pest 505 green (2390 assertions); browser suites for the RTL shell (8 steps) and the analytics page green. Every phase added its own feature tests, authorization and isolation checks, and a browser pass where the change was visible.
+- Production Verified: local MySQL only, with real seeded data in the browser runs. No external provider was contacted for any of these phases; messaging, media, moderation and analytics are all in-app.
+- Language: every `__()` string in every Blade view has an Arabic entry (494 keys), Arabic dates are formatted without needing the intl extension, and the document flips to RTL with the sidebar on the right. Validation messages from Laravel, model attribute names and stored content stay as they are.
+- Operations: the new `notifications:send --kind=interviews` schedule needs the same server cron entry as every other command here. Nothing runs on its own without it.
+- Still not verified: SMTP delivery, the queue worker under load, a managed media service (media is on the local public disk), payments (no provider and no approved prices), SMS and OTP delivery by a real provider, off-site backup, and a real PHP 8.2 deploy.
+- Honest gaps carried forward: interview reminders are in-app and email only, with a 24-hour window on an hourly schedule and no calendar export; the analytics cache is a plain 60-second key with no explicit invalidation; the Arabic strings are keyed by the English source text, so changing an English label drops its Arabic until the key is updated; the moderation queue does not notify the author of the action; and the language switcher only exists on signed-in screens.
+
