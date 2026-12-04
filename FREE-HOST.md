@@ -31,7 +31,7 @@ Do not put the real values anywhere except this `.env` on the host. If the host 
 
 ## 3. Run the one-time setup over HTTP
 
-Open `https://YOUR-SITE/_setup/<SETUP_TOKEN>` and press **Run setup once**. It does, in order: create the app key (saved into `.env`, never shown), `migrate --force`, `db:seed --force` (roles and the first admin from `.env`), `storage:link`, and `config:cache`, `view:cache`, `event:cache`. It stops at the first failed step and shows which. Once it succeeds it writes a lock file, and every later visit gets 410. It is not behind login because no user exists yet; the token is the lock (24 characters minimum, compared in constant time, 10 tries a minute).
+Open `https://YOUR-SITE/_setup/<SETUP_TOKEN>` and press **Run setup once**. It does, in order: create the app key (saved into `.env`, never shown), `migrate --force`, `db:seed --force` (roles and the first admin from `.env`), `storage:link`, and `config:cache`, `view:cache`, `event:cache`. It stops at the first failed step and shows which. Once it succeeds it writes a lock file, and every later visit gets 410. It is not behind login because no user exists yet; the token is the lock (24 characters minimum, compared in constant time; there is no rate limit because the rate limiter needs the database tables that do not exist yet, so use a long random token).
 
 **Remove it afterwards (do all four):**
 1. Delete `SETUP_TOKEN`, `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD` from `.env`.
