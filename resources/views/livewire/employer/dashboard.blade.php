@@ -27,7 +27,7 @@
                 <label>{{ __('City') }} <input type="text" wire:model="city"></label>
             </div>
             <label>{{ __('About the company') }} <textarea wire:model="about" rows="4"></textarea></label>
-            @error('name')<p class="err">{{ $message }}</p>@enderror
+            @foreach(['name','website','industry','country','city','about'] as $f)@error($f)<p class="err">{{ $message }}</p>@enderror @endforeach
             <button class="btn" type="submit">{{ __('Create company') }}</button>
         </form>
     @else

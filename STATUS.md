@@ -1372,3 +1372,8 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - Registration sends the browser zone as a hint; it is checked against DateTimeZone::listIdentifiers() and dropped if unknown. Appearance has a zone select (validated). Dates::format renders in the signed-in user's zone, so the admin lists show the admin's own zone. Tests that pinned ISO updated.
 - Not set for existing accounts: they stay NULL until they choose. Nothing is guessed per render.
 - Suite: 747 passed.
+
+## EMP1: employer walk
+- Walked: create company, post job (validation shown), job visible on /jobs, candidate tracks it and moves it to Interview, employer sees an anonymous "Candidate #1" with the stage, close removes it from /jobs, reopen brings it back, 390px has no overflow on the four employer pages.
+- Fixed: post form shown to an account without a company (it ended in a raw 403); company form showed errors only for the name; job type and workplace options were lowercase raw words; "Open" link untranslated. DST boundary test added (Europe/London).
+- Suite: 750 passed.

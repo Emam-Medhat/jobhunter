@@ -911,7 +911,7 @@
   "Separate": "فصل",
   "Session": "الجلسة",
   "Set up two-factor": "إعداد التحقق بخطوتين",
-  "Set up your company": "جهّز شركتك",
+  "Set up your company": "إعداد شركتك",
   "Several entities share a company name. Nothing was auto-filled: pick the right entity to apply its data, or dismiss. Picking makes one real request to the source.": "عدة كيانات تتشارك اسم الشركة. لم يُملأ أي شيء تلقائيًا: اختر الكيان الصحيح لتطبيق بياناته، أو تجاهل. الاختيار يجري طلبًا حقيقيًا واحدًا للمصدر.",
   "Share an update, a question or something you learned...": "شارك تحديثاً أو سؤالاً أو شيئاً تعلمته...",
   "Shared by its owner. Not indexed by search engines.": "شارك به صاحبه. غير مفهرس في محركات البحث.",
@@ -1562,5 +1562,6 @@
   "Hire on this site": "التوظيف عبر الموقع",
   "Time zone": "المنطقة الزمنية",
   "Not set: using the site zone (:zone)": "غير محددة: تُستخدم منطقة الموقع (:zone)",
-  "Times are stored in UTC and shown in this zone. Now: :now": "تُحفظ الأوقات بتوقيت UTC وتُعرض في هذه المنطقة. الآن: :now"
+  "Times are stored in UTC and shown in this zone. Now: :now": "تُحفظ الأوقات بتوقيت UTC وتُعرض في هذه المنطقة. الآن: :now",
+  "Create your company first, then you can post roles.": "أنشئ شركتك أولاً، ثم يمكنك نشر الوظائف."
 }

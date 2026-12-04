@@ -24,7 +24,7 @@
                 <button type="button" wire:click="toggle('applied')" data-action="applied" aria-pressed="{{ $state?->applied_at ? 'true' : 'false' }}">{{ $state?->applied_at ? 'Applied (undo)' : 'Mark as applied' }}</button>
                 <button type="button" wire:click="track" data-testid="track-app">{{ __('Track in my applications') }}</button>
             </div>
-            @if($trackMessage)<p class="notice" data-testid="track-message">{{ $trackMessage }} <a href="{{ route('applications') }}">Open</a></p>@endif
+            @if($trackMessage)<p class="notice" data-testid="track-message">{{ $trackMessage }} <a href="{{ route('applications') }}">{{ __('Open') }}</a></p>@endif
             <p class="muted"><small>Applying happens on the source site. Nothing is submitted for you, and marking it applied only records it here.</small></p>
         </div>
     </section>

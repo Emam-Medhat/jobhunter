@@ -56,3 +56,18 @@ it('backfills raw job types and reports changed and kept rows', function () {
     $this->artisan('jobs:normalize-employment-type')->expectsOutputToContain('Rows changed: 1. Rows left as they were: 1.')->assertSuccessful();
     expect(Job::where('employment_type', 'Full Time')->count())->toBe(0)->and(Job::where('employment_type', 'Permanent')->count())->toBe(1);
 });
+
+it('guides an account with no company instead of showing a post form that ends in a 403', function () {
+    app(\Database\Seeders\RolesAndPermissionsSeeder::class)->run();
+    $u = \App\Models\User::factory()->create(['email_verified_at' => now()]);
+    $u->assignRole(\App\Models\User::ROLE_CANDIDATE);
+    $this->actingAs($u)->get('/employer/jobs')->assertOk()->assertSee('employer-needs-company', false)->assertDontSee('employer-post-form', false);
+});
+
+it('shows the company form error for a bad website, not only for the name', function () {
+    app(\Database\Seeders\RolesAndPermissionsSeeder::class)->run();
+    $u = \App\Models\User::factory()->create(['email_verified_at' => now()]);
+    $u->assignRole(\App\Models\User::ROLE_CANDIDATE);
+    $this->actingAs($u);
+    Livewire\Livewire::test(App\Livewire\Employer\Dashboard::class)->set('name', 'Acme Test')->set('website', 'not a url')->call('createCompany')->assertHasErrors('website')->assertSee('website');
+});

@@ -11,3 +11,5 @@ One line per string: key | Arabic | where it appears. Add new lines here in the 
 - Time zone | المنطقة الزمنية | Appearance settings
 - Not set: using the site zone (:zone) | غير محددة: تُستخدم منطقة الموقع (:zone) | Appearance settings
 - Times are stored in UTC and shown in this zone. Now: :now | تُحفظ الأوقات بتوقيت UTC وتُعرض في هذه المنطقة. الآن: :now | Appearance settings
+- Create your company first, then you can post roles. | أنشئ شركتك أولاً، ثم يمكنك نشر الوظائف. | Employer postings page when no company
+- Set up your company | إعداد شركتك | same
