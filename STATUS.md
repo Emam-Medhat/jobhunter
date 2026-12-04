@@ -1134,3 +1134,9 @@ Terms read on 2026-12-04 before adding anything:
 ## SEC6 - leftover authorization and XSS payloads
 - Sec6LeftoverTest (9): payloads on public profile fields, experience, education, project, recommendation; employer company post/tagline/about; inbox message; non-owner company edit/post delete; non-author post delete (comments have no edit or delete action); block/recommend/endorse on self, private profile, unlisted skill, guest; API token isolation, no writes, inactive job 404; moderation by non-staff.
 - API tokens have no scopes: the API is GET-only and returns the owner's own data.
+
+## SEC7 - dependency audit, deploy checklist, first-run checklist
+- `composer audit`: "No security vulnerability advisories found." `npm audit`: "found 0 vulnerabilities". Nothing upgraded.
+- DEPLOY.md section 10: production checklist (APP_ENV, APP_DEBUG, APP_KEY, HTTPS redirect, SESSION_SECURE_COOKIE, HSTS, shared cache for multi-server, queue worker + restart, cron, DB grants, private CV path, audits, backups).
+- Dashboard "Finish setting up" card: lists only what is missing (confirm email, headline, a CV, a saved search), each a link, each a real DB check; when all four are done it shows a one-line completion note. Unverified users are redirected away from /dashboard by the `verified` middleware, so the email line cannot appear today; it is kept for if that policy is relaxed.
+- Tests: FirstRunChecklistTest (4). Suite 648 passed (3384 assertions), single full run.
