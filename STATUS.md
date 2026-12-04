@@ -1108,3 +1108,9 @@ Terms read on 2026-12-04 before adding anything:
 - Tests (Sec1XssTest): 18 payloads through the sanitizer; formatting kept; hostile post body, comment, saved search name and notification, hostile job title/company/location/description from a feed on the job page and list, hostile message, company about/description/name. Each posts the payload and asserts it comes out escaped.
 - Remaining in XSS: public profile fields (/p/slug) and employer company posts are only covered by code reading (they use nl2br(e())), not by a payload test yet.
 - Suite 611 passed (3207 assertions), single full run.
+
+## SEC2 - authorization by id swap
+- Sec2AuthzTest (6): applications (move, archive, open another user's id -> 404, record unchanged), messages (third user cannot open, read or send; no row written), CVs (optimize 404; delete and makeDefault leave the CV untouched), saved searches (delete and setFrequency by id do nothing; not listed), notifications (not listed, not counted, markAllRead does not touch them), admin routes (candidate 403 on user detail, sources, audit log, users list; guest redirected; Sources component forbidden). Existing PhaseHSecurityTest already covers the admin RBAC matrix and CV read/download.
+- No authorization defect found in these families.
+- Not yet covered: employer company edit by a non-owner, post/comment edit and delete by non-author, profile endorse/recommend/block on another slug, API token scopes, company reviews moderation.
+- Suite 617 passed (3235 assertions), single full run.
