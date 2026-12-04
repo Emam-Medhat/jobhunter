@@ -6,7 +6,7 @@
     <section class="card" style="margin-bottom:12px" data-testid="invoice-issue">
         <h2 style="margin-top:0">{{ __('Issue an invoice for an active subscription') }}</h2>
         @forelse($activeSubs as $s)
-            <p>{{ $s->user?->email }} · {{ $s->plan->code }} {{ __('· ends') }} {{ $s->ends_at?->toDateString() ?? '-' }}
+            <p>{{ $s->user?->email }} · {{ $s->plan->code }} {{ __('· ends') }} <bdi dir="ltr">{{ $s->ends_at?->toDateString() ?? '-' }}</bdi>
                 <button type="button" wire:click="issue({{ $s->id }})" data-testid="issue-{{ $s->id }}">{{ __('Issue invoice') }}</button></p>
         @empty
             <p class="muted">{{ __('No active subscriptions.') }}</p>
@@ -19,7 +19,7 @@
         @forelse($invoices as $i)
             <tr><td><code>{{ $i->number }}</code></td><td>{{ $i->user?->email }}</td><td>{{ $i->subscription?->plan?->code }}</td>
                 <td>{{ $i->amount_cents === null ? 'not set' : number_format($i->amount_cents / 100, 2).' '.$i->currency }}</td>
-                <td>{{ $i->status }}</td><td>{{ $i->issued_at->toDateString() }}</td>
+                <td>{{ $i->status }}</td><td><bdi dir="ltr">{{ $i->issued_at->toDateString() }}</bdi></td>
                 <td>@if($i->status === 'open')
                     <button type="button" wire:click="markPaid({{ $i->id }})" data-testid="paid-{{ $i->id }}">{{ __('Mark paid') }}</button>
                     <button type="button" wire:click="void({{ $i->id }})" class="muted" data-testid="void-{{ $i->id }}">{{ __('Void') }}</button>

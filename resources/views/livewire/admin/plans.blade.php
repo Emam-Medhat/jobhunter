@@ -31,7 +31,7 @@
         <table class="table"><thead><tr><th>{{ __('User') }}</th><th>{{ __('Plan') }}</th><th>{{ __('Status') }}</th><th>{{ __('Starts') }}</th><th>{{ __('Ends') }}</th><th></th></tr></thead><tbody>
         @forelse($subs as $s)
             <tr><td>{{ $s->user?->email }}</td><td>{{ $s->plan->code }}</td><td>{{ $s->status }}</td>
-                <td>{{ $s->starts_at->toDateString() }}</td><td>{{ $s->ends_at?->toDateString() ?? '-' }}</td>
+                <td><bdi dir="ltr">{{ $s->starts_at->toDateString() }}</bdi></td><td><bdi dir="ltr">{{ $s->ends_at?->toDateString() ?? '-' }}</bdi></td>
                 <td>@if($s->status === 'active')<button type="button" wire:click="cancel({{ $s->id }})" class="muted" data-testid="cancel-sub-{{ $s->id }}">{{ __('Cancel') }}</button>@endif</td></tr>
         @empty
             <tr><td colspan="6" class="muted">{{ __('No subscriptions yet.') }}</td></tr>

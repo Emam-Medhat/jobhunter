@@ -1026,3 +1026,10 @@ Honest limits: the reason is shown to the account holder at sign-in, so it must 
 - `.table-wrap` now scrolls horizontally, fixing admin Job intelligence (docW 851) and AI usage (715) at 390.
 - Known remaining Latin text on Arabic pages is data (job titles, company and country names, source names, skill names). Country/city names from the database are not translated.
 - Tests: 572 passed (2703 assertions). LanguageTest still checks every ar.json key; a short allow-list keeps proper nouns and commands as-is.
+
+## QA2 - My plan, dates, tap targets (Arabic, 390px)
+- My plan: dates wrapped in an LTR isolate (no more flipped/clipped "26-12-04"), "all"/"open-ended"/invoice status translated, key/value table wraps instead of clipping, plan comparison stacks as labelled rows at <=900px (every header visible, no horizontal scroll).
+- Same date isolate on admin plans/invoices and job detail.
+- Mobile touch: buttons, selects and inputs are at least 44px tall, buttons 44px wide, table links and card titles have 44px hit area, hidden "Ctrl + K" hint on small screens (it overlapped the search placeholder), checkboxes 22px.
+- Remaining under 44px by measurement: inline text links in running text (dashboard) and 22px checkboxes inside their label rows.
+- Tests: 572 passed (2703 assertions).

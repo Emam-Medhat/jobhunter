@@ -166,6 +166,13 @@ body.guest{display:grid;place-items:center;min-height:100vh;padding:1.5rem;backg
   .job-grid{grid-template-columns:1fr}
   .cards{grid-template-columns:1fr 1fr}
   .table{display:block;overflow-x:auto;white-space:nowrap}
+  .table.kv{white-space:normal}
+  button,.btn,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=hidden]){min-height:44px}
+  .menu-btn{width:44px;height:44px}.topbar .brand{min-height:44px;display:flex;align-items:center}.skip-link{min-height:44px}
+  .table td button,.table td .btn{min-height:44px;padding-inline:.9rem}
+  .kbd{display:none}
+  button,.btn{min-width:44px}.table td a,h3 a,.job-grid h3 a{display:inline-block;padding-block:.7rem}input[type=checkbox]:not(.nav-toggle){width:22px;height:22px}summary{min-height:44px;display:flex;align-items:center}
+  .table.stack{display:table;white-space:normal}.table.stack thead{display:none}.table.stack,.table.stack tbody,.table.stack tr,.table.stack td{display:block;width:100%}.table.stack tr{border-bottom:1px solid var(--line-2);padding:.4rem 0}.table.stack td{border:0;display:flex;justify-content:space-between;gap:1rem;padding:.35rem .95rem}.table.stack td::before{content:attr(data-label);color:var(--muted);font-size:.78rem;font-weight:600}
   .facts{grid-template-columns:1fr}.facts dt{margin-top:.4rem}
   .tabs{width:100%}
 }
