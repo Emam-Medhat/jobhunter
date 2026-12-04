@@ -35,7 +35,7 @@ class ApiTokens extends Component
     public function render()
     {
         return view('livewire.candidate.api-tokens', [
-            'tokens' => Auth::user()->tokens()->orderByDesc('created_at')->get(),
+            'tokens' => Auth::user()->tokens()->orderByDesc('created_at')->limit(100)->get(),
         ]);
     }
 }

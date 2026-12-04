@@ -94,11 +94,11 @@ class Connections extends Component
         }
 
         return view('livewire.social.connections', [
-            'incoming' => Connection::with('requester.candidateProfile')->where('addressee_id', $me)->where('status', Connection::PENDING)->latest()->get(),
+            'incoming' => Connection::with('requester.candidateProfile')->where('addressee_id', $me)->where('status', Connection::PENDING)->latest()->limit(100)->get(),
             'outgoing' => Connection::with('addressee.candidateProfile')->where('requester_id', $me)->where('status', Connection::PENDING)->latest()->get(),
-            'connections' => User::whereIn('id', $connectionIds)->with('candidateProfile')->orderBy('name')->get(),
-            'following' => User::whereIn('id', Follow::where('follower_id', $me)->pluck('following_id'))->with('candidateProfile')->get(),
-            'followers' => User::whereIn('id', Follow::where('following_id', $me)->pluck('follower_id'))->with('candidateProfile')->get(),
+            'connections' => User::whereIn('id', $connectionIds)->with('candidateProfile')->orderBy('name')->limit(200)->get(),
+            'following' => User::whereIn('id', Follow::where('follower_id', $me)->pluck('following_id'))->with('candidateProfile')->orderBy('name')->limit(200)->get(),
+            'followers' => User::whereIn('id', Follow::where('following_id', $me)->pluck('follower_id'))->with('candidateProfile')->orderBy('name')->limit(200)->get(),
             'search' => $search,
         ]);
     }

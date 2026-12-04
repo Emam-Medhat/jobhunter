@@ -141,8 +141,7 @@ class Feed extends Component
         $hidden = UserBlock::relatedIds($me);
 
         // Same rule as Post::visibleTo(): your own posts, your connections' posts, and public posts.
-        return view('livewire.social.feed', [
-            'posts' => Post::with(['user.candidateProfile', 'reactions', 'media',
+        $posts = Post::with(['user.candidateProfile', 'reactions', 'media',
                     'comments' => fn ($q) => $q->whereNull('hidden_at')->whereNotIn('user_id', $hidden),
                     'comments.user.candidateProfile'])
                 ->whereNull('company_id')   // company posts live on the company page
@@ -153,8 +152,11 @@ class Feed extends Component
                         ->orWhereIn('user_id', $connectionIds)
                         ->orWhere('visibility', Post::PUBLIC);
                 })
-                ->latest()->limit(30)->get(),
-            'myReactions' => PostReaction::where('user_id', $me)->pluck('post_id')->all(),
+                ->latest()->limit(30)->get();
+
+        return view('livewire.social.feed', [
+            'posts' => $posts,
+            'myReactions' => PostReaction::where('user_id', $me)->whereIn('post_id', $posts->pluck('id'))->pluck('post_id')->all(),
         ]);
     }
 }

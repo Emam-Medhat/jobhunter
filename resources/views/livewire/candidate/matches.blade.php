@@ -1,10 +1,11 @@
-<div @if($status === 'computing' || in_array($ai?->status, ['queued', 'running'], true)) wire:poll.4s @endif>
+<div @if(($status === 'computing' && ! $stalled) || in_array($ai?->status, ['queued', 'running'], true)) wire:poll.4s @endif>
     <h1>{{ __('Recommended jobs') }}</h1>
     <p class="muted">{{ __('Scores compare your default CV and profile with active jobs. They are estimates from text, not guarantees. Criteria without data on either side are left out of the score.') }}</p>
     @if($status === 'needs_cv')
         <p class="notice" data-testid="matches-needs-cv">{{ __('Upload a CV and set it as default, or add skills to your profile, to see matches.') }} <a href="{{ route('cvs') }}">{{ __('My CVs') }}</a></p>
     @else
-        @if($status === 'computing')<p data-testid="matches-computing">{{ __('Calculating your matches...') }}</p>@endif
+        @if($status === 'computing' && ! $stalled)<p data-testid="matches-computing">{{ __('Calculating your matches...') }}</p>@endif
+        @if($status === 'computing' && $stalled)<p class="notice" role="status" data-testid="matches-stalled">{ __('This is taking longer than expected. The background worker may be busy or stopped. Nothing is lost.') } <button type="button" class="btn secondary" wire:click="$refresh">{ __('Refresh') }</button></p>@endif
         <form class="filters" wire:submit.prevent>
             <label>{{ __('Minimum score') }} <input type="number" min="0" max="100" wire:model.live.debounce.400ms="min" aria-label="{{ __('Minimum score') }}"></label>
             <label class="inline"><input type="checkbox" wire:model.live="gulf_only" aria-label="{{ __('Gulf &amp; Egypt Only') }}"> {{ __('Gulf &amp; Egypt Only') }}</label>

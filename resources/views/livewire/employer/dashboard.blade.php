@@ -35,7 +35,7 @@
             <div class="dash-stat"><span class="muted">{{ __('Live postings') }}</span><strong>{{ $activeJobs }}</strong><small>{{ __('visible to candidates') }}</small></div>
             <div class="dash-stat"><span class="muted">{{ __('All your postings') }}</span><strong>{{ $jobs->count() }}</strong><small>{{ __('including closed') }}</small></div>
             <div class="dash-stat"><span class="muted">{{ __('Candidates tracking') }}</span><strong>{{ $applicantCount }}</strong><small>{{ __('in their own pipeline') }}</small></div>
-            <div class="dash-stat"><span class="muted">{{ __('Verified') }}</span><strong>{{ $company->isVerified() ? __('Yes') : __('No') }}</strong><small>{{ $company->isVerified() ? __('checked by staff') : __('staff have not verified this company yet') }}</small></div>
+            <div class="dash-stat"><span class="muted">{{ __('Verified') }}</span><strong class="dash-yn">@if($company->isVerified())<x-icon name="check"/> {{ __('Verified') }}@else{{ __('Not verified') }}@endif</strong><small>{{ $company->isVerified() ? __('checked by staff') : __('staff have not verified this company yet') }}</small></div>
         </section>
 
         <div class="cols">

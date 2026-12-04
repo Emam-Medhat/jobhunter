@@ -31,7 +31,7 @@ class SavedSearches extends Component
     public function render()
     {
         return view('livewire.candidate.saved-searches', [
-            'searches' => SavedSearch::where('user_id', Auth::id())->orderBy('name')->get(),
+            'searches' => SavedSearch::where('user_id', Auth::id())->orderBy('name')->limit(100)->get(),
         ]);
     }
 }

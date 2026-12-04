@@ -50,7 +50,7 @@ class JobAi extends Component
         return view('livewire.candidate.job-ai', [
             'cv' => $cv, 'ats' => $data ? AtsRules::run($data, $this->job, $cv->extracted_text) : null, 'gap' => $data ? SkillsGapLocal::run($data, $this->job) : null,
             'results' => $results, 'failed' => $failed, 'configured' => AiManager::configured(), 'credits' => AiCredits::enabled() ? AiCredits::balance($user->id) : null,
-            'pending' => collect($results)->contains(fn ($r) => $r && in_array($r->status, ['queued', 'running'], true)),
+            'pending' => collect($results)->contains(fn ($r) => $r && in_array($r->status, ['queued', 'running'], true) && ! \App\Support\Waiting::stalled($r->updated_at ?? $r->created_at)),
         ]);
     }
 }

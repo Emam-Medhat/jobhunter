@@ -39,6 +39,7 @@ class Matches extends Component
     {
         $user = Auth::user();
         $status = MatchService::ensureFresh($user);
+        $stalled = \App\Support\Waiting::stalledKey('matches-waiting:'.$user->id, $status === 'computing');
         $q = JobMatch::query()->where('job_matches.user_id', $user->id)->join('jobs', 'jobs.id', '=', 'job_matches.job_id')->where('jobs.status', 'active')
             ->where('job_matches.score', '>=', max(0, min(100, $this->min)));
         if ($this->gulf_only) { $q->whereIn('jobs.country', \App\Services\Jobs\JobSearch::GULF_EGYPT); }
@@ -49,6 +50,6 @@ class Matches extends Component
         $ai = ($cv && count($ids) >= 2) ? \App\Services\Ai\AiTasks::existing($user, 'rerank', $cv, null, '', $ids) : null;
         $aiJobs = $ai?->status === 'ok' ? \App\Models\Job::whereIn('id', array_column($ai->result['order'], 'job_id'))->get()->keyBy('id') : collect();
 
-        return view('livewire.candidate.matches', ['rows' => $rows, 'status' => $status, 'ai' => $ai, 'aiJobs' => $aiJobs, 'aiConfigured' => \App\Services\Ai\AiManager::configured(), 'canRerank' => count($ids) >= 2]);
+        return view('livewire.candidate.matches', ['stalled' => $stalled, 'rows' => $rows, 'status' => $status, 'ai' => $ai, 'aiJobs' => $aiJobs, 'aiConfigured' => \App\Services\Ai\AiManager::configured(), 'canRerank' => count($ids) >= 2]);
     }
 }

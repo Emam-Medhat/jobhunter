@@ -1041,3 +1041,23 @@ Honest limits: the reason is shown to the account holder at sign-in, so it must 
 - Feature and match-criteria labels (AI ATS review etc.) now translated.
 - Matches empty state: no more "0 matches" under "Calculating"; after calculation with zero results an explanation shows.
 - Tests: 572 passed (2703 assertions).
+
+## PERF1 - Stalled-wait fallback, hot-query indexes, journey test, verified badge
+- Employer dashboard: the verified stat was a bare Yes/No in a large bold font, and Arabic "لا" looked like the numeral ٧. It is now a check icon (inline SVG, not a font glyph) plus the word "Verified"/"موثّق", or "Not verified"/"غير موثّق".
+- Waiting on a queued job never spins forever: `App\Support\Waiting` (90 s bound). Matches (first-seen clock in cache), CV analysis, CV optimize and per-job AI stop `wire:poll` after the bound and show a plain notice with a Refresh button. Tests in StalledWaitTest.
+- Indexes (additive migration phasePERF1): jobs(status,deleted_at), jobs(deleted_at), posts(created_at), posts(visibility,hidden_at,created_at), notifications(notifiable,created_at), notifications(notifiable,read_at), applications(job_id,stage), applications(user_id,archived_at), job_matches(user_id,score,job_id). Nothing dropped.
+- Caps added: inbox conversations 100 and thread messages 200, applications board 500, connection lists 200/100, blocked users 200, API tokens 100, saved searches 100. Feed reactions now loaded only for the 30 posts shown. Jobs search, matches, admin users, notifications, audit logs were already paginated.
+- Measured on seeded MySQL (scale x5: 18,500 jobs, 10,000 users, 7,500 posts, 30,000 comments, matches for 18,500 jobs), one render, warm:
+
+| page | queries before | ms before | queries after | ms after | slowest query ms | full scans |
+|---|---|---|---|---|---|---|
+| jobs search (q=backend) | 11 | 77.3 | 11 | 73 | 17.2 -> 15.45 | 1 -> 0 |
+| jobs search (country+type+sort) | 11 | 61.8 | 11 | 59.2 | 17.87 -> 15.89 | 1 -> 0 |
+| matches | 16 | 240.7 | 16 | 181.8 | 74.65 -> 57.81 | 0 -> 0 |
+| feed | 12 | 54.5 | 12 | 56 | 9.67 -> 11.98 | 0 -> 0 |
+| admin users | 8 | 28.6 | 8 | 25.9 | 8.82 -> 7.92 | 0 -> 0 |
+| admin users (search) | 8 | 37.8 | 8 | 33.1 | 8.25 -> 7.82 | 0 -> 0 |
+
+- Journey test (FullJourneyTest) runs on a fresh seeded install: employer posts, candidate registers, verifies by signed link, completes profile, searches, tracks and applies (record only), employer sees the row, other company does not, candidate moves stages with history.
+- Not built: the product has no employer-side stage change and no notification to either side for these events (applications are records only, nothing is sent to the employer by design). The test asserts the employer receives no notification and nothing is auto-submitted.
+- Suite: 578 tests, all passed.

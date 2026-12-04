@@ -663,3 +663,4 @@ body.landing-body{background:radial-gradient(90% 60% at 8% -10%,#EFEAFF 0,transp
 
 
 .arrow{display:inline-block}[dir=rtl] .arrow{transform:scaleX(-1)}
+.dash-yn{font-size:1.15rem}.dash-yn .icon{width:1.1em;height:1.1em;vertical-align:-.15em;color:var(--ok)}

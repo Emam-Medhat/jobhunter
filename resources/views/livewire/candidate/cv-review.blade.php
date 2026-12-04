@@ -70,8 +70,9 @@
     @error('analysis')<p class="error" data-testid="analysis-error">{{ $message }}</p>@enderror
     <p><button type="button" wire:click="analyze" wire:loading.attr="disabled" data-testid="analyze">{{ __('Analyse this CV') }}</button></p>
     @foreach($analyses as $a)
-        <article data-analysis="{{ $a->id }}" data-status="{{ $a->status }}" @if(in_array($a->status, ['queued','running'])) wire:poll.5s @endif>
+        <article data-analysis="{{ $a->id }}" data-status="{{ $a->status }}" @if(in_array($a->status, ['queued','running']) && ! \App\Support\Waiting::stalled($a->updated_at ?? $a->created_at)) wire:poll.5s @endif>
             <strong>{{ __('Analysis #') }}{{ $a->id }}</strong> &middot; {{ $a->created_at->format('Y-m-d H:i') }} &middot; <span data-testid="analysis-status">{{ $a->status }}</span>
+            @if(in_array($a->status, ['queued','running']) && \App\Support\Waiting::stalled($a->updated_at ?? $a->created_at))<p class="notice" role="status" data-testid="analysis-stalled">{ __('This is taking longer than expected. The background worker may be busy or stopped. Nothing is lost.') } <button type="button" class="btn secondary" wire:click="$refresh">{ __('Refresh') }</button></p>@endif
             @if($a->provider)<span class="muted"> &middot; {{ $a->provider }} {{ $a->model }}</span>@endif
             @if($a->status === 'ok' && $a->result)
                 @php $r = $a->result; @endphp

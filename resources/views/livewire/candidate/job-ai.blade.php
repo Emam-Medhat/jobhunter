@@ -24,7 +24,8 @@
             @if(! $r || in_array($r->status, ['failed', 'not_configured'], true))
                 @if(isset($failed[$f]) && ! $r)<p class="error">Last try failed: {{ $failed[$f]->error }} You were not charged.</p>@endif
                 <button type="button" wire:click="run('{{ $f }}')" data-testid="run-{{ $f }}" @disabled(! $configured)>Run{{ \App\Services\Ai\AiCredits::enabled() ? ' ('.\App\Services\Ai\AiCredits::cost($f).' credits)' : '' }}</button>
-            @elseif($r->status !== 'ok')<p data-testid="running-{{ $f }}">Working on it...</p>
+            @elseif($r->status !== 'ok' && \App\Support\Waiting::stalled($r->updated_at ?? $r->created_at))<p class="notice" role="status" data-testid="stalled-{{ $f }}">{ __('This is taking longer than expected. The background worker may be busy or stopped. Nothing is lost.') } <button type="button" class="btn secondary" wire:click="$refresh">{ __('Refresh') }</button></p>
+            @elseif($r->status !== 'ok')<p data-testid="running-{{ $f }}">{{ __('Working on it...') }}</p>
             @else
                 <p class="muted">Made by {{ $r->provider }} ({{ $r->model }}) on {{ \App\Support\Dates::format($r->completed_at) }}. This is an AI estimate, not a fact.</p>
                 @if($f === 'ats_ai')

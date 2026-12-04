@@ -26,7 +26,7 @@ class BlockedUsers extends Component
     public function render()
     {
         return view('livewire.settings.blocked-users', [
-            'blocks' => UserBlock::where('blocker_id', Auth::id())->with('blocked.candidateProfile')->latest()->get(),
+            'blocks' => UserBlock::where('blocker_id', Auth::id())->with('blocked.candidateProfile')->latest()->limit(200)->get(),
         ]);
     }
 }

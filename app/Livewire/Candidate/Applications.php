@@ -102,7 +102,7 @@ class Applications extends Component
     {
         $q = Application::where('user_id', Auth::id())->with('job:id,status');
         $q = $this->showArchived ? $q->whereNotNull('archived_at') : $q->whereNull('archived_at');
-        $all = $q->orderByRaw('next_action_at IS NULL, next_action_at')->orderByDesc('id')->get();
+        $all = $q->orderByRaw('next_action_at IS NULL, next_action_at')->orderByDesc('id')->limit(500)->get();
         $open = $this->openId ? Application::where('user_id', Auth::id())->with(['events', 'interviews'])->find($this->openId) : null;
 
         return view('livewire.candidate.applications', ['columns' => $all->groupBy('stage'), 'open' => $open,

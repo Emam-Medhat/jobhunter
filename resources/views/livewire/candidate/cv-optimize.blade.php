@@ -6,8 +6,9 @@
     @if($resultId)<p class="ok" data-testid="optimize-created">{{ __('New CV version created.') }} <a href="{{ route('cvs') }}">{{ __('See My CVs') }}</a>.</p>@endif
     <p><button type="button" wire:click="start" wire:loading.attr="disabled" data-testid="optimize-start">{{ __('Suggest improvements') }}</button></p>
     @foreach($items as $o)
-        <article data-optimization="{{ $o->id }}" data-status="{{ $o->status }}" @if(in_array($o->status, ['queued','running'])) wire:poll.5s @endif>
+        <article data-optimization="{{ $o->id }}" data-status="{{ $o->status }}" @if(in_array($o->status, ['queued','running']) && ! \App\Support\Waiting::stalled($o->updated_at ?? $o->created_at)) wire:poll.5s @endif>
             <strong>{{ __('Suggestion #') }}{{ $o->id }}</strong> &middot; <span data-testid="optimize-status">{{ $o->status }}</span> @if($o->job)&middot; {{ $o->job->title }}@endif
+            @if(in_array($o->status, ['queued','running']) && \App\Support\Waiting::stalled($o->updated_at ?? $o->created_at))<p class="notice" role="status" data-testid="optimize-stalled">{ __('This is taking longer than expected. The background worker may be busy or stopped. Nothing is lost.') } <button type="button" class="btn secondary" wire:click="$refresh">{ __('Refresh') }</button></p>@endif
             @if($o->error)<p class="muted" data-testid="optimize-note">{{ $o->error }}</p>@endif
             @if($o->status === 'ready')
                 @forelse($o->changes ?? [] as $c)

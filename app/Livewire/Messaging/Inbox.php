@@ -100,6 +100,7 @@ class Inbox extends Component
         return Conversation::where(fn ($q) => $q->where('candidate_id', $me)->orWhere('employer_id', $me))
             ->with(['candidate.candidateProfile', 'employer.candidateProfile', 'company:id,name', 'job:id,title'])
             ->orderByRaw('COALESCE(last_message_at, created_at) DESC')
+            ->limit(100)
             ->get();
     }
 
@@ -116,7 +117,7 @@ class Inbox extends Component
             'open' => $open,
             'blocked' => $other ? UserBlock::between($me, (int) $other->id) : false,
             'iBlocked' => $other ? in_array((int) $other->id, UserBlock::blockedIds($me), true) : false,
-            'messages' => $open ? $open->messages()->whereNull('hidden_at')->with('sender.candidateProfile')->get() : collect(),
+            'messages' => $open ? $open->messages()->whereNull('hidden_at')->with('sender.candidateProfile')->latest('id')->limit(200)->get()->reverse()->values() : collect(),
             'unread' => Messaging::unreadCount(Auth::user()),
         ]);
     }
