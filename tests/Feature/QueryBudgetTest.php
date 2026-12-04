@@ -78,5 +78,5 @@ it('keeps the candidate dashboard inside a query budget', function () {
     $n = countQueries(fn () => $this->actingAs($me)->get('/dashboard')->assertOk());
     fwrite(STDERR, "\ndashboard queries: {$n}\n");
 
-    expect($n)->toBeLessThanOrEqual(25);
+    expect($n)->toBeLessThanOrEqual(25); // 24 + 1 indexed query for the sidebar "Your postings" label (EmployerAccess::hasCompany)
 });
