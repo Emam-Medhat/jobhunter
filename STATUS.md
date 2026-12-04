@@ -1292,3 +1292,8 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - It is stored in the audit row metadata (`ticket`) only when given, and shown in the "Staff actions on this account" list and on the audit page. A ticket alone does not unlock.
 - It is not included in the notice to the candidate (not asked for).
 - Tests added for: reason still required, no ticket stored when empty, trimmed ticket stored, shown in both lists, junk and over-length refused with no audit row. Arabic keys added.
+
+## ENV-CHECK: ffprobe and Docker (item 5)
+- ffprobe: present on this box now (`/opt/instinct/media/bin/ffprobe`, version 8.1.3, on PATH; ffmpeg too). An older note in this file says there was no ffprobe; that is out of date for this box. The app still does not use it, so video checks remain container type and size only.
+- Docker, docker-compose, podman: not found. The compose file has still never been run.
+- DEPLOY.md section 11 now lists the exact commands and expected results for both, marked UNVERIFIED.

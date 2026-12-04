@@ -219,3 +219,34 @@ Signed in as a candidate: the dashboard loads with real counts, the profile save
 - SMTP, the media storage destination, the payment provider and the AI keys are not supplied yet: mail stays on the `log` mailer, media stays on the local public disk, and no payment or AI call is made.
 - The `Sitemap:` line in `robots.txt` still points at a placeholder until the real host is known.
 - Every job source ships disabled; enabling one is a deliberate admin action, and Arbeitnow additionally needs their written commercial agreement.
+
+## 11. Checks that were never run here (UNVERIFIED)
+
+These are written down so they can be run on the server. Nothing below has been executed by the build.
+
+### Docker Compose (Docker is not installed on the build box)
+
+`docker-compose.yml` starts only MySQL 8. It has never been started. On a machine with Docker:
+
+```bash
+export DOCKER_MYSQL_ROOT_PASSWORD='choose-one-in-your-shell'   # not stored in any file
+docker compose config -q && echo "compose file parses"
+docker compose up -d mysql
+docker compose ps                                             # mysql should become "healthy" within about 100 seconds
+docker compose exec mysql mysqladmin ping -h 127.0.0.1 -p"$DOCKER_MYSQL_ROOT_PASSWORD"   # prints: mysqld is alive
+docker compose exec mysql mysql -uroot -p"$DOCKER_MYSQL_ROOT_PASSWORD" -e "SHOW DATABASES LIKE 'jobhunter%';"   # shows jobhunter
+```
+
+Then create the app user with the grants from section 2, point `.env` at `127.0.0.1:3306`, run `php artisan migrate --force`, and run the smoke checks in section 8. Stop with `docker compose down` (add `-v` only if you want to delete the data volume). If any command above fails, Docker support is not working and should be treated as untested.
+
+### ffprobe and uploaded video
+
+The app does not call ffprobe. Uploaded video is checked by container type and the 25 MB limit only; duration and codec are not inspected. To see what users have uploaded, on the server (needs ffmpeg installed, for example `sudo apt install ffmpeg`):
+
+```bash
+ffprobe -version | head -1
+find storage/app/public -type f \( -iname '*.mp4' -o -iname '*.webm' -o -iname '*.mov' \) -print0 \
+  | xargs -0 -I{} ffprobe -v error -show_entries format=duration:stream=codec_name -of default=nw=1 {}
+```
+
+A duration limit or a codec check in the app is not built and would be a new feature.
