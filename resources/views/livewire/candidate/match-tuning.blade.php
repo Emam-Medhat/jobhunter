@@ -54,6 +54,7 @@
             <li data-testid="band-high">{{ __('70 and above') }}: <bdi dir="ltr">{{ $bands['high'] }}</bdi></li>
             <li data-testid="band-mid">{{ __('50 to 69') }}: <bdi dir="ltr">{{ $bands['mid'] }}</bdi></li>
             <li data-testid="band-low">{{ __('30 to 49') }}: <bdi dir="ltr">{{ $bands['low'] }}</bdi></li>
+            <li data-testid="band-below">{{ __('Below 30') }}: <bdi dir="ltr">{{ $bands['total'] - $bands['high'] - $bands['mid'] - $bands['low'] }}</bdi></li>
         </ul>
         <a class="btn" href="{{ route('matches') }}">{{ __('See recommended jobs') }}</a>
     </section>

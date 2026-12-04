@@ -177,6 +177,7 @@ it('tuning page: loads current values, validates, saves, and the matches page re
     Livewire::test(MatchTuning::class)->set('target_titles', 'Backend Developer')->call('save');
     expect($top())->toBe('Backend Developer');
     Livewire::test(Matches::class)->assertSee('Backend Developer')->assertSee('data-testid="match-criteria"', false);
+    Livewire::test(MatchTuning::class)->assertSeeHtml('data-testid="band-below"')->assertSee('Below 30');
 });
 
 it('tuning page: guests are sent to login, and one user\'s save never touches another\'s data', function () {
