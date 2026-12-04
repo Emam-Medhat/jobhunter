@@ -44,10 +44,11 @@
         @forelse($rows as $c)
             <article class="co-card">
                 <div class="co-card-head">
-                    <span class="co-logo" aria-hidden="true">{{ mb_strtoupper(mb_substr($c->name, 0, 1)) }}</span>
+                    @if($c->logo_path)<img class="co-logo" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($c->logo_path) }}" alt="" width="44" height="44">@else<span class="co-logo" aria-hidden="true">{{ mb_strtoupper(mb_substr($c->name, 0, 1)) }}</span>@endif
                     <div class="co-card-title">
                         <h3><a href="{{ route('companies.show', $c) }}">{{ $c->name }}</a></h3>
                         <span class="muted">{{ $c->country ?: __('Country unknown') }}@if($c->city), {{ $c->city }}@endif</span>
+                        @if($c->tagline)<span class="co-tagline">{{ $c->tagline }}</span>@endif
                     </div>
                     @if($c->jobs_count > 0)
                         <span class="badge ok">{{ $c->jobs_count }} {{ \Illuminate\Support\Str::plural('job', $c->jobs_count) }}</span>

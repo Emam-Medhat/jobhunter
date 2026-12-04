@@ -37,6 +37,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'two_factor_secret' => 'encrypted',
             'profile_public' => 'boolean',
+            'login_otp_enabled' => 'boolean',
         ];
     }
 
@@ -86,6 +87,38 @@ class User extends Authenticatable implements MustVerifyEmail
     public function candidateProfile(): HasOne
     {
         return $this->hasOne(CandidateProfile::class);
+    }
+
+    public function posts(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Post::class)->latest();
+    }
+
+    public function sentConnections() { return $this->hasMany(Connection::class, 'requester_id'); }
+    public function receivedConnections() { return $this->hasMany(Connection::class, 'addressee_id'); }
+    public function following() { return $this->hasMany(Follow::class, 'follower_id'); }
+    public function followers() { return $this->hasMany(Follow::class, 'following_id'); }
+
+    /** Ids of accepted connections, either direction. */
+    public function connectionIds(): array
+    {
+        return Connection::idsFor((int) $this->id);
+    }
+
+    public function isConnectedTo(int $userId): bool
+    {
+        return Connection::areConnected((int) $this->id, $userId);
+    }
+
+    public function follows(int $userId): bool
+    {
+        return Follow::where('follower_id', $this->id)->where('following_id', $userId)->exists();
+    }
+
+    /** The name to show for a person: their profile name when they have one, else the account name. */
+    public function displayName(): string
+    {
+        return (string) ($this->candidateProfile?->full_name ?: $this->name);
     }
 
     public function hasTwoFactorEnabled(): bool

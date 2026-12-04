@@ -133,6 +133,24 @@ class E2eSeed extends Command
         \App\Models\CandidateProfile::factory()->create(['user_id' => $private->id]);
         $private->forceFill(['profile_slug' => 'e2e-private', 'profile_public' => false])->save();
 
+        // Phase C1 fixtures: a filled company page and a second person for the social tests (test DB only).
+        \App\Models\Company::where('normalized_name', 'gulf fixture tech')->first()?->forceFill([
+            'tagline' => 'Payments infrastructure for the Gulf',
+            'about' => 'We build payment rails for merchants across the Gulf.',
+            'specialties' => ['Payments', 'APIs', 'Settlements'],
+            'founded_year' => 2018,
+        ])->save();
+
+        \App\Models\Company::firstOrCreate(
+            ['normalized_name' => \App\Services\Sources\Normalizer::company('Falcon Fixture Tech')],
+            ['name' => 'Falcon Fixture Tech', 'industry' => 'software industry', 'country' => 'United Arab Emirates', 'city' => 'Dubai']
+        );
+
+        $second = User::factory()->create(['email' => 'e2e-second@example.test', 'password' => bcrypt('E2e-fixture-pass-1')]);
+        $second->assignRole('candidate');
+        $second->profile()->create([]);
+        \App\Models\CandidateProfile::factory()->create(['user_id' => $second->id, 'full_name' => 'Second Fixture', 'headline' => 'Product designer']);
+
         $this->info('E2E fixtures ready (fake HTTP, test DB).');
 
         return self::SUCCESS;

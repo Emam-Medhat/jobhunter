@@ -10,6 +10,16 @@
             <label>Confirm <input type="password" wire:model="new_password_confirmation" autocomplete="new-password"></label>
             <button class="btn" type="submit">Update password</button>
         </form></section>
+    <section class="card"><h2>{{ __('Email sign-in code (optional)') }}</h2>
+        <p class="muted">{{ __('When this is on, signing in needs your password plus a 6-digit code we email you. It works without an authenticator app.') }}</p>
+        @if(auth()->user()->login_otp_enabled)
+            <p data-testid="otp-on">{{ __('Email sign-in codes are on.') }}</p>
+            <button class="btn secondary" type="button" wire:click="toggleLoginOtp" data-testid="otp-toggle">{{ __('Turn off email codes') }}</button>
+        @else
+            <p data-testid="otp-off">{{ __('Email sign-in codes are off.') }}</p>
+            <button class="btn" type="button" wire:click="toggleLoginOtp" data-testid="otp-toggle">{{ __('Use email codes at sign-in') }}</button>
+        @endif
+    </section>
     <section class="card"><h2>Two-factor authentication (optional)</h2>
         @if($enabled)
             <p>Two-factor authentication is on.</p>

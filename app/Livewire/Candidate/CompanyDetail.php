@@ -4,27 +4,103 @@ namespace App\Livewire\Candidate;
 
 use App\Models\Company;
 use App\Models\CompanyWatch;
+use App\Models\User;
 use App\Services\Companies\CompaniesHouse;
+use App\Services\Companies\CompanyEnricher;
+use App\Services\Companies\CompanyImporter;
 use App\Services\Companies\FinlandPrh;
 use App\Services\Companies\FranceAnnuaire;
 use App\Services\Companies\NorwayBrreg;
-use App\Services\Companies\CompanyEnricher;
-use App\Services\Companies\CompanyImporter;
 use App\Services\Companies\SecEdgar;
 use App\Services\Sources\RateLimitedException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
+/**
+ * LinkedIn-style company page: header, follow, and Home / About / Jobs / People tabs.
+ * Every number here is a real query; a section with nothing behind it says so instead of inventing rows.
+ */
 #[Layout('layouts.app')]
 class CompanyDetail extends Component
 {
     public Company $company;
+
+    #[Url(as: 'tab')]
+    public string $tab = 'home';
+
     public ?string $message = null;
+    public string $registryId = '';
 
-    public function mount(Company $company): void { $this->company = $company; }
+    private const TABS = ['home', 'about', 'jobs', 'people'];
 
-    /** Admin-only manual lookup. This makes one real request to the chosen public API. */
+    public function mount(Company $company): void
+    {
+        $this->company = $company;
+        if (! in_array($this->tab, self::TABS, true)) {
+            $this->tab = 'home';
+        }
+    }
+
+    public function setTab(string $tab): void
+    {
+        $this->tab = in_array($tab, self::TABS, true) ? $tab : 'home';
+    }
+
+    /** Follow = the Phase N watch relation, so a company has one follower list, not two. */
+    public function toggleWatch(): void
+    {
+        $w = CompanyWatch::where('user_id', Auth::id())->where('company_id', $this->company->id)->first();
+        if ($w) {
+            $w->delete();
+            $this->message = __('You no longer follow this company.');
+        } else {
+            CompanyWatch::create(['user_id' => Auth::id(), 'company_id' => $this->company->id]);
+            $this->message = __('Following. You get a daily alert when this company posts new jobs.');
+        }
+    }
+
+    /** People who list this company on their profile and made that profile public. */
+    private function people()
+    {
+        $names = array_values(array_filter(array_unique(array_map(
+            fn ($n) => mb_strtolower(trim((string) $n)),
+            [$this->company->name, $this->company->legal_name]
+        ))));
+
+        return User::query()
+            ->where('profile_public', true)
+            ->whereNotNull('profile_slug')
+            ->whereHas('candidateProfile.experiences', function ($q) use ($names) {
+                $q->where(function ($inner) use ($names) {
+                    foreach ($names as $n) {
+                        $inner->orWhereRaw('LOWER(TRIM(company)) = ?', [$n]);
+                    }
+                });
+            })
+            ->with('candidateProfile')
+            ->limit(24)
+            ->get();
+    }
+
+    private function similarCompanies()
+    {
+        $q = Company::query()->whereKeyNot($this->company->id);
+        if (filled($this->company->industry)) {
+            $q->whereRaw('LOWER(industry) = ?', [mb_strtolower($this->company->industry)]);
+        } elseif (filled($this->company->country)) {
+            $q->where('country', $this->company->country);
+        } else {
+            return collect();
+        }
+
+        return $q->withCount(['jobs as open_jobs_count' => fn ($j) => $j->where('status', 'active')])
+            ->orderByDesc('open_jobs_count')->limit(5)->get();
+    }
+
+    /** Admin-only manual lookup. One real request to the chosen public API. */
     public function lookup(string $source): void
     {
         abort_unless(Auth::user()?->hasRole('super_admin'), 403);
@@ -41,9 +117,7 @@ class CompanyDetail extends Component
         $this->company->refresh();
     }
 
-    public string $registryId = '';
-
-    /** Admin-only: import/attach a Companies House or SEC EDGAR record to THIS company via the dedup ladder. One real request. */
+    /** Admin-only: import/attach a registry record to THIS company via the dedup ladder. One real request. */
     public function importRegistry(string $source): void
     {
         abort_unless(Auth::user()?->hasRole('super_admin'), 403);
@@ -87,20 +161,25 @@ class CompanyDetail extends Component
         $this->company->refresh();
     }
 
-    /** Phase N: watch/unwatch this company for new-job alerts. */
-    public function toggleWatch(): void
-    {
-        $w = CompanyWatch::where('user_id', Auth::id())->where('company_id', $this->company->id)->first();
-        if ($w) { $w->delete(); $this->message = __('Removed from your watched companies.'); }
-        else { CompanyWatch::create(['user_id' => Auth::id(), 'company_id' => $this->company->id]); $this->message = __('Watching. You will get a daily alert when this company posts new jobs.'); }
-    }
-
     public function render()
     {
+        $people = $this->people();
+        $openJobs = $this->company->activeJobsCount();
+
         return view('livewire.candidate.company-detail', [
-            'watching' => CompanyWatch::where('user_id', Auth::id())->where('company_id', $this->company->id)->exists(),
-            'jobs' => $this->company->jobs()->where('status', 'active')->orderByDesc('published_at')->limit(50)->get(),
+            'watching' => Auth::check() && CompanyWatch::where('user_id', Auth::id())->where('company_id', $this->company->id)->exists(),
+            'followerCount' => $this->company->followerCount(),
+            'openJobsCount' => $openJobs,
+            'people' => $people,
+            'peopleCount' => $people->count(),
+            'similar' => $this->tab === 'home' ? $this->similarCompanies() : collect(),
+            'jobs' => in_array($this->tab, ['home', 'jobs'], true)
+                ? $this->company->jobs()->where('status', 'active')->orderByDesc('published_at')->limit($this->tab === 'home' ? 3 : 50)->get()
+                : collect(),
             'isAdmin' => Auth::user()?->hasRole('super_admin') ?? false,
+            'isOwner' => Auth::check() && (int) $this->company->owner_user_id === (int) Auth::id(),
+            'logoUrl' => $this->company->logo_path ? Storage::disk('public')->url($this->company->logo_path) : null,
+            'coverUrl' => $this->company->cover_path ? Storage::disk('public')->url($this->company->cover_path) : null,
         ]);
     }
 }

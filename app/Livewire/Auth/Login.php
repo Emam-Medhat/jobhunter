@@ -38,6 +38,19 @@ class Login extends Component
         }
         RateLimiter::clear($key);
 
+        // Email one-time code takes the first step when the user turned it on.
+        if ($user->login_otp_enabled) {
+            $r = \App\Services\Auth\OtpService::issue($user, 'login');
+            if (! $r['ok']) {
+                $this->addError('email', $r['message']);
+
+                return null;
+            }
+            session(['otp.user_id' => $user->id, 'otp.remember' => $this->remember, 'otp.expires' => now()->addMinutes(10)->timestamp]);
+
+            return redirect()->route('otp.challenge');
+        }
+
         if ($user->hasTwoFactorEnabled()) {
             session(['two_factor.user_id' => $user->id, 'two_factor.remember' => $this->remember, 'two_factor.expires' => now()->addMinutes(10)->timestamp]);
             return redirect()->route('two-factor.challenge');

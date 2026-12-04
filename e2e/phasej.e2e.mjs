@@ -52,9 +52,11 @@ try {
     await page.goto(base + '/companies?view=all&q=Registry');
     await page.waitForSelector('article');
     await page.getByRole('link', { name: 'Registry Fixture Corp' }).click();
-    await page.waitForSelector('[data-testid=company-profile]');
-    assert.match(await page.getByTestId('company-profile').innerText(), /SEC EDGAR CIK 7777777/);
-    assert.match(await page.getByTestId('company-profile').innerText(), /Last verified/);
+    await page.waitForSelector('[data-testid=company-page]');
+    await page.click('[data-testid=tab-about]');
+    await page.waitForSelector('[data-testid=panel-about]');
+    assert.match(await page.getByTestId('panel-about').innerText(), /SEC EDGAR CIK 7777777/);
+    assert.match(await page.getByTestId('panel-about').innerText(), /Last verified/);
     assert.match(await page.getByTestId('company-honesty').innerText(), /not guaranteed complete or current/);
     await page.screenshot({ path: shots + '/pJ-company.png', fullPage: true });
   });

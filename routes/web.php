@@ -51,6 +51,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', ForgotPassword::class)->name('password.request');
     Route::get('/reset-password/{token}', ResetPassword::class)->name('password.reset');
     Route::get('/two-factor-challenge', TwoFactorChallenge::class)->name('two-factor.challenge');
+    Route::get('/login/otp', \App\Livewire\Auth\OtpChallenge::class)->name('otp.challenge');
 });
 
 Route::middleware('auth')->group(function () {
@@ -86,6 +87,8 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         Route::get('/candidates', \App\Livewire\Employer\Applicants::class)->name('applicants');
     });
     Route::get('/profile', ProfileForm::class)->name('profile');
+    Route::get('/feed', \App\Livewire\Social\Feed::class)->name('feed');
+    Route::get('/connections', \App\Livewire\Social\Connections::class)->name('connections');
     Route::get('/matches', \App\Livewire\Candidate\Matches::class)->name('matches');
     Route::get('/cvs', \App\Livewire\Candidate\Cvs::class)->name('cvs');
     Route::get('/cvs/{cv}', \App\Livewire\Candidate\CvReview::class)->whereNumber('cv')->name('cvs.review');

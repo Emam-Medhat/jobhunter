@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Post extends Model
+{
+    public const PUBLIC = 'public';
+    public const CONNECTIONS = 'connections';
+
+    protected $fillable = ['user_id', 'body', 'visibility'];
+
+    public function user(): BelongsTo { return $this->belongsTo(User::class); }
+    public function comments(): HasMany { return $this->hasMany(PostComment::class)->orderBy('created_at'); }
+    public function reactions(): HasMany { return $this->hasMany(PostReaction::class); }
+
+    /** A post is visible to its author, to any signed-in user when public, and to connections otherwise. */
+    public function visibleTo(?User $viewer): bool
+    {
+        if (! $viewer) {
+            return false;
+        }
+        if ((int) $viewer->id === (int) $this->user_id) {
+            return true;
+        }
+        if ($this->visibility === self::PUBLIC) {
+            return true;
+        }
+
+        return Connection::areConnected((int) $viewer->id, (int) $this->user_id);
+    }
+}

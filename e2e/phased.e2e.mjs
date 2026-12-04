@@ -37,12 +37,16 @@ try {
   });
   await step('detail page shows the profile with source attribution and open jobs; no admin buttons for a candidate', async () => {
     await page.locator('article:has-text("Gulf Fixture Tech") h3 a').click();
-    await page.waitForSelector('[data-testid=company-profile]');
-    assert.match(await page.getByTestId('company-profile').innerText(), /Dubai/);
-    assert.match(await page.getByTestId('company-profile').innerText(), /Gulf Fixture Tech LLC/);
+    await page.waitForSelector('[data-testid=company-page]');
+    await page.click('[data-testid=tab-about]');
+    await page.waitForSelector('[data-testid=panel-about]');
+    assert.match(await page.getByTestId('panel-about').innerText(), /Dubai/);
+    assert.match(await page.getByTestId('panel-about').innerText(), /Gulf Fixture Tech LLC/);
     assert.ok(await page.locator('a[href="https://www.wikidata.org/wiki/Q100"]').count());
     assert.ok(await page.locator('a[href^="https://search.gleif.org/"]').count());
-    assert.match(await page.getByTestId('company-jobs').innerText(), /Fixture Senior Laravel Engineer/);
+    await page.click('[data-testid=tab-jobs]');
+    await page.waitForSelector('[data-testid=panel-jobs]');
+    assert.match(await page.getByTestId('panel-jobs').innerText(), /Fixture Senior Laravel Engineer/);
     assert.equal(await page.getByTestId('admin-lookup').count(), 0);
     await page.screenshot({ path: shots + '/pD-company.png', fullPage: true });
   });

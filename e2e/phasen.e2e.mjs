@@ -22,9 +22,9 @@ try {
     await page.goto(base + '/companies?view=all');
     await page.waitForSelector('article:has-text("Nile Fixture") a');
     await page.click('article:has-text("Nile Fixture") h3 a');
-    await page.waitForSelector('[data-testid="watch-toggle"]');
-    await page.click('[data-testid="watch-toggle"]');
-    await page.waitForFunction(() => document.querySelector('[data-testid="watch-toggle"]').getAttribute('aria-pressed') === 'true');
+    await page.waitForSelector('[data-testid="follow-toggle"]');
+    await page.click('[data-testid="follow-toggle"]');
+    await page.waitForFunction(() => document.querySelector('[data-testid="follow-toggle"]').getAttribute('aria-pressed') === 'true');
     await page.screenshot({ path: shots + '/pN-watch.png' });
   });
 
@@ -60,9 +60,9 @@ try {
     await page.goto(base + '/companies?view=all');
     await page.waitForSelector('article:has-text("Nile Fixture") a');
     await page.click('article:has-text("Nile Fixture") h3 a');
-    await page.waitForSelector('[data-testid="watch-toggle"]');
-    await page.click('[data-testid="watch-toggle"]');
-    await page.waitForFunction(() => document.querySelector('[data-testid="watch-toggle"]').getAttribute('aria-pressed') === 'false');
+    await page.waitForSelector('[data-testid="follow-toggle"]');
+    await page.click('[data-testid="follow-toggle"]');
+    await page.waitForFunction(() => document.querySelector('[data-testid="follow-toggle"]').getAttribute('aria-pressed') === 'false');
   });
 
   assert.deepEqual(errors, []);

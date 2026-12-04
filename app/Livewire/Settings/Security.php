@@ -68,6 +68,16 @@ class Security extends Component
         $this->message = 'Two-factor authentication is off.';
     }
 
+    public function toggleLoginOtp(): void
+    {
+        $user = Auth::user();
+        $user->forceFill(['login_otp_enabled' => ! $user->login_otp_enabled])->save();
+        AuditLogger::log($user->login_otp_enabled ? 'auth.otp_enabled' : 'auth.otp_disabled', $user);
+        $this->message = $user->login_otp_enabled
+            ? __('Email sign-in codes are on. Your next sign-in will ask for a code we email you.')
+            : __('Email sign-in codes are off.');
+    }
+
     public function changePassword()
     {
         $this->validate([

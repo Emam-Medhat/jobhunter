@@ -1,0 +1,68 @@
+<div class="sf">
+    <header class="page-head">
+        <div>
+            <h1>{{ __('Feed') }}</h1>
+            <p class="muted">{{ __('Posts from you, your connections and the people you follow.') }}</p>
+        </div>
+        <a class="btn secondary" href="{{ route('connections') }}">{{ __('Connections') }}</a>
+    </header>
+    @if($message)<p class="ok" role="status" data-testid="feed-message">{{ $message }}</p>@endif
+
+    <form class="sf-compose card" wire:submit="post" data-testid="post-form">
+        <label class="sr-only" for="post-body">{{ __('Write a post') }}</label>
+        <textarea id="post-body" wire:model="body" rows="3" placeholder="{{ __('Share an update, a question or something you learned...') }}" data-testid="post-body"></textarea>
+        @error('body')<p class="err">{{ $message }}</p>@enderror
+        <div class="sf-compose-actions">
+            <label class="inline"><select wire:model="visibility" data-testid="post-visibility">
+                <option value="connections">{{ __('Connections only') }}</option>
+                <option value="public">{{ __('Anyone signed in') }}</option>
+            </select></label>
+            <button class="btn" type="submit" data-testid="post-submit">{{ __('Post') }}</button>
+        </div>
+    </form>
+
+    @forelse($posts as $post)
+        <article class="card sf-post" wire:key="post-{{ $post->id }}" data-testid="post-{{ $post->id }}">
+            <header class="sf-post-head">
+                <span class="pf-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($post->user->displayName(), 0, 1)) }}</span>
+                <div>
+                    <strong>
+                        @if($post->user->profile_slug && $post->user->profileIsPublic())
+                            <a href="{{ route('profile.public', ['slug' => $post->user->profile_slug]) }}">{{ $post->user->displayName() }}</a>
+                        @else
+                            {{ $post->user->displayName() }}
+                        @endif
+                    </strong>
+                    <span class="muted">{{ $post->created_at->diffForHumans() }} &middot; {{ $post->visibility === 'public' ? __('Anyone signed in') : __('Connections only') }}</span>
+                </div>
+            </header>
+            <p class="sf-body">{!! nl2br(e($post->body)) !!}</p>
+            <div class="sf-actions">
+                <button type="button" class="link" wire:click="toggleReaction({{ $post->id }})" data-testid="like-{{ $post->id }}">
+                    {{ in_array($post->id, $myReactions) ? __('Liked') : __('Like') }} ({{ $post->reactions_count }})
+                </button>
+                <span class="muted">{{ trans_choice(':count comment|:count comments', $post->comments_count, ['count' => $post->comments_count]) }}</span>
+                @if((int) $post->user_id === (int) auth()->id())
+                    <button type="button" class="link" wire:click="deletePost({{ $post->id }})" data-testid="delete-{{ $post->id }}">{{ __('Delete') }}</button>
+                @endif
+            </div>
+            @if($post->comments->isNotEmpty())
+                <ul class="sf-comments">
+                    @foreach($post->comments as $comment)
+                        <li><strong>{{ $comment->user->displayName() }}</strong> <span class="muted">{{ $comment->created_at->diffForHumans() }}</span><br>{!! nl2br(e($comment->body)) !!}</li>
+                    @endforeach
+                </ul>
+            @endif
+            <form class="sf-comment-form" wire:submit="comment({{ $post->id }})">
+                <label class="sr-only" for="c-{{ $post->id }}">{{ __('Add a comment') }}</label>
+                <input id="c-{{ $post->id }}" type="text" wire:model="comments.{{ $post->id }}" placeholder="{{ __('Add a comment...') }}" data-testid="comment-input-{{ $post->id }}">
+                <button class="btn secondary" type="submit">{{ __('Comment') }}</button>
+            </form>
+        </article>
+    @empty
+        <div class="card" data-testid="feed-empty">
+            <h2>{{ __('Nothing here yet') }}</h2>
+            <p class="muted">{{ __('Posts from you and your connections show up here. Find people on the connections page to follow or connect with.') }}</p>
+        </div>
+    @endforelse
+</div>

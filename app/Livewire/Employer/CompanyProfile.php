@@ -4,60 +4,124 @@ namespace App\Livewire\Employer;
 
 use App\Services\Employer\EmployerAccess;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 #[Layout('layouts.app')]
 class CompanyProfile extends Component
 {
+    use WithFileUploads;
+
+    public string $tagline = '';
     public string $about = '';
+    public string $specialties_text = '';
     public string $website = '';
     public string $careers_url = '';
     public string $industry = '';
     public string $country = '';
     public string $city = '';
     public ?int $employee_count = null;
+    public ?int $founded_year = null;
+    public $logo = null;
+    public $cover = null;
     public bool $saved = false;
 
-    public function mount(): void
+    private function company()
     {
         $company = EmployerAccess::companyFor(Auth::user());
         abort_unless(EmployerAccess::canManage(Auth::user(), $company), 403);
+
+        return $company;
+    }
+
+    public function mount(): void
+    {
+        $company = $this->company();
+        $this->tagline = (string) $company->tagline;
         $this->about = (string) $company->about;
+        $this->specialties_text = implode(', ', $company->specialties ?? []);
         $this->website = (string) $company->website;
         $this->careers_url = (string) $company->careers_url;
         $this->industry = (string) $company->industry;
         $this->country = (string) $company->country;
         $this->city = (string) $company->city;
         $this->employee_count = $company->employee_count;
+        $this->founded_year = $company->founded_year;
     }
 
     public function save(): void
     {
-        $company = EmployerAccess::companyFor(Auth::user());
-        abort_unless(EmployerAccess::canManage(Auth::user(), $company), 403);
+        $company = $this->company();
 
         $this->validate([
+            'tagline' => ['nullable', 'string', 'max:190'],
             'about' => ['nullable', 'string', 'max:4000'],
+            'specialties_text' => ['nullable', 'string', 'max:600'],
             'website' => ['nullable', 'url', 'max:255'],
             'careers_url' => ['nullable', 'url', 'max:255'],
             'industry' => ['nullable', 'string', 'max:120'],
             'country' => ['nullable', 'string', 'max:80'],
             'city' => ['nullable', 'string', 'max:80'],
             'employee_count' => ['nullable', 'integer', 'min:1', 'max:10000000'],
+            'founded_year' => ['nullable', 'integer', 'min:1800', 'max:2100'],
+            'logo' => 'nullable|image|mimes:jpeg,png,webp|max:2048',
+            'cover' => 'nullable|image|mimes:jpeg,png,webp|max:4096',
         ]);
+
+        $specialties = collect(explode(',', $this->specialties_text))
+            ->map(fn ($s) => trim($s))->filter()->unique()->take(20)->values()->all();
 
         $company->update([
-            'about' => $this->about ?: null, 'website' => $this->website ?: null, 'careers_url' => $this->careers_url ?: null,
-            'industry' => $this->industry ?: null, 'country' => $this->country ?: null, 'city' => $this->city ?: null,
+            'tagline' => $this->tagline ?: null,
+            'about' => $this->about ?: null,
+            'specialties' => $specialties ?: null,
+            'website' => $this->website ?: null,
+            'careers_url' => $this->careers_url ?: null,
+            'industry' => $this->industry ?: null,
+            'country' => $this->country ?: null,
+            'city' => $this->city ?: null,
             'employee_count' => $this->employee_count,
+            'founded_year' => $this->founded_year,
         ]);
 
+        foreach (['logo' => 'companies/logos', 'cover' => 'companies/covers'] as $prop => $dir) {
+            if (! $this->{$prop}) {
+                continue;
+            }
+            $old = $company->{$prop.'_path'};
+            $path = $this->{$prop}->store($dir.'/'.$company->id, 'public');
+            $company->forceFill([$prop.'_path' => $path])->save();
+            if ($old && $old !== $path) {
+                Storage::disk('public')->delete($old);
+            }
+        }
+
+        $this->reset(['logo', 'cover']);
+        $this->saved = true;
+    }
+
+    public function removeImage(string $which): void
+    {
+        abort_unless(in_array($which, ['logo', 'cover'], true), 404);
+        $company = $this->company();
+        $old = $company->{$which.'_path'};
+        $company->forceFill([$which.'_path' => null])->save();
+        if ($old) {
+            Storage::disk('public')->delete($old);
+        }
         $this->saved = true;
     }
 
     public function render()
     {
-        return view('livewire.employer.company-profile', ['company' => EmployerAccess::companyFor(Auth::user())]);
+        $company = EmployerAccess::companyFor(Auth::user());
+
+        return view('livewire.employer.company-profile', [
+            'company' => $company,
+            'logoUrl' => $company?->logo_path ? Storage::disk('public')->url($company->logo_path) : null,
+            'coverUrl' => $company?->cover_path ? Storage::disk('public')->url($company->cover_path) : null,
+        ]);
     }
 }

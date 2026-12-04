@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Livewire\Social;
+
+use App\Models\Connection;
+use App\Models\Post;
+use App\Models\PostComment;
+use App\Models\PostReaction;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+
+/** The feed: your posts, your connections' posts and the people you follow, plus public posts. */
+#[Layout('layouts.app')]
+class Feed extends Component
+{
+    public string $body = '';
+    public string $visibility = Post::CONNECTIONS;
+    public array $comments = [];   // post id => draft text
+    public ?string $message = null;
+
+    public function post(): void
+    {
+        $this->validate([
+            'body' => 'required|string|max:3000',
+            'visibility' => ['required', Rule::in([Post::PUBLIC, Post::CONNECTIONS])],
+        ]);
+
+        Post::create([
+            'user_id' => Auth::id(),
+            'body' => trim($this->body),
+            'visibility' => $this->visibility,
+        ]);
+
+        $this->reset('body');
+        $this->message = __('Posted.');
+    }
+
+    /** Resolves a post the current user is allowed to see; anything else is a plain 404. */
+    private function visible(int $postId): Post
+    {
+        $post = Post::findOrFail($postId);
+        abort_unless($post->visibleTo(Auth::user()), 404);
+
+        return $post;
+    }
+
+    public function toggleReaction(int $postId): void
+    {
+        $post = $this->visible($postId);
+        $existing = PostReaction::where('post_id', $post->id)->where('user_id', Auth::id())->first();
+
+        if ($existing) {
+            $existing->delete();
+        } else {
+            PostReaction::create(['post_id' => $post->id, 'user_id' => Auth::id(), 'type' => 'like']);
+        }
+
+        $post->forceFill(['reactions_count' => PostReaction::where('post_id', $post->id)->count()])->save();
+    }
+
+    public function comment(int $postId): void
+    {
+        $post = $this->visible($postId);
+        $text = trim((string) ($this->comments[$postId] ?? ''));
+        if ($text === '') {
+            return;
+        }
+        $this->validate(["comments.$postId" => 'required|string|max:1000']);
+
+        PostComment::create(['post_id' => $post->id, 'user_id' => Auth::id(), 'body' => $text]);
+        $post->forceFill(['comments_count' => PostComment::where('post_id', $post->id)->count()])->save();
+        unset($this->comments[$postId]);
+    }
+
+    public function deletePost(int $postId): void
+    {
+        $post = Post::findOrFail($postId);
+        abort_unless((int) $post->user_id === (int) Auth::id(), 403);
+        $post->delete();
+        $this->message = __('Post deleted.');
+    }
+
+    public function render()
+    {
+        $me = (int) Auth::id();
+        $connectionIds = Connection::idsFor($me);
+
+        // Same rule as Post::visibleTo(): your own posts, your connections' posts, and public posts.
+        return view('livewire.social.feed', [
+            'posts' => Post::with(['user.candidateProfile', 'comments.user.candidateProfile', 'reactions'])
+                ->where(function ($q) use ($me, $connectionIds) {
+                    $q->where('user_id', $me)
+                        ->orWhereIn('user_id', $connectionIds)
+                        ->orWhere('visibility', Post::PUBLIC);
+                })
+                ->latest()->limit(30)->get(),
+            'myReactions' => PostReaction::where('user_id', $me)->pluck('post_id')->all(),
+        ]);
+    }
+}

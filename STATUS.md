@@ -620,3 +620,59 @@ Honest limits of this phase:
 - No profile view counter, no follower counts, and no contact form on the public page: a number that does not come from a real table is not shown.
 
 Next per roadmap: social/connections (feed, connections vs followers), then OTP.
+
+## Phase C1: LinkedIn-style company page (Dec 4, 2026)
+
+- Migration `2026_12_04_120000_phaseC1_company_page` (additive only): companies +tagline +specialties (json) +cover_path, plus an index on candidate_experiences.company. No rows deleted or rewritten.
+- `/companies/{id}` is now a real company page: cover, logo (or the name's initial), name, verified badge only when `verified_at` is set, tagline, industry / size / HQ / founded, website, and an action row with Follow, Visit website and More. Follower counts come from the `company_watches` table, so a new company honestly reads 0.
+- Tabs: Home (overview text, three real stats - open jobs, followers here, people who list the company - latest openings and a short people list), About (description, legal name, industry, size, HQ, founded, website, careers, registration status, specialties), Jobs (the existing job cards for that company, active only), People (users whose public profile lists the company, with an empty state that explains why it is empty).
+- Right rail: company facts (unknown values are labelled unknown, not blank) and similar companies by industry, each with its real open-job count.
+- Provenance moved to a footer that shows on every tab: Wikidata / GLEIF / Companies House / SEC EDGAR CIK / SIREN / Bronnoysund / YTJ links, "Last verified" when a timestamp exists, and the line that the registry page is the authoritative record. Admin lookup and registry-import buttons stay admin-only.
+- `/companies` cards now show the logo, tagline and job count; the directory is unchanged otherwise.
+- Employer side: CompanyProfile gains tagline, specialties, founded year, logo and cover upload with remove, all scoped to the employer's own company (403 otherwise). A saved company shows a confirmation with the new values.
+- Enrichment from public registries (`php artisan companies:enrich --source=wikidata`), run against the real `jobhunter` database in rate-limited batches:
+  - Before: 122 companies, 7 with country, 6 with industry, 1 with size, 4 with website, 0 with founded year.
+  - After: 11 country (+4), 9 industry (+3), 3 size (+2), 9 website (+5), 9 founded (+9). 13 of 122 companies have at least one real enriched field; 109 still have no country, 113 no industry, 119 no size.
+  - The low hit rate is honest: most of these companies are small or regional and have no Wikidata entity, so the lookup returns no_match (7 in the run so far) or needs_review (14, a candidate entity that did not match confidently enough to write). Nothing is written on a weak match.
+  - Top companies by open jobs after enrichment: Databricks (871 jobs, United States, software, 4,000), MongoDB (400, US), Datadog (371, United States, IT performance management), Coinbase (240, United States, 1,123), GitLab (239, United States), Scale AI (159, United States, 900), Bybit (154, United Arab Emirates, cryptocurrency). Palantir (299) and Yassir (113) are still unknown on all three fields.
+  - Wikidata rate-limits (HTTP 429 + Retry-After); the runner backs off and stops rather than hammering it. Enrichment is manual/admin-triggered; no scheduled job calls it.
+- Tests: CompanyPageTest 12 passed (45 assertions) - tabs, follow/unfollow with real counts, people listing only public profiles, similar companies, 403 isolation for employer edits, admin buttons hidden from candidates, provenance and honesty lines. Full Pest 421 passed (2091 assertions).
+- Browser E2E (`e2e/batch1.e2e.mjs`, 9 steps): header and real facts, tab switching, follow updating the count, responsive + dark tokens, then feed and OTP steps in the same run.
+- Screenshots: /downloads/b1-company-light.png, b1-company-dark.png, b1-company-mobile.png.
+
+Honest limits of this phase:
+- No Posts tab: there is no company posting entity yet. The roadmap's company posts need an author type on posts, so the tab is not there rather than showing placeholder cards.
+- No follower avatars, no employee count from LinkedIn, no "similar companies" beyond the industry match, no company reviews.
+- Country values are not normalized: a few rows carry "US" where the registry wrote "United States". Cosmetic, but the directory filter reads both.
+- Enrichment only covers Wikidata today; GLEIF and the national registries are wired for single lookups but were not batch-run.
+
+## Phase S: social feed and connections (Dec 4, 2026)
+
+- Migration `2026_12_04_110000_phaseS_social` (additive only): connections (requester/addressee/status, unique pair), follows, posts, post_comments, post_reactions.
+- `/feed`: write a post (text, optional visibility = anyone / connections only), like/unlike, comment, delete your own post or comment. The feed shows your own posts plus posts from people you are connected to, plus public posts; a connections-only post is invisible to a stranger, which the tests and the browser run both check.
+- `/connections`: incoming requests (accept / decline), outgoing pending requests, your connections, and people you can connect to. Counts are real table counts; an empty state says so instead of inventing suggestions.
+- Follow is separate from connecting: following a company is the existing company watch, following a person is a row in `follows`.
+- Every post, comment and reaction is authorized: you can only delete what you authored, and a blocked/unknown user id cannot be acted on.
+- Tests: SocialFeedTest 12 passed (41 assertions) - post creation and validation, visibility isolation, like toggle idempotence, comment authorship, delete authorization, connection request/accept/decline flow, duplicate request refusal, self-connection refusal.
+- Browser E2E steps 5-7 of batch1: post, like and comment; a connections-only post hidden from a stranger; connect + accept, then the post becomes visible.
+- Screenshot: /downloads/b1-feed-light.png.
+
+Honest limits of this phase:
+- No media in posts, no editing a post after publishing, no notifications for likes/comments yet (the notification table exists but the social events are not wired to it), no pagination beyond the first page, no hashtags or mentions.
+- Blocking a user is not implemented; "blocked" above means a user id that does not exist.
+
+## Phase O: email OTP second factor (Dec 4, 2026)
+
+- Migration `2026_12_04_130000_phaseO_otp` (additive only): users +login_otp_enabled (default false), new `otp_codes` table (user, hashed code, purpose, expires_at, consumed_at, attempts).
+- `OtpService` issues a 6-digit code, stores only its hash, expires it after 10 minutes, allows 5 attempts, and burns it on use. Codes are compared with `Hash::check`, never in plain text.
+- Login flow: when `login_otp_enabled` is on, a correct password does not create a session; it redirects to `/login/otp`, where the code is required. Wrong, expired and reused codes all fail with the same message.
+- The code is sent by email through the existing mailer (`LoginOtpCode` notification). Nothing is sent when mail is not configured; the page says so rather than pretending a code went out.
+- Security page: a toggle to turn the second factor on or off, with the honest note that it needs working email delivery.
+- Tests: OtpLoginTest 11 passed (30 assertions) - password alone does not authenticate, correct code does, wrong code does not, expiry, attempt limit, single use, toggle on/off, codes are hashed at rest, another user's code does not work.
+- Browser E2E step 8 of batch1: with OTP on, a correct password lands on the code page and the page asks for the 6-digit code. The browser run stops there; entering a real code end to end is covered by the Pest tests, not by a browser step.
+- Screenshot: /downloads/b1-otp-light.png.
+
+Honest limits of this phase:
+- Email only. There is no SMS provider connected, so SMS OTP is not offered; the user still has to choose one.
+- No recovery codes and no "remember this device". A user who loses access to their email has no self-service way back in.
+- Real delivery depends on SMTP, which is still unconfigured in this environment: the tests use the array mailer, and no code has been delivered to a real inbox yet. That is the first thing to check once SMTP details arrive.

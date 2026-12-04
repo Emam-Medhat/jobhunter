@@ -32,11 +32,11 @@ it('toggles a watch from the company page, once per user-company pair', function
     $u = makeUser('candidate');
     $c = mkCompany();
     Livewire\Livewire::actingAs($u)->test(\App\Livewire\Candidate\CompanyDetail::class, ['company' => $c])
-        ->call('toggleWatch')->assertSet('message', __('Watching. You will get a daily alert when this company posts new jobs.'));
+        ->call('toggleWatch')->assertSet('message', __('Following. You get a daily alert when this company posts new jobs.'));
     expect(CompanyWatch::where('user_id', $u->id)->where('company_id', $c->id)->exists())->toBeTrue();
     // second click removes it
     Livewire\Livewire::actingAs($u)->test(\App\Livewire\Candidate\CompanyDetail::class, ['company' => $c])
-        ->call('toggleWatch')->assertSet('message', __('Removed from your watched companies.'));
+        ->call('toggleWatch')->assertSet('message', __('You no longer follow this company.'));
     expect(CompanyWatch::count())->toBe(0);
 });
 
