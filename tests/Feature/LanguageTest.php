@@ -62,6 +62,8 @@ it('renders the main signed-in screens in Arabic with RTL', function (string $ur
     'feed' => ['/feed', 'اكتب منشوراً'],
     'profile' => ['/profile', 'حفظ الملف الشخصي'],
     'companies' => ['/companies', 'كل الشركات'],
+    'connections' => ['/connections', 'روابطك'],
+    'notifications' => ['/notifications', 'الإشعارات'],
 ]);
 
 it('has an Arabic string for every key in the language file', function () {

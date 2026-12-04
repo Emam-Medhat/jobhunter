@@ -791,7 +791,7 @@ What this phase added:
 - Tests: LanguageTest 13 passed - default LTR, switch to Arabic persists and renders `dir="rtl"` with Arabic navigation, unsupported locale 404, switch back to English, seven main screens render Arabic with RTL, every key in `ar.json` resolves to its Arabic value, the Appearance page still saves Arabic, and date localization in both locales.
 
 Honest limits:
-- Coverage is the screens listed above. Admin, employer, auth, CV review and AI panels still show English; they fall back to English rather than showing a broken half-translation.
+- Coverage is the screens listed above plus the companies directory, the connections page and the notifications list. Admin, employer, auth, CV review and AI panels still show English; they fall back to English rather than showing a broken half-translation.
 - Anything built in Blade from data (job titles, company names, descriptions, notes) is shown as stored. No machine translation of content.
 - The `ar.json` strings are keyed by the English source text, so a future wording change to an English label silently drops its Arabic until the key is updated.
 - No RTL check of the email templates, no Arabic search stemming (MySQL full-text search is configured for English), and no Arabic-language AI prompts.
