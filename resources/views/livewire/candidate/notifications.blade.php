@@ -22,6 +22,15 @@
                         <strong>Waiting with no follow-up scheduled</strong>
                         <ul style="margin:6px 0 0">@foreach($n->data['stale'] as $i)<li>{{ $i['title'] }} at {{ $i['company'] }} ({{ $i['stage'] }}, {{ $i['days'] }} days)</li>@endforeach</ul>
                     @endif
+                @elseif(($n->data['kind'] ?? '') === 'post_activity')
+                    <strong>{{ $n->data['actor'] ?? __('Someone') }}</strong>
+                    {{ ($n->data['action'] ?? '') === 'like' ? __('liked your post.') : __('commented on your post.') }}
+                    @if($n->data['excerpt'] ?? null)<span class="muted">&ldquo;{{ $n->data['excerpt'] }}&rdquo;</span>@endif
+                    <p style="margin:4px 0 0"><a href="{{ $n->data['url'] ?? '/feed' }}">Open the feed</a></p>
+                @elseif(($n->data['kind'] ?? '') === 'connection_activity')
+                    <strong>{{ $n->data['actor'] ?? __('Someone') }}</strong>
+                    {{ ($n->data['action'] ?? '') === 'accepted' ? __('accepted your connection request.') : __('sent you a connection request.') }}
+                    <p style="margin:4px 0 0"><a href="{{ $n->data['url'] ?? '/connections' }}">Open connections</a></p>
                 @else
                     <strong>Notification</strong>
                 @endif

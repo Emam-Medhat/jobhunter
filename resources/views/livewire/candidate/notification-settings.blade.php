@@ -10,6 +10,7 @@
             </select>
         </label>
         <label class="inline"><input type="checkbox" wire:model="followup_reminders" aria-label="Follow-up reminders"> Remind me about due application follow-ups</label>
+        <label class="inline"><input type="checkbox" wire:model="social_activity" data-testid="social-notif-toggle" aria-label="Likes, comments and connection requests"> Likes, comments and connection requests</label>
         <fieldset style="border:0;padding:0;margin-top:8px">
             <legend class="muted">Deliver by</legend>
             <label class="inline"><input type="checkbox" wire:model="channel_database" aria-label="On this site"> On this site</label>

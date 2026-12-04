@@ -676,3 +676,12 @@ Honest limits of this phase:
 - Email only. There is no SMS provider connected, so SMS OTP is not offered; the user still has to choose one.
 - No recovery codes and no "remember this device". A user who loses access to their email has no self-service way back in.
 - Real delivery depends on SMTP, which is still unconfigured in this environment: the tests use the array mailer, and no code has been delivered to a real inbox yet. That is the first thing to check once SMTP details arrive.
+
+## Phase N1: in-app notifications for social activity (Dec 4, 2026)
+
+- Migration `2026_12_04_140000_phaseN1_social_notifications` (additive only): notification_preferences +social_activity (default true).
+- Two new notifications, both in-app only: `PostActivity` (someone liked or commented on your post, with the actor's display name and a 120-character excerpt) and `ConnectionActivity` (a request arrived, or a request you sent was accepted).
+- Wired where the events actually happen: liking a post, commenting on a post, sending a connection request, accepting one. Liking your own post, commenting on your own post, and un-liking send nothing; unliking never produces a second notification.
+- The Notifications page renders both kinds with the actor, the action and a link, and only shows the signed-in user's own rows. The notification settings page gains a "Likes, comments and connection requests" switch that saves with the rest of the preferences.
+- Nothing is emailed: the email channel is deliberately not used for social activity, so no claim is made about delivery that SMTP cannot support yet.
+- Tests: SocialNotificationsTest 7 passed (25 assertions) - like notifies once, unlike does not, comment notifies with an excerpt, own-post activity is silent, request notifies the addressee, accept notifies the requester, preference off sends nothing, preference saves, page renders for the right user only. Full Pest 428 passed (2116 assertions).

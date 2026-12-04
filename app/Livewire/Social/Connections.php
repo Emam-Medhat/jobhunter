@@ -4,6 +4,7 @@ namespace App\Livewire\Social;
 
 use App\Models\Connection;
 use App\Models\Follow;
+use App\Notifications\ConnectionActivity;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
@@ -35,6 +36,7 @@ class Connections extends Component
         }
 
         Connection::create(['requester_id' => $me, 'addressee_id' => $userId, 'status' => Connection::PENDING]);
+        User::find($userId)?->notify(new ConnectionActivity(Auth::user()->displayName(), 'request'));
         $this->message = __('Request sent.');
     }
 
@@ -43,6 +45,7 @@ class Connections extends Component
         $c = Connection::findOrFail($connectionId);
         abort_unless((int) $c->addressee_id === (int) Auth::id(), 403);
         $c->update(['status' => Connection::ACCEPTED, 'responded_at' => now()]);
+        User::find($c->requester_id)?->notify(new ConnectionActivity(Auth::user()->displayName(), 'accepted'));
         $this->message = __('Connection accepted.');
     }
 

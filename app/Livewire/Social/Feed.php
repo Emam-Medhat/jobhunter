@@ -4,6 +4,8 @@ namespace App\Livewire\Social;
 
 use App\Models\Connection;
 use App\Models\Post;
+use App\Models\User;
+use App\Notifications\PostActivity;
 use App\Models\PostComment;
 use App\Models\PostReaction;
 use Illuminate\Support\Facades\Auth;
@@ -55,6 +57,7 @@ class Feed extends Component
             $existing->delete();
         } else {
             PostReaction::create(['post_id' => $post->id, 'user_id' => Auth::id(), 'type' => 'like']);
+            $this->notifyAuthor($post, 'like');
         }
 
         $post->forceFill(['reactions_count' => PostReaction::where('post_id', $post->id)->count()])->save();
@@ -70,8 +73,19 @@ class Feed extends Component
         $this->validate(["comments.$postId" => 'required|string|max:1000']);
 
         PostComment::create(['post_id' => $post->id, 'user_id' => Auth::id(), 'body' => $text]);
+        $this->notifyAuthor($post, 'comment');
         $post->forceFill(['comments_count' => PostComment::where('post_id', $post->id)->count()])->save();
         unset($this->comments[$postId]);
+    }
+
+    /** Tells the post's author about a like or comment. Never notifies you about your own post. */
+    private function notifyAuthor(Post $post, string $action): void
+    {
+        if ((int) $post->user_id === (int) Auth::id()) {
+            return;
+        }
+        $author = User::find($post->user_id);
+        $author?->notify(new PostActivity(Auth::user()->displayName(), $action, mb_substr($post->body, 0, 120), url('/feed')));
     }
 
     public function deletePost(int $postId): void
