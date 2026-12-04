@@ -1424,3 +1424,13 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - e2e/*.mjs specs updated to the new names (not re-run in this pass; only the seed and the PHP suite were).
 - Postings, titles, salaries and company facts untouched. Names invented, none is a real company that I checked; they are placeholders for demo screens.
 - Full suite: 757 passed, 5095 assertions.
+
+## Phase DEPLOY (deploy readiness, preparation only)
+
+Done and run for real on a scratch copy in production mode (APP_ENV=production, APP_DEBUG=false, `composer install --no-dev`, config/route/view/event caches, fresh scratch database, migrate, seeder, scheduler list, `queue:work --stop-when-empty`, security headers, plain 404, dump and restore): the app boots and serves. Nothing was deployed anywhere.
+- DEPLOY1 `TRUSTED_PROXIES` (read through config, so it survives `config:cache`). Behind HTTPS termination the app used to see http. Two tests.
+- DEPLOY2 `.env.production.example`, standalone error pages (404, 403, 419, 429, 500, 503) with Arabic strings (also in design/arabic-unreviewed.md), test.
+- DEPLOY3 `DEPLOY.md` rewritten as the single day-of file (first install, `.env`, web server, worker for VPS and for shared hosting, scheduler, storage paths, permissions, security, backup and restore, update steps, smoke test). The old upgrade notes and migration table moved to `docs/UPGRADE-AND-MIGRATIONS.md`.
+- Found: `public/build` is not in git, so the front end must be built on the server. A project copied from a dev machine with a stale `bootstrap/cache` crashes under `--no-dev`: delete `bootstrap/cache/*.php` first.
+- Not verified (listed in DEPLOY.md section 10): real HTTPS host and proxy, real SMTP, systemd or supervisor and shared-host cron on a real server, pdftotext and ffprobe on the server, upload size limits in nginx and PHP, backup and restore on the real host.
+- Not done: no stricter upload rate limit than Livewire's default 60 per minute.
