@@ -96,7 +96,7 @@ it('enabling two-factor shows ten codes once; regenerating needs the password an
     // a fresh page load does not show codes again
     Livewire::actingAs($u)->test(Security::class)->assertSet('newCodes', [])->assertSee('9')->assertDontSee($second[0]);
     // turning 2FA off deletes the set
-    Livewire::actingAs($u)->test(Security::class)->set('current_password', 'Str0ngPassw0rd')->call('disableTwoFactor');
+    Livewire::actingAs($u)->test(Security::class)->set('off_password', 'Str0ngPassw0rd')->call('disableTwoFactor');
     expect(DB::table('two_factor_recovery_codes')->where('user_id', $u->id)->count())->toBe(0);
 });
 

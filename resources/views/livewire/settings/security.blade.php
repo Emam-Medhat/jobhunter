@@ -35,7 +35,8 @@
             <form wire:submit="regenerateRecoveryCodes"><label>{{ __('Confirm with password') }} <input type="password" wire:model="regen_password" autocomplete="current-password" data-testid="regen-password"></label>
                 @error('regen_password')<p class="err">{{ $message }}</p>@enderror
                 <button class="btn secondary" type="submit" data-testid="recovery-regenerate">{{ $codesLeft ? __('Create new recovery codes (the old ones stop working)') : __('Create recovery codes') }}</button></form>
-            <form wire:submit="disableTwoFactor"><label>{{ __('Confirm with password') }} <input type="password" wire:model="current_password"></label>
+            <form wire:submit="disableTwoFactor"><label>{{ __('Confirm with password') }} <input type="password" wire:model="off_password" autocomplete="current-password" data-testid="off-password"></label>
+                @error('off_password')<p class="err">{{ $message }}</p>@enderror
                 <button class="btn danger" type="submit">{{ __('Turn off') }}</button></form>
         @elseif($pendingSecret)
             <p>{{ __('Add this key to your authenticator app, then enter a code:') }}</p>

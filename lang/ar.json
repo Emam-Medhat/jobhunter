@@ -1554,5 +1554,9 @@
   "← Back to the job": "→ عودة إلى الوظيفة",
   "Brønnøysund": "Brønnøysund",
   "new jobs match \"": "وظائف جديدة تطابق \"",
-  "Settings": "الإعدادات"
+  "Settings": "الإعدادات",
+  "Invalid code.": "الرمز غير صحيح.",
+  "Wrong password.": "كلمة المرور غير صحيحة.",
+  "Two-factor authentication is off.": "المصادقة الثنائية متوقفة.",
+  "Password changed.": "تم تغيير كلمة المرور."
 }

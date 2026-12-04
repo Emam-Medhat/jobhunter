@@ -30,3 +30,11 @@ it('has no raw PHP braces or HTML entities inside translated strings in views', 
     }
     expect($bad)->toBe([]);
 });
+
+it('keeps the change-password field separate from the turn-off-2FA field', function () {
+    $u = \App\Models\User::factory()->create(['password' => bcrypt('Str0ngPassw0rd')]);
+    $u->forceFill(['two_factor_secret' => 'ABCDEFGHIJKLMNOP', 'two_factor_confirmed_at' => now()])->save();
+    $c = Livewire\Livewire::actingAs($u)->test(App\Livewire\Settings\Security::class)->set('current_password', 'Str0ngPassw0rd')->call('disableTwoFactor');
+    $c->assertHasErrors('off_password');   // typing in the other form must not count as confirming the turn-off
+    expect($u->fresh()->two_factor_confirmed_at)->not->toBeNull();
+});

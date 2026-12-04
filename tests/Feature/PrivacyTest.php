@@ -58,8 +58,8 @@ it('enables two-factor only with a valid code and can disable it with the passwo
     $c->set('code', (new Google2FA())->getCurrentOtp($secret))->call('confirmTwoFactor')->assertHasNoErrors();
     expect($user->fresh()->hasTwoFactorEnabled())->toBeTrue();
 
-    Livewire::actingAs($user->fresh())->test(Security::class)->set('current_password', 'bad')->call('disableTwoFactor')->assertHasErrors('current_password');
-    Livewire::actingAs($user->fresh())->test(Security::class)->set('current_password', 'Str0ngPassw0rd')->call('disableTwoFactor');
+    Livewire::actingAs($user->fresh())->test(Security::class)->set('off_password', 'bad')->call('disableTwoFactor')->assertHasErrors('off_password');
+    Livewire::actingAs($user->fresh())->test(Security::class)->set('off_password', 'Str0ngPassw0rd')->call('disableTwoFactor');
     expect($user->fresh()->hasTwoFactorEnabled())->toBeFalse();
     expect(AuditLog::whereIn('action', ['user.2fa_enabled', 'user.2fa_disabled'])->count())->toBe(2);
 });
