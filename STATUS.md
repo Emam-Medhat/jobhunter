@@ -1354,3 +1354,8 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - Employer link only for staff and accounts that own or belong to a company. Settings pinned in the sidebar footer (visible at 390). Moderation added to the admin nav. CV list and review dates use Dates::format. /cvs shows the stalled notice for a stuck "Processing". Admin lists keep their ISO dates on purpose (tests pin them).
 - Dashboard query budget 24 to 25 (one exists() for the employer link). Suite: 741 passed.
 - Open: nobody can reach "create a company" now unless they already have one (employer entry point needs a decision). Dates are shown in UTC app-wide (config app.timezone); a display zone needs a decision.
+
+## WALK3: settings walk
+- Walked on throwaway accounts: wrong and right password change, email sign-in codes on and off, 2FA setup (wrong code rejected, right code enables and shows 10 recovery codes once), sign-in with authenticator code, with a recovery code, the same recovery code refused, turn off 2FA (wrong then right password), data export (no password hash in it), API token create, use (200), revoke (401 after), delete account (wrong password refused, right password deletes, sign-in then refused).
+- Fixed: the turn-off-2FA form shared a field with change password (typing one filled the other); security messages were not translated.
+- Suite: 742 passed.
