@@ -66,6 +66,10 @@ it('runs register, verify, profile, search, apply, employer view, stage moves en
     expect($app->stage)->toBe('wishlist');
     Livewire::test(Applications::class)->call('move', $app->id, 'applied');
     expect($app->fresh()->stage)->toBe('applied')->and($app->fresh()->applied_at)->not->toBeNull();
+    // Moving a card by hand is private tracking. Only marking the job as applied makes the employer see it, as self-reported.
+    expect($app->fresh()->marked_applied_at)->toBeNull();
+    Livewire::test(JobDetail::class, ['job' => $job])->call('toggle', 'applied');
+    expect($app->fresh()->marked_applied_at)->not->toBeNull();
     expect(DB::table('notifications')->where('notifiable_id', $emp->id)->count())->toBe(0);   // nothing was auto-submitted or pushed
 
     // 7. The employer sees the person on the candidates page, and no other company's employer does.
