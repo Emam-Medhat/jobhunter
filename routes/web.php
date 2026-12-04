@@ -39,6 +39,12 @@ Route::get('/', function () {
     ]);
 })->name('home');
 
+// Public profile: reachable without signing in, but only for users who turned visibility on.
+Route::get('/p/{slug}', [\App\Http\Controllers\PublicProfileController::class, 'show'])
+    ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
+    ->middleware('throttle:120,1')
+    ->name('profile.public');
+
 Route::middleware('guest')->group(function () {
     Route::get('/register', Register::class)->name('register');
     Route::get('/login', Login::class)->name('login');

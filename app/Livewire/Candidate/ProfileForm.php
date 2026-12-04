@@ -8,13 +8,20 @@ use App\Models\Skill;
 use App\Services\AuditLogger;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 #[Layout('layouts.app')]
 class ProfileForm extends Component
 {
+    use WithFileUploads;
+
+    /** Where avatars and cover images go. Local public disk: no external media service is configured yet. */
+    public const MEDIA_DISK = 'public';
     public array $form = [];
     public string $preferred_countries = '';
     public string $preferred_employment_types = '';   // comma separated: full_time, part_time, contract, internship, freelance
@@ -24,6 +31,12 @@ class ProfileForm extends Component
     public array $educations = [];
     public array $certifications = [];
     public array $languages = []; // [language_id => proficiency]
+    public array $projects = [];
+    public string $about = '';
+    public bool $public_profile = false;
+    public string $slug = '';
+    public $avatar = null;   // temporary upload
+    public $cover = null;    // temporary upload
     public bool $saved = false;
 
     private function profile(): CandidateProfile
@@ -37,7 +50,7 @@ class ProfileForm extends Component
 
     public function mount()
     {
-        $p = $this->profile()->load(['preferences', 'skills', 'experiences', 'educations', 'certifications', 'languages']);
+        $p = $this->profile()->load(['preferences', 'skills', 'experiences', 'educations', 'certifications', 'projects', 'languages']);
         $this->form = $p->only(['full_name', 'email', 'phone', 'current_country', 'current_city', 'nationality', 'headline',
             'years_of_experience', 'current_position', 'expected_salary', 'salary_currency', 'remote_preference',
             'relocation_preference', 'work_authorization', 'requires_visa_sponsorship', 'english_proficiency',
@@ -51,6 +64,13 @@ class ProfileForm extends Component
         $this->educations = $p->educations->map->only(['institution', 'degree', 'field_of_study', 'start_year', 'end_year'])->all();
         $this->certifications = $p->certifications->map->only(['name', 'issuer', 'credential_url'])->all();
         $this->languages = $p->languages->mapWithKeys(fn ($l) => [$l->id => $l->pivot->proficiency])->all();
+
+        // Public profile settings live on the user record.
+        $user = Auth::user();
+        $this->about = (string) ($user->profile_about ?? '');
+        $this->public_profile = (bool) $user->profile_public;
+        $this->slug = (string) ($user->profile_slug ?? '');
+        $this->projects = $p->projects->map->only(['name', 'url', 'description'])->all();
     }
 
     public function addExperience() { $this->experiences[] = ['title' => '', 'company' => '', 'location' => '', 'start_date' => null, 'end_date' => null, 'is_current' => false, 'description' => '']; }
@@ -59,6 +79,8 @@ class ProfileForm extends Component
     public function removeEducation(int $i) { unset($this->educations[$i]); $this->educations = array_values($this->educations); }
     public function addCertification() { $this->certifications[] = ['name' => '', 'issuer' => '', 'credential_url' => '']; }
     public function removeCertification(int $i) { unset($this->certifications[$i]); $this->certifications = array_values($this->certifications); }
+    public function addProject() { $this->projects[] = ['name' => '', 'url' => '', 'description' => '']; }
+    public function removeProject(int $i) { unset($this->projects[$i]); $this->projects = array_values($this->projects); }
 
     protected function rules(): array
     {
@@ -104,6 +126,14 @@ class ProfileForm extends Component
             'certifications.*.issuer' => 'nullable|string|max:190',
             'certifications.*.credential_url' => $url,
             'languages.*' => ['nullable', Rule::in(CandidateProfile::ENGLISH_LEVELS)],
+            'projects.*.name' => 'required|string|max:190',
+            'projects.*.url' => $url,
+            'projects.*.description' => 'nullable|string|max:2000',
+            'about' => 'nullable|string|max:3000',
+            'public_profile' => 'boolean',
+            'slug' => ['nullable', 'string', 'min:3', 'max:60', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('users', 'profile_slug')->ignore(Auth::id())],
+            'avatar' => 'nullable|image|mimes:jpeg,png,webp|max:2048',
+            'cover' => 'nullable|image|mimes:jpeg,png,webp|max:4096',
         ];
     }
 
@@ -137,6 +167,10 @@ class ProfileForm extends Component
             $profile->certifications()->delete();
             $profile->certifications()->createMany(collect($this->certifications)->map(fn ($e) => collect($e)->map(fn ($v) => $v === '' ? null : $v)->all())->all());
 
+            $profile->projects()->delete();
+            $profile->projects()->createMany(collect($this->projects)->values()
+                ->map(fn ($e, $i) => array_merge(collect($e)->map(fn ($v) => $v === '' ? null : $v)->all(), ['position' => $i]))->all());
+
             $langSync = collect($this->languages)->filter(fn ($lvl) => filled($lvl))
                 ->filter(fn ($lvl, $id) => Language::whereKey($id)->exists())
                 ->map(fn ($lvl) => ['proficiency' => $lvl])->all();
@@ -145,12 +179,69 @@ class ProfileForm extends Component
             $profile->update(['completion_percent' => $profile->calculateCompletion()]);
         });
 
+        $this->savePublicSettings();
+
+        $this->saved = true;
+    }
+
+    /** Public profile settings and images. Kept out of the profile transaction: storage can fail on its own. */
+    private function savePublicSettings(): void
+    {
+        $user = Auth::user();
+        $wanted = trim(Str::lower($this->slug));
+        $wasPublic = (bool) $user->profile_public;
+
+        $user->forceFill([
+            'profile_about' => $this->about !== '' ? $this->about : null,
+            'profile_public' => $this->public_profile,
+        ]);
+
+        if ($wanted !== '' && $wanted !== $user->profile_slug) {
+            $user->profile_slug = $wanted;
+        }
+        $user->save();
+
+        // A public profile needs a link even when the user never typed one.
+        if ($this->public_profile || filled($this->slug)) {
+            $user->ensureProfileSlug();
+        }
+
+        foreach (['avatar' => 'avatars', 'cover' => 'covers'] as $prop => $dir) {
+            if (! $this->{$prop}) {
+                continue;
+            }
+            $old = $user->{$prop.'_path'};
+            $path = $this->{$prop}->store($dir.'/'.$user->id, self::MEDIA_DISK);
+            $user->forceFill([$prop.'_path' => $path])->save();
+            if ($old && $old !== $path) {
+                Storage::disk(self::MEDIA_DISK)->delete($old);
+            }
+        }
+
+        $this->reset(['avatar', 'cover']);
+        $this->slug = (string) $user->fresh()->profile_slug;
+
+        if ($wasPublic !== $this->public_profile) {
+            AuditLogger::log('profile.visibility_changed', $user, ['public' => $this->public_profile]);
+        }
+    }
+
+    public function removeImage(string $which): void
+    {
+        abort_unless(in_array($which, ['avatar', 'cover'], true), 404);
+        $user = Auth::user();
+        $old = $user->{$which.'_path'};
+        $user->forceFill([$which.'_path' => null])->save();
+        if ($old) {
+            Storage::disk(self::MEDIA_DISK)->delete($old);
+        }
         $this->saved = true;
     }
 
     public function render()
     {
         $profile = Auth::user()->candidateProfile;
+        $user = Auth::user();
 
         return view('livewire.candidate.profile-form', [
             'completion' => $profile?->calculateCompletion() ?? 0,
@@ -158,6 +249,9 @@ class ProfileForm extends Component
             'remoteOptions' => CandidateProfile::REMOTE_OPTIONS,
             'relocationOptions' => CandidateProfile::RELOCATION_OPTIONS,
             'englishLevels' => CandidateProfile::ENGLISH_LEVELS,
+            'publicUrl' => $user->profile_slug ? route('profile.public', ['slug' => $user->profile_slug]) : null,
+            'avatarUrl' => $user->avatar_path ? Storage::disk(self::MEDIA_DISK)->url($user->avatar_path) : null,
+            'coverUrl' => $user->cover_path ? Storage::disk(self::MEDIA_DISK)->url($user->cover_path) : null,
         ]);
     }
 }

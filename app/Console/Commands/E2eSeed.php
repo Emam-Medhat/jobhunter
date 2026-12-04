@@ -108,6 +108,31 @@ class E2eSeed extends Command
         // Phase F fixture: a real snapshot computed from the fixture jobs (no external calls).
         \App\Services\Market\MarketStats::snapshot();
 
+        // Phase P3 fixtures: one published profile with every section filled, one private profile (test DB only).
+        $cp = $u->candidateProfile;
+        $cp->update([
+            'full_name' => 'E2E Candidate', 'headline' => 'Backend engineer, Laravel and MySQL',
+            'current_city' => 'Mansoura', 'current_country' => 'Egypt', 'years_of_experience' => 4,
+            'portfolio_url' => 'https://example.test/portfolio', 'github_url' => 'https://github.com/example',
+            'linkedin_url' => 'https://linkedin.com/in/example',
+        ]);
+        $cp->experiences()->create(['title' => 'Backend Developer', 'company' => 'Nile Robotics', 'location' => 'Cairo, Egypt',
+            'start_date' => '2023-02-01', 'is_current' => true, 'description' => 'Laravel APIs, MySQL schema work, queue workers.']);
+        $cp->experiences()->create(['title' => 'Junior Developer', 'company' => 'Delta Soft', 'location' => 'Mansoura, Egypt',
+            'start_date' => '2021-06-01', 'end_date' => '2023-01-31', 'is_current' => false]);
+        $cp->educations()->create(['institution' => 'Mansoura University', 'degree' => 'BSc', 'field_of_study' => 'Computer Science', 'start_year' => 2018, 'end_year' => 2022]);
+        $cp->projects()->create(['name' => 'Global Job Hunter', 'url' => 'https://example.test/jobhunter', 'description' => 'Job board with source adapters and match scoring.', 'position' => 0]);
+        $cp->certifications()->create(['name' => 'AWS Cloud Practitioner', 'issuer' => 'Amazon Web Services', 'issued_on' => '2024-05-01']);
+        $cp->skills()->sync(collect(['PHP', 'Laravel', 'MySQL', 'Redis'])->mapWithKeys(fn ($n) => [\App\Models\Skill::findOrCreateByName($n)->id => []])->all());
+        $u->forceFill(['profile_slug' => 'e2e-candidate', 'profile_public' => true,
+            'profile_about' => 'I build backend systems in Laravel. Currently looking for remote work.'])->save();
+
+        $private = User::factory()->create(['email' => 'e2e-private@example.test', 'password' => bcrypt('E2e-fixture-pass-1')]);
+        $private->assignRole('candidate');
+        $private->profile()->create([]);
+        \App\Models\CandidateProfile::factory()->create(['user_id' => $private->id]);
+        $private->forceFill(['profile_slug' => 'e2e-private', 'profile_public' => false])->save();
+
         $this->info('E2E fixtures ready (fake HTTP, test DB).');
 
         return self::SUCCESS;

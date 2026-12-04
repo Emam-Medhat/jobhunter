@@ -39,6 +39,7 @@ class CandidateProfile extends Model
     public function experiences(): HasMany { return $this->hasMany(CandidateExperience::class)->orderByDesc('start_date'); }
     public function educations(): HasMany { return $this->hasMany(CandidateEducation::class); }
     public function certifications(): HasMany { return $this->hasMany(Certification::class); }
+    public function projects(): HasMany { return $this->hasMany(CandidateProject::class)->orderBy('position'); }
 
     public function skills(): BelongsToMany
     {

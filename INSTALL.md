@@ -110,6 +110,7 @@ The 24 approved boards are listed in `docs/COMPANY_LIST.md` (Careem, Tamara, Byb
 ## 7. Run the app
 
 ```bash
+php artisan storage:link   # required once: profile photos and cover images are served from public/storage
 php artisan serve          # http://localhost:8000
 ```
 

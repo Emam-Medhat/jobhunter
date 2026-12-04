@@ -9,7 +9,7 @@
     <div class="pf-layout">
     <aside class="pf-side" aria-label="{{ __('Profile summary') }}">
         <div class="pf-card pf-summary">
-            <span class="pf-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(data_get($form, 'full_name') ?: auth()->user()->name, 0, 1)) }}</span>
+            @if($avatarUrl)<img class="pf-avatar" src="{{ $avatarUrl }}" alt="" style="object-fit:cover">@else<span class="pf-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(data_get($form, 'full_name') ?: auth()->user()->name, 0, 1)) }}</span>@endif
             <strong>{{ data_get($form, 'full_name') ?: auth()->user()->name }}</strong>
             <span class="muted">{{ data_get($form, 'headline') ?: __('No headline yet') }}</span>
             <div class="pf-completion" data-testid="profile-completion">
@@ -22,7 +22,7 @@
                 <div><dt>{{ __('Education') }}</dt><dd>{{ count($educations) }}</dd></div>
                 <div><dt>{{ __('Certifications') }}</dt><dd>{{ count($certifications) }}</dd></div>
             </dl>
-            <p class="muted pf-tip">{{ __('Your profile is private. It is used to score jobs and to fill in eligibility checks, and it is exported with your data on request.') }}</p>
+            <p class="muted pf-tip">{{ __('Your profile is used to score jobs and to fill in eligibility checks. It stays private unless you turn on the public profile further down.') }}</p>
         </div>
     </aside>
     <form wire:submit="save" class="stack pf-main">
@@ -117,6 +117,61 @@
                 <button type="button" class="link" wire:click="removeCertification({{ $i }})">Remove</button></div>
             @endforeach
             <button type="button" class="btn secondary" wire:click="addCertification">Add certification</button>
+        </fieldset>
+        <fieldset class="pf-card" id="public"><legend>Public profile</legend>
+            <p class="muted" style="margin-top:0">{{ __('Off by default. When it is on, anyone with the link can read the sections you filled in. Your email, phone, salary and visa details are never shown.') }}</p>
+            <label class="inline"><input type="checkbox" wire:model.live="public_profile" data-testid="public-toggle"> {{ __('Make my profile public') }}</label>
+            @if($public_profile)
+                <p class="ok" data-testid="public-on">{{ __('Your profile is public at the link below.') }}</p>
+            @else
+                <p class="muted" data-testid="public-off">{{ __('Your profile is private. No public link works right now.') }}</p>
+            @endif
+            <div class="grid">
+                <label>Profile link
+                    <span class="pf-slug"><span>/p/</span><input type="text" wire:model="slug" placeholder="your-name" data-testid="slug-input"></span>
+                    <small class="muted">Lowercase letters, numbers and dashes. Left empty, one is made from your name.</small>
+                </label>
+                <label>About <textarea wire:model="about" rows="4" maxlength="3000"></textarea></label>
+            </div>
+            @if($publicUrl)
+                <div class="pf-public-link"><span class="muted">{{ __('Public link') }}</span><code data-testid="public-url">{{ $publicUrl }}</code></div>
+            @endif
+            @error('slug')<p class="err">{{ $message }}</p>@enderror
+            <div class="pf-media">
+                <figure>
+                    <figcaption>{{ __('Profile photo (JPEG, PNG or WebP, up to 2 MB)') }}</figcaption>
+                    @if($avatar && $avatar->isPreviewable())<img src="{{ $avatar->temporaryUrl() }}" alt="{{ __('New photo preview') }}">
+                    @elseif($avatar)<figcaption>{{ __('Selected file:') }} {{ $avatar->getClientOriginalName() }}</figcaption>
+                    @elseif($avatarUrl)<img src="{{ $avatarUrl }}" alt="{{ __('Current photo') }}" data-testid="avatar-current">@endif
+                    <input type="file" wire:model="avatar" accept="image/jpeg,image/png,image/webp" data-testid="avatar-input">
+                    <div wire:loading wire:target="avatar" class="muted">{{ __('Uploading...') }}</div>
+                    @error('avatar')<p class="err">{{ $message }}</p>@enderror
+                    @if($avatarUrl)<button type="button" class="link" wire:click="removeImage('avatar')">{{ __('Remove photo') }}</button>@endif
+                </figure>
+                <figure class="cover">
+                    <figcaption>{{ __('Cover image (up to 4 MB)') }}</figcaption>
+                    @if($cover && $cover->isPreviewable())<img src="{{ $cover->temporaryUrl() }}" alt="{{ __('New cover preview') }}">
+                    @elseif($cover)<figcaption>{{ __('Selected file:') }} {{ $cover->getClientOriginalName() }}</figcaption>
+                    @elseif($coverUrl)<img src="{{ $coverUrl }}" alt="{{ __('Current cover') }}" data-testid="cover-current">@endif
+                    <input type="file" wire:model="cover" accept="image/jpeg,image/png,image/webp" data-testid="cover-input">
+                    <div wire:loading wire:target="cover" class="muted">{{ __('Uploading...') }}</div>
+                    @error('cover')<p class="err">{{ $message }}</p>@enderror
+                    @if($coverUrl)<button type="button" class="link" wire:click="removeImage('cover')">{{ __('Remove cover') }}</button>@endif
+                </figure>
+            </div>
+            <p class="muted">{{ __('Images are stored on this server for now. A managed media service is not set up yet.') }}</p>
+        </fieldset>
+        <fieldset class="pf-card"><legend>Projects</legend>
+            @foreach($projects as $i => $pr)
+                <div class="repeat" wire:key="proj-{{ $i }}"><div class="grid">
+                    <label>Name <input type="text" wire:model="projects.{{ $i }}.name"></label>
+                    <label>Link <input type="url" wire:model="projects.{{ $i }}.url" placeholder="https://"></label>
+                </div>
+                <label>Description <textarea wire:model="projects.{{ $i }}.description" rows="2"></textarea></label>
+                @error("projects.$i.*")<p class="err">{{ $message }}</p>@enderror
+                <button type="button" class="link" wire:click="removeProject({{ $i }})">Remove</button></div>
+            @endforeach
+            <button type="button" class="btn secondary" wire:click="addProject" data-testid="add-project">Add project</button>
         </fieldset>
         @if($errors->any())<p class="err">Please fix the highlighted fields:</p><ul class="err">@foreach($errors->all() as $m)<li>{{ $m }}</li>@endforeach</ul>@endif
         <div class="pf-actions">

@@ -433,3 +433,52 @@ body.landing-body{background:radial-gradient(90% 60% at 8% -10%,#EFEAFF 0,transp
 .emp .pf-card h2{margin:0 0 .4rem}
 .emp-row-actions{display:flex;align-items:center;gap:.5rem}
 .emp textarea{width:100%}
+
+/* ---------- Phase P3: public profile page ---------- */
+.pp-body{background:var(--bg);min-height:100vh;display:flex;flex-direction:column}
+.pp-nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.85rem clamp(1rem,4vw,2.5rem);border-bottom:1px solid var(--line);background:var(--surface)}
+.pp-nav-actions{display:flex;gap:.6rem;flex-wrap:wrap}
+.pp-main{width:100%;max-width:920px;margin:0 auto;padding:clamp(1rem,3vw,2rem) clamp(.85rem,4vw,2rem);flex:1}
+.pp-owner{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--line);color:var(--accent-ink);border-radius:var(--radius-sm);padding:.6rem .85rem;margin:0 0 1rem;font-size:.9rem}
+.pp-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow);overflow:hidden}
+.pp-cover{height:150px;background:linear-gradient(120deg,var(--accent) 0%,var(--accent-2) 55%,var(--clay) 100%);background-size:cover;background-position:center}
+.pp-head{display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;padding:0 clamp(1rem,3vw,1.6rem)}
+.pp-avatar{width:112px;height:112px;border-radius:26px;border:4px solid var(--surface);object-fit:cover;background:var(--surface-2);flex:none;box-shadow:var(--shadow);margin-top:-56px}
+.pp-avatar-initial{display:grid;place-items:center;font-size:2.4rem;font-weight:800;color:#fff;background:linear-gradient(150deg,var(--accent),var(--accent-2))}
+.pp-identity{min-width:0;padding-bottom:.2rem;width:100%}
+.pp-identity h1{margin:0;font-size:clamp(1.4rem,1.1rem + 1vw,1.9rem)}
+.pp-headline{margin:.15rem 0 0;color:var(--ink-2);font-weight:600}
+.pp-meta{display:flex;gap:.7rem;flex-wrap:wrap;margin:.35rem 0 0;color:var(--muted);font-size:.86rem}
+.pp-meta span+span::before{content:"·";margin-inline-end:.7rem;color:var(--line)}
+.pp-links{display:flex;gap:.45rem;flex-wrap:wrap;margin:.55rem 0 0}
+.pp-links .chip{text-decoration:none}
+.pp-section{padding:1.1rem clamp(1rem,3vw,1.6rem) 0}
+.pp-section:last-of-type{padding-bottom:1.4rem}
+.pp-section h2{margin:0 0 .5rem;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.pp-text{margin:.3rem 0 0;color:var(--ink-2);overflow-wrap:anywhere}
+.pp-timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.85rem}
+.pp-timeline>li{display:flex;flex-direction:column;gap:.1rem;padding-inline-start:.85rem;border-inline-start:2px solid var(--line)}
+.pp-sub{color:var(--ink-2);font-size:.9rem;overflow-wrap:anywhere}
+.pp-when{color:var(--muted);font-size:.8rem}
+.pp-chips{display:flex;gap:.4rem;flex-wrap:wrap;margin:.3rem 0 0}
+.pp-footer{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:1rem clamp(1rem,4vw,2.5rem);border-top:1px solid var(--line);background:var(--surface);font-size:.82rem;color:var(--muted)}
+@media (max-width:640px){
+  .pp-cover{height:110px}
+  .pp-avatar{width:88px;height:88px;border-radius:22px;margin-top:-44px}
+  .pp-avatar-initial{font-size:1.9rem}
+  .pp-meta{font-size:.82rem}
+  .pp-meta span+span::before{content:none}
+  .pp-nav-actions .btn{padding:.5rem .75rem;font-size:.85rem}
+}
+
+/* ---------- Phase P3: profile editor additions ---------- */
+.pf-media{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.pf-media figure{margin:0;display:flex;flex-direction:column;gap:.4rem}
+.pf-media img{width:100%;height:96px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--surface-2)}
+.pf-media .cover img{height:80px}
+.pf-media figcaption{font-size:.78rem;color:var(--muted)}
+.pf-public-link{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--radius-sm);padding:.5rem .65rem;margin:.3rem 0 0}
+.pf-public-link code{font-size:.82rem;overflow-wrap:anywhere;color:var(--accent-ink)}
+.pf-slug{display:flex;align-items:center;gap:.35rem}
+.pf-slug span{color:var(--muted);font-size:.85rem}
+@media (max-width:600px){.pf-media{grid-template-columns:1fr}}

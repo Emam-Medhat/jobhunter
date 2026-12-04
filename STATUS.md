@@ -600,3 +600,23 @@ Phase R remaining: loading skeletons. Then the company/employer platform.
 - Screenshots: /downloads/t1-employer-dash-light.png, t1-employer-dash-dark.png, t1-employer-jobs-light.png, t1-employer-candidates-light.png, t1-employer-mobile.png.
 
 Next per roadmap: LinkedIn-style public profile (P3), then social/connections.
+
+## Phase P3: LinkedIn-style public profile (Dec 4, 2026)
+
+- Migration `2026_12_04_100000_phaseP3_public_profile` (additive only): users +profile_slug (unique, nullable) +profile_public (default false) +profile_about +avatar_path +cover_path, and a new `candidate_projects` table. Experience, education and certification sections reuse the existing candidate_experiences, candidate_educations and certifications tables, so there is one copy of that data, not two.
+- The profile editor at /profile gains a Public profile card (visibility toggle, editable link slug, about text, photo and cover upload) and a Projects section. The toggle updates live so the state is visible before saving.
+- Slugs are generated from the name on first use and kept unique (`sara-ali`, `sara-ali-2`); a user can choose their own (lowercase letters, digits, dashes; 3-60 chars) and the unique rule ignores their own row. A lost race falls back to a random suffix.
+- Public page `/p/{slug}` (no auth, throttle 120/min): cover, avatar, name, headline, location, member-since, links, about, experience, education, projects, certifications, skills, languages. Empty sections are not rendered.
+- Privacy: the page only loads users with profile_public = true, so a private or unknown slug is a plain 404 (not a 403 that would confirm the slug exists). Email, phone, salary, visa status and work authorization never reach the view. Only http/https URLs become links, checked again at render time, so a stored `javascript:` or `data:` value cannot become clickable. All text is escaped; descriptions use nl2br(e(...)). The page is marked noindex, nofollow: the owner opted into sharing a link, not into being indexed. Turning the toggle off kills the link immediately.
+- Audit: a visibility change writes a `profile.visibility_changed` audit row.
+- Tests: PhaseP3PublicProfileTest 14 passed (all in MySQL jobhunter_test): private by default, publish/unpublish, slug uniqueness and validation, XSS escaping, javascript:/data: link refusal, project ordering, cross-user isolation, upload storage and replacement cleanup, non-image and oversized rejection, owner preview notice, noindex, empty-section hiding. Full Pest 386 passed (1975 assertions).
+- Browser E2E: new `e2e/phasep3.e2e.mjs` in the suite, 9 steps passed (editor state, public page for a signed-out visitor with private values absent, private 404, toggle off/on round trip, chosen slug with the old one dead, 390px overflow, dark mode on both pages, no page errors). phasek UX suite re-run green (5 steps) as a CSS regression check.
+- Verified on pixels from the test build: light rgb(246,246,252) / dark rgb(12,12,26), card rgb(255,255,255) / rgb(22,23,43), 0 horizontal overflow at 1440px and 390px. Fixed while checking: the name and headline sat on top of the cover gradient (they now start below it).
+- Screenshots: /downloads/p3-profile-light.png, p3-profile-dark.png, p3-profile-mobile.png, p3-public-light.png, p3-public-dark.png, p3-public-mobile.png, p3-public-slug.png.
+
+Honest limits of this phase:
+- Images are stored on the local `public` disk (`storage/app/public/avatars|covers/{user_id}`), not on a managed media service; there is no CDN and no image resizing. `php artisan storage:link` is required on a new install (added to INSTALL.md). The media storage destination is still an open question for the user.
+- This PHP build has GD without JPEG/WebP support, so server-side thumbnails are not possible yet; uploads are stored as-is with a 2 MB photo / 4 MB cover cap. Nothing breaks, but a large photo is served at full size.
+- No profile view counter, no follower counts, and no contact form on the public page: a number that does not come from a real table is not shown.
+
+Next per roadmap: social/connections (feed, connections vs followers), then OTP.
