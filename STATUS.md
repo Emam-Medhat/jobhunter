@@ -852,3 +852,9 @@ Honest limits:
 - Full Pest 508 passed (2401 assertions).
 - Limit: a query count is not a timing test. It catches N+1 growth, not a slow query, and the numbers were measured on the test database with small fixtures, not on a large catalogue.
 
+## Phase MS2: unread messages badge in the navigation (Dec 4, 2026)
+
+- The Messages item in the sidebar now carries an unread count, the same way Notifications does, using the unread counter the messaging service already had. It reads only messages sent to the user, not his own.
+- Tests: MessagingTest 10 passed (33 assertions) - the badge renders the real count and drops once a thread is opened. Browser check `e2e/messages-badge.e2e.mjs` shows the badge reading 3 and dropping to 1 after opening one thread, with the screenshot taken from that run.
+- Limit: the badge counts across every thread and does not poll, so it updates on the next page load rather than live; there is no per-thread indicator beyond the read state inside the inbox.
+

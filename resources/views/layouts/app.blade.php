@@ -12,6 +12,7 @@
 @php
     $item = fn ($route, $label, $icon, $match = null) => ['route' => $route, 'label' => $label, 'icon' => $icon, 'match' => $match ?? $route];
     $unreadNotifications = auth()->check() ? auth()->user()->unreadNotifications()->count() : 0;
+    $unreadMessages = auth()->check() ? \App\Services\Messaging\Messaging::unreadCount(auth()->user()) : 0;
     $main = [
         $item('dashboard', __('Dashboard'), 'home'), $item('jobs', __('Jobs'), 'briefcase'), $item('feed', __('Feed'), 'merge'), $item('connections', __('Connections'), 'users'), $item('notifications', __('Notifications'), 'bell'), $item('matches', __('Recommended jobs'), 'star'), $item('saved-searches', __('Saved searches'), 'list'),
         $item('applications', __('Applications'), 'merge'), $item('messages', __('Messages'), 'message', 'messages*'), $item('companies', __('Companies'), 'globe', 'companies*'), $item('market', __('Market'), 'list'), $item('employer.dashboard', __('Employer'), 'briefcase', 'employer.*'), $item('cvs', __('My CVs'), 'file', 'cvs*'), $item('profile', __('My profile'), 'user'),
@@ -38,7 +39,7 @@
         <a href="{{ route('dashboard') }}" class="brand"><span class="logo">G</span>{{ config('app.name') }}</a>
         <nav>
             <span class="nav-label">{{ __('Main menu') }}</span>
-            @foreach($main as $i)<a href="{{ route($i['route']) }}" @class(['active' => request()->routeIs($i['match'])]) @if(request()->routeIs($i['match'])) aria-current="page"@endif @if($i['route'] === 'notifications') data-testid="nav-notifications" @endif><x-icon :name="$i['icon']"/>{{ $i['label'] }}@if($i['route'] === 'notifications' && $unreadNotifications > 0)<span class="nav-badge" data-testid="nav-notifications-badge">{{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}</span>@endif</a>@endforeach
+            @foreach($main as $i)<a href="{{ route($i['route']) }}" @class(['active' => request()->routeIs($i['match'])]) @if(request()->routeIs($i['match'])) aria-current="page"@endif @if($i['route'] === 'notifications') data-testid="nav-notifications" @endif><x-icon :name="$i['icon']"/>{{ $i['label'] }}@if($i['route'] === 'notifications' && $unreadNotifications > 0)<span class="nav-badge" data-testid="nav-notifications-badge">{{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}</span>@endif@if($i['route'] === 'messages' && $unreadMessages > 0)<span class="nav-badge" data-testid="nav-messages-badge">{{ $unreadMessages > 99 ? '99+' : $unreadMessages }}</span>@endif</a>@endforeach
             <span class="nav-label">{{ __('Account') }}</span>
             @foreach($account as $i)<a href="{{ route($i['route']) }}" @class(['active' => request()->routeIs($i['match'])]) @if(request()->routeIs($i['match'])) aria-current="page"@endif><x-icon :name="$i['icon']"/>{{ $i['label'] }}</a>@endforeach
             @if(auth()->user()->isStaff())

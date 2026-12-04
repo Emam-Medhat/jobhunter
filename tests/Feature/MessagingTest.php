@@ -133,3 +133,20 @@ it('escapes message bodies', function () {
         ->call('send')
         ->assertDontSee('<script>window.__xss=1</script>', false);
 });
+
+it('shows an unread message badge in the navigation and clears it when the thread is opened', function () {
+    $candidate = makeUser('candidate');
+    $employer = makeUser('candidate', ['name' => 'Employer Fixture']);
+    $company = \App\Models\Company::create(['name' => 'Badge Co', 'normalized_name' => 'badge co', 'owner_user_id' => $employer->id]);
+    $conv = \App\Services\Messaging\Messaging::start($candidate, $employer, $company->id);
+    \App\Services\Messaging\Messaging::send($conv, $employer, 'Hello from the employer');
+
+    $this->actingAs($candidate)->get('/dashboard')->assertOk()
+        ->assertSee('data-testid="nav-messages-badge"', false)
+        ->assertSee('nav-messages-badge">1<', false);
+
+    $this->actingAs($candidate)->get('/messages?c='.$conv->id)->assertOk();
+
+    $this->actingAs($candidate)->get('/dashboard')->assertOk()
+        ->assertDontSee('data-testid="nav-messages-badge"', false);
+});
