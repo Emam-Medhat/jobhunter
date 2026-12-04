@@ -6,11 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Source extends Model
 {
-    protected $fillable = ['key', 'name', 'status', 'enabled', 'poll_interval_minutes', 'min_request_gap_seconds', 'attribution_text', 'terms_url', 'max_requests_per_day', 'limit_basis', 'limit_note', 'credentials_status'];
+    protected $fillable = ['key', 'name', 'status', 'enabled', 'public_visible', 'poll_interval_minutes', 'min_request_gap_seconds', 'attribution_text', 'terms_url', 'max_requests_per_day', 'limit_basis', 'limit_note', 'credentials_status'];
 
     protected function casts(): array
     {
-        return ['enabled' => 'boolean', 'last_success_at' => 'datetime', 'last_attempt_at' => 'datetime', 'retry_after_until' => 'datetime'];
+        return ['enabled' => 'boolean', 'public_visible' => 'boolean', 'last_success_at' => 'datetime', 'last_attempt_at' => 'datetime', 'retry_after_until' => 'datetime'];
     }
 
     public function careerPages(): \Illuminate\Database\Eloquent\Relations\HasMany { return $this->hasMany(CompanyCareerPage::class); }

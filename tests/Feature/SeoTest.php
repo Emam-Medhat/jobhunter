@@ -33,3 +33,15 @@ it('points robots.txt at the sitemap', function () {
     expect($robots)->toContain('/sitemap.xml');
     expect($robots)->toContain('Disallow: /admin');
 });
+
+it('keeps every source private by default with a per-source switch', function () {
+    $this->seed(\Database\Seeders\SourceSeeder::class);
+
+    expect(\App\Models\Source::where('public_visible', true)->count())->toBe(0);
+
+    $s = \App\Models\Source::where('key', 'greenhouse')->first();
+    $s->forceFill(['public_visible' => true])->save();
+
+    expect($s->fresh()->public_visible)->toBeTrue();
+    expect(\App\Models\Source::where('public_visible', true)->count())->toBe(1);
+});
