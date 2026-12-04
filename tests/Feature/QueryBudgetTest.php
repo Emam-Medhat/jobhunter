@@ -78,5 +78,5 @@ it('keeps the candidate dashboard inside a query budget', function () {
     $n = countQueries(fn () => $this->actingAs($me)->get('/dashboard')->assertOk());
     fwrite(STDERR, "\ndashboard queries: {$n}\n");
 
-    expect($n)->toBeLessThanOrEqual(24);
+    expect($n)->toBeLessThanOrEqual(25);   // 24 + one exists() for the employer nav link
 });

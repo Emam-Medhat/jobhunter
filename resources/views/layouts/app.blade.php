@@ -21,13 +21,17 @@
     $unreadMessages = auth()->check() ? \App\Services\Messaging\Messaging::unreadCount(auth()->user()) : 0;
     $main = [
         $item('dashboard', __('Dashboard'), 'home'), $item('jobs', __('Jobs'), 'briefcase'), $item('feed', __('Feed'), 'merge'), $item('connections', __('Connections'), 'users'), $item('notifications', __('Notifications'), 'bell'), $item('matches', __('Recommended jobs'), 'star'), $item('saved-searches', __('Saved searches'), 'list'),
-        $item('applications', __('Applications'), 'merge'), $item('messages', __('Messages'), 'message', 'messages*'), $item('companies', __('Companies'), 'globe', 'companies*'), $item('market', __('Market'), 'list'), $item('employer.dashboard', __('Employer'), 'briefcase', 'employer.*'), $item('cvs', __('My CVs'), 'file', 'cvs*'), $item('profile', __('My profile'), 'user'),
+        $item('applications', __('Applications'), 'merge'), $item('messages', __('Messages'), 'message', 'messages*'), $item('companies', __('Companies'), 'globe', 'companies*'), $item('market', __('Market'), 'list'), $item('cvs', __('My CVs'), 'file', 'cvs*'), $item('profile', __('My profile'), 'user'),
     ];
+    // Employer tools are for accounts that run a company (or staff); a plain candidate account does not see them.
+    if (auth()->check() && (auth()->user()->isStaff() || \App\Models\Company::where('owner_user_id', auth()->id())->orWhereIn('id', \App\Models\EmployerMember::select('company_id')->where('user_id', auth()->id()))->exists())) {
+        array_splice($main, 11, 0, [$item('employer.dashboard', __('Employer'), 'briefcase', 'employer.*')]);
+    }
     $account = [$item('settings.security', __('Security'), 'lock'), $item('settings.notifications', __('Notification settings'), 'sliders'), $item('my-plan', __('My plan'), 'star'), $item('settings.privacy', __('Privacy & data'), 'shield'), $item('settings.appearance', __('Appearance'), 'sliders'), $item('settings.api', __('API tokens'), 'key')];
     $admin = [
         $item('admin.overview', __('Overview'), 'grid'), $item('admin.analytics', __('Analytics'), 'grid'), $item('admin.users', __('Users'), 'users'), $item('admin.sources', __('Sources'), 'globe'),
         $item('admin.credentials', __('Credentials'), 'key'), $item('admin.settings', __('System settings'), 'sliders'),
-        $item('admin.merges', __('Merged jobs'), 'merge'), $item('admin.job-intelligence', __('Job intelligence'), 'grid'), $item('admin.ai-usage', __('AI usage'), 'sliders'), $item('admin.company-reviews', __('Company reviews'), 'globe'), $item('admin.verifications', __('Verification requests'), 'check'), $item('admin.audit', __('Audit logs'), 'list'),
+        $item('admin.merges', __('Merged jobs'), 'merge'), $item('admin.job-intelligence', __('Job intelligence'), 'grid'), $item('admin.ai-usage', __('AI usage'), 'sliders'), $item('admin.company-reviews', __('Company reviews'), 'globe'), $item('admin.verifications', __('Verification requests'), 'check'), $item('admin.audit', __('Audit logs'), 'list'), $item('admin.moderation', __('Moderation'), 'shield'),
         $item('admin.health', __('System health'), 'grid'), $item('admin.queue', __('Queue'), 'list'), $item('admin.scheduler', __('Scheduler'), 'list'),
         $item('admin.failed-jobs', __('Failed jobs'), 'list'), $item('admin.source-health', __('Source health'), 'globe'), $item('admin.usage', __('Usage'), 'grid'),
         $item('admin.plans', __('Plans'), 'list'), $item('admin.invoices', __('Invoices'), 'list'),
@@ -61,6 +65,7 @@
                 <span><strong>{{ __($sidebarPlan->name) }}</strong><small>{{ __('See plans and upgrade') }}</small></span>
             </a>
         @endif
+            <a href="{{ route('settings.security') }}" @class(['settings-link', 'active' => request()->routeIs('settings.*', 'my-plan')]) data-testid="sidebar-settings"><x-icon name="sliders"/>{{ __('Settings') }}</a>
             <span class="lang-switch" data-testid="lang-switch">
                 @foreach(['en' => 'EN', 'ar' => 'ع'] as $code => $label)
                     <form method="POST" action="{{ route('language.switch', $code) }}">@csrf<button type="submit" @class(['active' => app()->getLocale() === $code]) data-testid="lang-{{ $code }}" @if(app()->getLocale() === $code) aria-current="true"@endif>{{ $label }}</button></form>

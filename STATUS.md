@@ -1349,3 +1349,8 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - Fixed: job-type filter listed raw source strings as many "Unknown" options (only canonical values are offered now); HTML entities printed literally inside translated strings (KB ·, Review & correct, arrows, Brønnøysund, notification title quote, Gulf & Egypt); four stalled-notice blocks printed raw `{ __(...) }` code.
 - Guard test: WalkthroughRegressionTest (2 tests). Suite: 741 passed.
 - Not done: see the walkthrough report (missing flows listed for the user, no product decisions made).
+
+## WALK2: nav and small fixes from the walkthrough
+- Employer link only for staff and accounts that own or belong to a company. Settings pinned in the sidebar footer (visible at 390). Moderation added to the admin nav. CV list and review dates use Dates::format. /cvs shows the stalled notice for a stuck "Processing". Admin lists keep their ISO dates on purpose (tests pin them).
+- Dashboard query budget 24 to 25 (one exists() for the employer link). Suite: 741 passed.
+- Open: nobody can reach "create a company" now unless they already have one (employer entry point needs a decision). Dates are shown in UTC app-wide (config app.timezone); a display zone needs a decision.
