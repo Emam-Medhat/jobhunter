@@ -9,12 +9,24 @@ class Dates
 {
     private const AR_MONTHS = [1 => 'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
+    /** A valid IANA zone name, or null. Anything not in PHP's own list is dropped. */
+    public static function validZone(?string $zone): ?string
+    {
+        return $zone !== null && $zone !== '' && in_array($zone, \DateTimeZone::listIdentifiers(), true) ? $zone : null;
+    }
+
+    /** The signed-in person's chosen zone, else the app zone. The fallback is visible on the Appearance page. */
+    public static function zone(): string
+    {
+        return self::validZone(auth()->user()?->timezone) ?? config('app.timezone');
+    }
+
     public static function format(?CarbonInterface $at, bool $withTime = true): string
     {
         if (! $at) {
             return '';
         }
-        $at = $at->copy()->timezone(config('app.timezone'));
+        $at = $at->copy()->timezone(self::zone());
         $month = (int) $at->format('n');
 
         if (app()->getLocale() === 'ar') {

@@ -103,7 +103,8 @@ it('keeps dates and the place isolated left-to-right inside Arabic sentences on 
     $t->forceFill(['last_login_at' => '2026-12-03 18:20:00'])->save();
     $staff->forceFill(['locale' => 'ar'])->save();
     $html = $this->actingAs($staff)->get(route('admin.user', $t))->assertOk()->getContent();
-    expect($html)->toContain('<bdi dir="ltr">2026-12-03 18:20</bdi>')->toContain('<bdi dir="ltr">'.$t->created_at->format('Y-m-d').'</bdi>');
+    app()->setLocale('ar');
+    expect($html)->toContain('<bdi dir="ltr">'.\App\Support\Dates::format(\Illuminate\Support\Carbon::parse('2026-12-03 18:20:00', 'UTC')).'</bdi>')->toContain('<bdi dir="ltr">'.$t->created_at->format('Y-m-d').'</bdi>');
 });
 
 it('tells the candidate which sections were opened and why, never who opened them', function () {

@@ -12,7 +12,7 @@
         @forelse($pending as $r)
             <article class="repeat u-block" wire:key="verification-{{ $r->id }}" data-testid="verification-row-{{ $r->id }}">
                 <strong>{{ $r->company?->name ?? __('Unknown company') }}</strong>
-                <span class="muted">{{ $r->requester?->name }} &middot; {{ $r->created_at?->format('Y-m-d H:i') }}</span>
+                <span class="muted">{{ $r->requester?->name }} &middot; {{ \App\Support\Dates::format($r->created_at) }}</span>
                 @if($r->message)<p>{{ $r->message }}</p>@endif
                 <div class="row-gap-sm">
                     <button type="button" class="btn" wire:click="approve({{ $r->id }})" data-testid="approve-{{ $r->id }}">{{ __('Approve') }}</button>

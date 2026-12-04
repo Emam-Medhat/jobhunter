@@ -20,6 +20,8 @@ class Register extends Component
     public string $email = '';
     public string $password = '';
     public string $password_confirmation = '';
+    /** Browser-reported zone: a hint only, checked against PHP's list and dropped if unknown. */
+    public string $timezone = '';
 
     public function register()
     {
@@ -38,6 +40,7 @@ class Register extends Component
 
         $user = DB::transaction(function () use ($data) {
             $user = User::create($data);
+            $user->forceFill(['timezone' => \App\Support\Dates::validZone($this->timezone)])->save();
             $user->assignRole(User::ROLE_CANDIDATE);
             $user->profile()->create([]);
             CandidateProfile::create(['user_id' => $user->id, 'full_name' => $data['name'], 'email' => $data['email']]);

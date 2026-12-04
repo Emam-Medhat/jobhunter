@@ -8,3 +8,6 @@ One line per string: key | Arabic | where it appears. Add new lines here in the 
 - Invalid code. | الرمز غير صحيح. | 2FA setup
 - Two-factor authentication is off. | المصادقة الثنائية متوقفة. | Security
 - Password changed. | تم تغيير كلمة المرور. | Security
+- Time zone | المنطقة الزمنية | Appearance settings
+- Not set: using the site zone (:zone) | غير محددة: تُستخدم منطقة الموقع (:zone) | Appearance settings
+- Times are stored in UTC and shown in this zone. Now: :now | تُحفظ الأوقات بتوقيت UTC وتُعرض في هذه المنطقة. الآن: :now | Appearance settings

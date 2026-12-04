@@ -49,7 +49,7 @@
                         @endif
                     </td>
                     <td>{{ number_format($u->applications_count) }}</td>
-                    <td class="muted">{{ $u->last_login_at?->format('Y-m-d H:i') ?? __('Never') }}</td>
+                    <td class="muted">{{ \App\Support\Dates::format($u->last_login_at) ?: __('Never') }}</td>
                     <td>
                         @can('manage', $u)
                             @if($u->id === auth()->id())

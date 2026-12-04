@@ -16,7 +16,7 @@
         <p data-testid="user-email">{{ $unlocked ? $user->email : \App\Services\Admin\StaffDataAccess::maskEmail($user->email) }}</p>
         <p class="muted">
             {!! __('Joined :date', ['date' => new \Illuminate\Support\HtmlString('<bdi dir="ltr">'.e($user->created_at?->format('Y-m-d')).'</bdi>')]) !!} &middot;
-            {!! __('Last login: :when', ['when' => new \Illuminate\Support\HtmlString($user->last_login_at ? '<bdi dir="ltr">'.e($user->last_login_at->format('Y-m-d H:i')).'</bdi>' : e(__('never')))]) !!}
+            {!! __('Last login: :when', ['when' => new \Illuminate\Support\HtmlString($user->last_login_at ? '<bdi dir="ltr">'.e(\App\Support\Dates::format($user->last_login_at)).'</bdi>' : e(__('never')))]) !!}
         </p>
         @if($unlocked)
         @if($user->candidateProfile)
@@ -62,7 +62,7 @@
         @if($user->isSuspended())
             <p data-testid="suspension-reason">{{ $user->suspended_reason }}</p>
             <p class="muted">
-                {{ __('Suspended :when', ['when' => $user->suspended_at?->format('Y-m-d H:i')]) }}
+                {{ __('Suspended :when', ['when' => \App\Support\Dates::format($user->suspended_at)]) }}
                 @if($user->suspendedBy) &middot; {{ __('by :name', ['name' => $user->suspendedBy->name]) }}@endif
             </p>
             @can('manage', $user)
@@ -120,7 +120,7 @@
         @forelse($decisions as $d)
             <p wire:key="decision-{{ $d->id }}">
                 <strong>{{ match ($d->action) { 'admin.user_suspended' => __('Suspended'), 'admin.user_reinstated' => __('Reinstated'), 'admin.role_changed' => __('Role changed'), 'admin.user_data_viewed' => __('Personal data viewed'), default => $d->action } }}</strong>
-                <span class="muted"><bdi dir="ltr">{{ $d->created_at?->format('Y-m-d H:i') }}</bdi></span>
+                <span class="muted"><bdi dir="ltr">{{ \App\Support\Dates::format($d->created_at) }}</bdi></span>
                 @if($d->actor) <span class="muted">{{ __('by :name', ['name' => $d->actor->name]) }}</span>@endif
                 @if(! empty($d->metadata['reason'])) &ldquo;<bdi>{{ $d->metadata['reason'] }}</bdi>&rdquo;@endif
                 @if(! empty($d->metadata['ticket'])) <span class="muted" data-testid="decision-ticket">{{ __('Ticket:') }} <bdi dir="ltr">{{ $d->metadata['ticket'] }}</bdi></span>@endif

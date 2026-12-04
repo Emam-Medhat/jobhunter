@@ -107,7 +107,7 @@ it('shows a real detail page: roles, applications, posts and last login', functi
     Post::create(['user_id' => $target->id, 'body' => 'Looking for a Laravel role in Cairo.', 'visibility' => Post::PUBLIC]);
 
     $this->actingAs($admin)->get(route('admin.user', $target))->assertOk()
-        ->assertSee('Dina Saleh')->assertSee('2026-12-03 18:20')->assertSeeHtml('data-testid="user-status-active"')
+        ->assertSee('Dina Saleh')->assertSee('3 Dec 2026, 6:20 PM')->assertSeeHtml('data-testid="user-status-active"')
         ->assertDontSee('dina@example.test')->assertDontSee('Backend Engineer');   // personal data is behind a logged reason (StaffDataAccessTest)
 
     Livewire::actingAs($admin)->test(UserDetail::class, ['user' => $target])

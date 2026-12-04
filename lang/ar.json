@@ -1559,5 +1559,8 @@
   "Wrong password.": "كلمة المرور غير صحيحة.",
   "Two-factor authentication is off.": "المصادقة الثنائية متوقفة.",
   "Password changed.": "تم تغيير كلمة المرور.",
-  "Hire on this site": "التوظيف عبر الموقع"
+  "Hire on this site": "التوظيف عبر الموقع",
+  "Time zone": "المنطقة الزمنية",
+  "Not set: using the site zone (:zone)": "غير محددة: تُستخدم منطقة الموقع (:zone)",
+  "Times are stored in UTC and shown in this zone. Now: :now": "تُحفظ الأوقات بتوقيت UTC وتُعرض في هذه المنطقة. الآن: :now"
 }

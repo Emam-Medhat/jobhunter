@@ -1366,3 +1366,9 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 ## NORM1: job types
 - Arbeitnow now goes through Normalizer::employmentType (it stored raw strings). Normalizer learns vollzeit, teilzeit, befristet (fixed term = contract), freiberuf, praktik. Permanent, unbefristet, CDI, Mid, Experienced, Student, Stage stay NULL/unmapped on purpose (contract length or seniority, not a type).
 - Backfill command jobs:normalize-employment-type (dry-run flag). Run once on the dev DB: 129 rows changed, 115 left raw. Active jobs now: 974 canonical, 115 raw, 2895 NULL. The NULLs are a source limit (Greenhouse, RemoteOK and USAJobs give no type).
+
+## TZ1: per-user display zone
+- Additive migration users.timezone (nullable). NULL = not chosen: the app zone (UTC) is used and Appearance says so. Stored times stay UTC.
+- Registration sends the browser zone as a hint; it is checked against DateTimeZone::listIdentifiers() and dropped if unknown. Appearance has a zone select (validated). Dates::format renders in the signed-in user's zone, so the admin lists show the admin's own zone. Tests that pinned ISO updated.
+- Not set for existing accounts: they stay NULL until they choose. Nothing is guessed per render.
+- Suite: 747 passed.
