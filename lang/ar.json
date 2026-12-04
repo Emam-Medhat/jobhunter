@@ -1579,5 +1579,7 @@
   "Your verification request for :company was approved. The verified badge now shows on your company page.": "تمت الموافقة على طلب التوثيق الخاص بـ :company. تظهر شارة التوثيق الآن على صفحة شركتك.",
   "Your verification request for :company was not approved. You can ask again from your company profile.": "لم تتم الموافقة على طلب التوثيق الخاص بـ :company. يمكنك تقديم الطلب مرة أخرى من ملف شركتك.",
   "Note from the reviewer: :note": "ملاحظة من المراجع: :note",
-  "Open company profile": "افتح ملف الشركة"
+  "Open company profile": "افتح ملف الشركة",
+  "If you mark this as applied, the employer will see that you marked it, with your name and public profile.": "إذا حددت هذه الوظيفة كمقدَّم عليها، سيرى صاحب العمل أنك حددتها، مع اسمك وملفك العام.",
+  "If you mark this as applied, the employer will see that you marked it, as a candidate number only. Your profile is private.": "إذا حددت هذه الوظيفة كمقدَّم عليها، سيرى صاحب العمل أنك حددتها، كرقم مرشح فقط. ملفك خاص."
 }

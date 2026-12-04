@@ -115,3 +115,20 @@ it('describes what marking as applied does on the My applications header', funct
         ->assertSee('self-reported applicant')
         ->assertDontSee('nothing is sent to employers');
 });
+
+it('shows the audience line before the click, on the job page and the list, for public and private candidates, and only on employer-posted jobs', function () {
+    $owner = User::factory()->create();
+    $mine = pipeJob(null, $owner);
+    $plain = pipeJob();
+    $priv = User::factory()->create(['profile_public' => false]);
+    $pub = User::factory()->create(['profile_public' => true, 'profile_slug' => 'aud-ola']);
+
+    foreach ([[$priv, 'as a candidate number only'], [$pub, 'with your name and public profile']] as [$user, $line]) {
+        Livewire::actingAs($user)->test(JobDetail::class, ['job' => $mine])->assertSee($line)->assertSeeHtml('data-testid="applied-audience"');
+        Livewire::actingAs($user)->test(JobsList::class)->assertSee($line);
+        Livewire::actingAs($user)->test(JobDetail::class, ['job' => $plain])->assertDontSeeHtml('data-testid="applied-audience"');
+    }
+
+    // once marked, the line is gone (the choice was made)
+    Livewire::actingAs($pub)->test(JobDetail::class, ['job' => $mine])->call('toggle', 'applied')->assertDontSeeHtml('data-testid="applied-audience"');
+});

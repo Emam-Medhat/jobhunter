@@ -118,6 +118,7 @@
                 <button type="button" wire:click="toggle({{ $job->id }}, 'favorite')" data-action="favorite" aria-pressed="{{ $st?->favorite ? 'true' : 'false' }}">{{ $st?->favorite ? __('Favorited') : __('Favorite') }}</button>
                 <button type="button" wire:click="toggle({{ $job->id }}, 'applied')" data-action="applied" aria-pressed="{{ $st?->applied_at ? 'true' : 'false' }}">{{ $st?->applied_at ? __('Applied (undo)') : __('Mark as applied') }}</button>
             </p>
+            <x-applied-audience :job="$job" :applied="(bool) $st?->applied_at" />
         </article>
     @empty
         <p class="muted">No active jobs match.</p>

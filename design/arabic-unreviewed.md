@@ -31,3 +31,5 @@ One line per string: key | Arabic | where it appears. Add new lines here in the 
 - Your verification request for :company was not approved. You can ask again from your company profile. | لم تتم الموافقة على طلب التوثيق الخاص بـ :company. يمكنك تقديم الطلب مرة أخرى من ملف شركتك. | In-app notification when an admin decides a verification request
 - Note from the reviewer: :note | ملاحظة من المراجع: :note | In-app notification when an admin decides a verification request
 - Open company profile | افتح ملف الشركة | In-app notification when an admin decides a verification request
+- If you mark this as applied, the employer will see that you marked it, with your name and public profile. | إذا حددت هذه الوظيفة كمقدَّم عليها، سيرى صاحب العمل أنك حددتها، مع اسمك وملفك العام. | Audience line shown before Mark as applied on employer-posted jobs (job page and list)
+- If you mark this as applied, the employer will see that you marked it, as a candidate number only. Your profile is private. | إذا حددت هذه الوظيفة كمقدَّم عليها، سيرى صاحب العمل أنك حددتها، كرقم مرشح فقط. ملفك خاص. | Audience line shown before Mark as applied on employer-posted jobs (job page and list)
