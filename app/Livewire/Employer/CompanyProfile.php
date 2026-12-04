@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Employer;
 
+use App\Models\EmployerVerification;
+use App\Services\AuditLogger;
 use App\Services\Employer\EmployerAccess;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -30,6 +32,8 @@ class CompanyProfile extends Component
     public string $post_body = '';
     public array $post_media = [];
     public ?string $postMessage = null;
+    public string $verificationMessage = '';
+    public ?string $verificationNote = null;
 
     private function company()
     {
@@ -156,6 +160,36 @@ class CompanyProfile extends Component
         $this->postMessage = __('Post deleted.');
     }
 
+    /** Phase EV1: ask an admin to verify this company. One open request at a time. */
+    public function requestVerification(): void
+    {
+        $company = $this->company();
+
+        if ($company->isVerified()) {
+            $this->verificationNote = __('This company is already verified.');
+
+            return;
+        }
+        if (EmployerVerification::openFor($company->id)) {
+            $this->verificationNote = __('A request is already waiting for review.');
+
+            return;
+        }
+
+        $this->validate(['verificationMessage' => 'nullable|string|max:1000']);
+
+        EmployerVerification::create([
+            'company_id' => $company->id,
+            'requested_by' => Auth::id(),
+            'status' => EmployerVerification::PENDING,
+            'message' => $this->verificationMessage !== '' ? $this->verificationMessage : null,
+        ]);
+        AuditLogger::log('employer.verification_requested', $company);
+
+        $this->reset('verificationMessage');
+        $this->verificationNote = __('Request sent. An admin reviews it before the badge appears.');
+    }
+
     public function render()
     {
         $company = EmployerAccess::companyFor(Auth::user());
@@ -164,6 +198,7 @@ class CompanyProfile extends Component
             'company' => $company,
             'logoUrl' => $company?->logo_path ? Storage::disk('public')->url($company->logo_path) : null,
             'coverUrl' => $company?->cover_path ? Storage::disk('public')->url($company->cover_path) : null,
+            'verification' => $company ? EmployerVerification::where('company_id', $company->id)->latest()->first() : null,
             'companyPosts' => $company
                 ? \App\Models\Post::companyPosts()->where('company_id', $company->id)->with('media')->latest()->limit(10)->get()
                 : collect(),

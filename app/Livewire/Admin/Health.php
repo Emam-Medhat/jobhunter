@@ -33,6 +33,11 @@ class Health extends Component
                 'queue' => ['ok' => $reserved === 0 || $pending >= 0, 'detail' => config('queue.default')." driver · {$pending} pending, {$reserved} reserved, {$failed} failed"],
                 'scheduler' => ['ok' => $lastRun !== null, 'detail' => $lastRun ? "last recorded run {$lastRun->finished_at?->diffForHumans()} ({$lastRun->command}: {$lastRun->status})" : 'no recorded runs yet; cron must call schedule:run'],
                 'storage' => ['ok' => $free !== false && $free > 100 * 1024 * 1024, 'detail' => $free === false ? 'unknown' : round($free / 1024 / 1024 / 1024, 2).' GB free on the storage disk'],
+                // Email alerts (saved searches, digests, interview reminders) are only delivered once SMTP is set.
+                'mail' => ['ok' => ! in_array(config('mail.default'), ['log', 'array'], true),
+                    'detail' => in_array(config('mail.default'), ['log', 'array'], true)
+                        ? 'mailer is '.config('mail.default').' - email notifications are written to the log, not delivered; set MAIL_* to send them'
+                        : 'mailer is '.config('mail.default')],
             ],
             'env' => [
                 'php' => PHP_VERSION, 'laravel' => app()->version(),

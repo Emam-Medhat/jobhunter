@@ -39,6 +39,28 @@
         <label>{{ __('Specialties (comma separated)') }} <input type="text" wire:model="specialties_text" placeholder="{{ __('Payments, Logistics, Cloud') }}" data-testid="specialties-input"></label>
         <button class="btn" type="submit">{{ __('Save company profile') }}</button>
     </form>
+    <section class="card" data-testid="employer-verification" style="margin-top:16px">
+        <h2>{{ __('Verification') }}</h2>
+        @if($company?->isVerified())
+            <p data-testid="verification-verified"><span class="badge ok"><x-icon name="check"/>{{ __('Verified') }}</span>
+                <span class="muted">{{ __('Approved by an admin on :date.', ['date' => $company->verified_at?->format('Y-m-d')]) }}</span></p>
+        @elseif($verification && $verification->status === 'pending')
+            <p class="muted" data-testid="verification-pending">{{ __('Your request is waiting for an admin to review it.') }}</p>
+            @if($verification->message)<p class="muted">&ldquo;{{ $verification->message }}&rdquo;</p>@endif
+        @else
+            @if($verification && $verification->status === 'rejected')
+                <p class="muted" data-testid="verification-rejected">{{ __('Your last request was not approved.') }} @if($verification->admin_note){{ $verification->admin_note }}@endif</p>
+            @endif
+            <p class="muted">{{ __('Ask an admin to verify this company. The badge appears on your company page once a request is approved.') }}</p>
+            <label>{{ __('Anything the reviewer should know? (optional)') }}
+                <textarea rows="3" maxlength="1000" wire:model="verificationMessage" data-testid="verification-message"></textarea>
+            </label>
+            @error('verificationMessage')<p class="err">{{ $message }}</p>@enderror
+            <button type="button" class="btn secondary" wire:click="requestVerification" data-testid="request-verification">{{ __('Request verification') }}</button>
+        @endif
+        @if($verificationNote)<p role="status" class="notice" data-testid="verification-note">{{ $verificationNote }}</p>@endif
+    </section>
+
     <section class="card" data-testid="employer-posts" style="margin-top:16px">
         <h2>{{ __('Posts') }}</h2>
         @if($postMessage)<p role="status" class="notice" data-testid="employer-post-message">{{ $postMessage }}</p>@endif

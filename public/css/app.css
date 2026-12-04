@@ -42,7 +42,7 @@ p{margin:.45rem 0}ul{margin:.3rem 0;padding-left:1.1rem}
 .brand{display:flex;align-items:center;gap:.65rem;color:#fff;font-weight:700;font-size:1.03rem;text-decoration:none;letter-spacing:-.01em}.brand:hover{text-decoration:none}
 .logo{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(150deg,#8C74FF,#5B36E0);color:#fff;font-weight:800;box-shadow:0 6px 16px rgba(108,76,241,.35)}
 .sidebar .brand{padding:.2rem .45rem .8rem}
-.sidebar nav{display:flex;flex-direction:column;gap:2px;flex:1}
+.sidebar nav{display:flex;flex-direction:column;gap:2px;flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
 .sidebar nav a{display:flex;align-items:center;gap:.7rem;color:var(--side-ink);text-decoration:none;padding:.58rem .75rem;border-radius:var(--radius-sm);font-weight:500;font-size:.92rem;transition:background var(--fast) var(--ease),color var(--fast) var(--ease),transform var(--fast) var(--ease)}
 .sidebar nav a:hover{background:var(--side-2);color:#fff;text-decoration:none}
 .sidebar nav a.active{background:linear-gradient(120deg,#7A5BFF,#5B36E0);color:#fff;box-shadow:0 8px 20px rgba(108,76,241,.42)}

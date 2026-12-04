@@ -27,7 +27,7 @@
     $admin = [
         $item('admin.overview', __('Overview'), 'grid'), $item('admin.analytics', __('Analytics'), 'grid'), $item('admin.users', __('Users'), 'users'), $item('admin.sources', __('Sources'), 'globe'),
         $item('admin.credentials', __('Credentials'), 'key'), $item('admin.settings', __('System settings'), 'sliders'),
-        $item('admin.merges', __('Merged jobs'), 'merge'), $item('admin.job-intelligence', __('Job intelligence'), 'grid'), $item('admin.ai-usage', __('AI usage'), 'sliders'), $item('admin.company-reviews', __('Company reviews'), 'globe'), $item('admin.audit', __('Audit logs'), 'list'),
+        $item('admin.merges', __('Merged jobs'), 'merge'), $item('admin.job-intelligence', __('Job intelligence'), 'grid'), $item('admin.ai-usage', __('AI usage'), 'sliders'), $item('admin.company-reviews', __('Company reviews'), 'globe'), $item('admin.verifications', __('Verification requests'), 'check'), $item('admin.audit', __('Audit logs'), 'list'),
         $item('admin.health', __('System health'), 'grid'), $item('admin.queue', __('Queue'), 'list'), $item('admin.scheduler', __('Scheduler'), 'list'),
         $item('admin.failed-jobs', __('Failed jobs'), 'list'), $item('admin.source-health', __('Source health'), 'globe'), $item('admin.usage', __('Usage'), 'grid'),
         $item('admin.plans', __('Plans'), 'list'), $item('admin.invoices', __('Invoices'), 'list'),
