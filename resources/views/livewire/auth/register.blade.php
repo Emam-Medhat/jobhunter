@@ -1,7 +1,7 @@
 <div>
     <h1>{{ __('Create your account') }}</h1>
     <form wire:submit="register">
-        <span x-data x-init="try { $wire.set('timezone', Intl.DateTimeFormat().resolvedOptions().timeZone, false) } catch (e) {}" hidden></span>
+        <span x-data x-init="$wire.set('timezone', (window.Intl && Intl.DateTimeFormat().resolvedOptions().timeZone) || '', false)" hidden></span>
         <label>{{ __('Name') }} <input type="text" wire:model="name" autocomplete="name" required></label>
         @error('name')<p class="err">{{ $message }}</p>@enderror
         <label>{{ __('Email') }} <input type="email" wire:model="email" autocomplete="email" required></label>
