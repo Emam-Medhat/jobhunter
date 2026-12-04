@@ -110,3 +110,20 @@ it('labels the employer sidebar link by what is inside once the account has a co
     \App\Models\Company::create(['name' => 'LabelCo', 'normalized_name' => 'labelco', 'owner_user_id' => $u->id]);
     $this->actingAs($u)->get('/dashboard')->assertDontSee('Hire on this site')->assertSee('Your postings');
 });
+
+it('does not let a third party open or mark read another pair\'s conversation through the open action', function () {
+    app(\Database\Seeders\RolesAndPermissionsSeeder::class)->run();
+    [$a, $b, $x] = [\App\Models\User::factory()->create(['email_verified_at' => now()]), \App\Models\User::factory()->create(['email_verified_at' => now()]), \App\Models\User::factory()->create(['email_verified_at' => now()])];
+    foreach ([$a, $b, $x] as $u) { $u->assignRole(\App\Models\User::ROLE_CANDIDATE); }
+    $conv = \App\Models\Conversation::create(['candidate_id' => $a->id, 'employer_id' => $b->id, 'last_message_at' => now()]);
+    $msg = \App\Models\Message::create(['conversation_id' => $conv->id, 'sender_id' => $a->id, 'body' => 'private words']);
+
+    $t = Livewire\Livewire::actingAs($x)->test(App\Livewire\Messaging\Inbox::class)->call('open', $conv->id);
+    $t->assertNotFound();
+    expect($t->get('conversation'))->not->toBe($conv->id);
+    $t->assertDontSee('private words');
+    expect($msg->fresh()->read_at ?? null)->toBeNull();
+
+    // a missing id answers the same way as an existing foreign one
+    Livewire\Livewire::actingAs($x)->test(App\Livewire\Messaging\Inbox::class)->call('open', 987654)->assertNotFound();
+});

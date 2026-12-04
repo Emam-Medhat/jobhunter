@@ -1390,3 +1390,9 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - Sidebar link reads "Your postings" once the account has a company; "Hire on this site" stays for accounts without one.
 - Cost: one extra query per page for that label (EmployerAccess::hasCompany). Dashboard query budget moved 24 -> 25 for it.
 - Full suite: 753 passed, 5077 assertions.
+
+## MSG1 - messaging walk fixes
+- Inbox cards are left-aligned like the thread (the global button rule centred them).
+- Test: a third party calling `open()` with another pair's conversation id, or a missing id, gets 404, sees nothing and marks nothing read.
+- Full suite: 754 passed, 5082 assertions.
+- Not done: report-message flow and admin moderation walk; company pages walk; realistic seed names.
