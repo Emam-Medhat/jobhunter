@@ -1329,3 +1329,11 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - Progress bar is a single accent fill; the token file does not specify a bar gradient (its brand gradient is for rings, logo and avatars only).
 - Not done: the 390px width of the jobs filters was not shot in this pass.
 - Suite: 735 passed, 5010 assertions.
+
+## GX-TOK2: contrast-audit tokens
+- Dark `--color-accent-primary-hover` is now #5252e8 (5.63:1 with white); light stays #3d3dcc. New `--color-border-field` (dark #6d7388, light #767c90), applied to inputs, selects, textareas and checkboxes.
+- Focus ring is `2px solid var(--accent-hi)` offset 2px (accent-hi = the accent text token). Forced-colors fallback added.
+- Hero and cover gradients moved into tokens (`--surface-hero`, `--surface-cover`, defined in graphite-tokens.css from the Graphite tokens, so dark, light and system follow). No gradient literals left in app.css except the 3px job-card edge.
+- design/graphite-demo-reference.css, admin-reference.css and the contrast notes added for reference. Graphite tokens json hover updated.
+- Not done: row actions on :focus-within belong to the admin tables (no row-action pattern exists in the app yet); will land with the admin work. Radios are still the browser default (the app has none in use).
+- Suite: 735 passed, 5011 assertions.

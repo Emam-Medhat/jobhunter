@@ -32,7 +32,7 @@
     },
     "accent-primary": {
       "default": "#5b5bf0",
-      "hover": "#7b7bff",
+      "hover": "#5252e8",
       "text": "#9a9aff",
       "soft": "rgba(123,123,255,0.16)",
       "glow": "rgba(91,91,240,0.4)"

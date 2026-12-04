@@ -19,7 +19,8 @@
   --color-text-muted: #8b91a3;
   --color-text-on-accent: #ffffff;
   --color-accent-primary-default: #5b5bf0;
-  --color-accent-primary-hover: #7b7bff;
+  --color-accent-primary-hover: #5252e8;
+  --color-border-field: #6d7388;
   --color-accent-primary-text: #9a9aff;
   --color-accent-primary-soft: rgba(123,123,255,0.16);
   --color-accent-primary-glow: rgba(91,91,240,0.4);
@@ -142,6 +143,7 @@ html[data-theme="light"] {
   --color-text-on-accent: #ffffff;
   --color-accent-primary-default: #4a4ae0;
   --color-accent-primary-hover: #3d3dcc;
+  --color-border-field: #767c90;
   --color-accent-primary-text: #3b3bc2;
   --color-accent-primary-soft: rgba(74,74,224,0.10);
   --color-accent-primary-glow: rgba(74,74,224,0.30);
@@ -192,4 +194,10 @@ html[data-theme="light"] {
   --text-nav-item-size: 15px;
   --text-stat-number-size: 32px;
   --text-stat-number-weight: 700;
+}
+
+/* App surface tokens composed from the Graphite tokens, so dark, light and system all follow. */
+:root {
+  --surface-hero: linear-gradient(120deg, var(--color-surface-card) 0%, var(--color-accent-primary-soft) 100%);
+  --surface-cover: linear-gradient(120deg, var(--color-accent-primary-default) 0%, var(--color-accent-primary-hover) 55%, var(--color-accent-secondary-default) 100%);
 }

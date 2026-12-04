@@ -7,6 +7,7 @@
   --ink:#eceef4; --ink-2:#a3a9b8; --muted:#8b91a3; --on-accent:#fff;
   /* accents */
   --accent:#7b7bff; --accent-hi:#9a9aff; --accent-lo:#5b5bf0; --accent-soft:rgba(123,123,255,.16);
+  --accent-hover:#5252e8; --field-border:#6d7388;
   --accent-2:#2fd4e8; --accent-2-soft:rgba(47,212,232,.14);
   --grad-brand:linear-gradient(135deg,#7b7bff 0%,#2fd4e8 100%); /* only for rings, logo, avatars, never buttons */
   /* semantic */
@@ -72,7 +73,7 @@ a{color:inherit;text-decoration:none}
 .page-head p{margin-top:4px}
 /* buttons: solid, no gradient */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:var(--r-sm);background:var(--accent-lo);color:#fff;font:600 14px/1 var(--font);border:0;cursor:pointer;position:relative;overflow:hidden;transition:background var(--d-hover) var(--ease-out),transform var(--d-press) var(--ease-out),box-shadow var(--d-hover)}
-.btn:hover{background:var(--accent);box-shadow:0 4px 16px var(--glow)}
+.btn:hover{background:var(--accent-hover);box-shadow:0 4px 16px var(--glow)}
 .btn:active,.btn.is-pressed{transform:scale(.96)}
 .btn.sm{height:32px;padding:0 16px}
 .btn.ghost{background:var(--surface-2);color:var(--ink)}.btn.ghost:hover{background:var(--surface-3);box-shadow:none}
@@ -199,7 +200,7 @@ a{color:inherit;text-decoration:none}
 
 .jc,.card,.stat,.empty,.sk-card,.strength,.chip,.search,.event{box-shadow:var(--card-edge)}
 .btn.ghost{box-shadow:inset 0 0 0 1px var(--line)}
-html[data-theme=light]{color-scheme:light;
+html[data-theme=light]{color-scheme:light;--accent-hover:#3d3dcc;--field-border:#767c90;
   --bg:#f4f5f9;--surface:#ffffff;--surface-2:#f0f1f7;--surface-3:#e6e8f0;--overlay:rgba(20,22,40,.05);
   --line:rgba(20,22,40,.08);--line-strong:rgba(20,22,40,.16);
   --ink:#14161d;--ink-2:#4a5061;--muted:#646a7c;

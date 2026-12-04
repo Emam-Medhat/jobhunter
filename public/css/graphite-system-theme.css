@@ -22,6 +22,7 @@ html[data-theme="system"] {
   --color-text-on-accent: #ffffff;
   --color-accent-primary-default: #4a4ae0;
   --color-accent-primary-hover: #3d3dcc;
+  --color-border-field: #767c90;
   --color-accent-primary-text: #3b3bc2;
   --color-accent-primary-soft: rgba(74,74,224,0.10);
   --color-accent-primary-glow: rgba(74,74,224,0.30);
