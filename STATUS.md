@@ -956,3 +956,15 @@ Arabic: 11 new keys. Tests: PeopleSearchTest 6 passed (24 assertions) - each of 
 Visual check: `e2e/people-search.e2e.mjs` searches as a real user, reads a real count and then the empty state; screenshots `srch1-people.png` and `srch1-empty.png`, inspected.
 
 Known limits: prefix matching means "mar" finds "Mariam" but "ari" does not, which is deliberate so the index is used; search covers candidate profiles only, not companies (those have their own pages); and there is no ranking beyond alphabetical order.
+
+## Phase DEP1: deployment runbook and the migration path, proved (Dec 4, 2026)
+
+`DEPLOY.md` is the runbook for an install that already has real data: backup commands (database, `.env`, uploaded media), then the ordered deploy - maintenance mode, pull, `composer install --no-dev`, `storage:link`, `migrate --force`, the four caches, `queue:restart`, back up - with the two steps people skip (`storage:link`, `queue:restart`) called out and the `.env` values that decide whether the site works.
+
+It also carries: all 51 migrations in order with what each creates or alters; the single cron line and the nine scheduled commands with their times; a supervisor block for the queue worker; what to do when a migration fails (the three realistic errors and the restore path); and the rollback procedure.
+
+The path was then proved, not asserted: a `mysqldump --single-transaction` of the working database (31 MB, 77 tables, 3,984 jobs, 4,075 source records, 265 companies) was restored into a scratch database, `migrate:rollback --step=4` took the four newest migrations back off it, and `migrate --force` ran them forward again. Every one of the 71 tables that existed before kept an identical row count; the only row difference in the whole database was `migrations` 47 -> 51. Six tables were added and are empty, as they should be on an existing install.
+
+Verified claims rather than assumed ones: no migration contains a row update, insert or delete (searched); `route:cache`, `config:cache`, `view:cache` and `event:cache` all run clean on this codebase; the queue table really is `jobs_queue` because `jobs` is the job board.
+
+Honest limits: the dev box has no PHP 8.2 binary, so the first 8.2 run is on his server; and the older 47 migrations were not replayed one by one against an old dump - they create tables or add columns and touch no rows, which is why the no-row-changed check is the bar that matters.
