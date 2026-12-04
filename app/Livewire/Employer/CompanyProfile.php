@@ -14,7 +14,9 @@ use Livewire\WithFileUploads;
 #[Layout('layouts.app')]
 class CompanyProfile extends Component
 {
-    use WithFileUploads;
+    use WithFileUploads {
+        _uploadErrored as private livewireUploadErrored;
+    }
 
     public string $tagline = '';
     public string $about = '';
@@ -34,6 +36,28 @@ class CompanyProfile extends Component
     public ?string $postMessage = null;
     public string $verificationMessage = '';
     public ?string $verificationNote = null;
+
+    /**
+     * Livewire builds an upload error from its own "files.0" field and swaps in the property name, so the
+     * employer would read "The post_media.0 field must not be greater than ...". Name it in words first.
+     */
+    public function _uploadErrored($name, $errorsInJson, $isMultiple)
+    {
+        if ($name === 'post_media' && ! is_null($errorsInJson)) {
+            $decoded = json_decode($errorsInJson, true);
+            if (isset($decoded['errors']) && is_array($decoded['errors'])) {
+                foreach ($decoded['errors'] as $key => $messages) {
+                    $decoded['errors'][$key] = array_map(
+                        fn ($m) => str_ireplace(['files.0', 'files.'], __('attachment'), (string) $m),
+                        (array) $messages
+                    );
+                }
+                $errorsInJson = json_encode($decoded);
+            }
+        }
+
+        $this->livewireUploadErrored($name, $errorsInJson, $isMultiple);
+    }
 
     private function company()
     {
@@ -194,6 +218,11 @@ class CompanyProfile extends Component
     public function render()
     {
         $company = EmployerAccess::companyFor(Auth::user());
+
+        // A failed upload never reaches an updated hook, so drop the old "Published." line here instead.
+        if ($this->getErrorBag()->isNotEmpty()) {
+            $this->postMessage = null;
+        }
 
         return view('livewire.employer.company-profile', [
             'company' => $company,

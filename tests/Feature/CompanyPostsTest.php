@@ -110,3 +110,18 @@ it('counts only this company\'s posts on its own page', function () {
         ->assertSee('Second')
         ->assertDontSee('Not mine');
 });
+
+it('names an upload error "attachment", not the raw field, and drops the old Published line', function () {
+    [$owner] = companyWithOwner();
+
+    $c = Livewire::actingAs($owner)->test(CompanyProfile::class)
+        ->set('post_body', 'First post.')
+        ->call('publishPost')
+        ->assertSet('postMessage', 'Published. It is on your company page now.')
+        ->set('post_media', [\Illuminate\Http\UploadedFile::fake()->create('big.png', 30000, 'image/png')])
+        ->assertHasErrors('post_media.0')
+        ->assertSet('postMessage', null);
+
+    $msgs = collect($c->errors()->all())->implode(' ');
+    expect($msgs)->not->toContain('post_media')->and($msgs)->toContain('attachment');
+});

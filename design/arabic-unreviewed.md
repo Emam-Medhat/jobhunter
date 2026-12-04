@@ -18,3 +18,4 @@ One line per string: key | Arabic | where it appears. Add new lines here in the 
 - Saved. The posting is updated. | تم الحفظ. تم تحديث الإعلان. | Employer postings edit
 - Edit | تعديل | Employer postings row button
 - No description yet. This company was added by its employer on this site. | لا يوجد وصف بعد. أضاف صاحب العمل هذه الشركة على هذا الموقع. | Company page overview, employer-created company with no description
+- attachment | مرفق | Upload error wording on the employer post form ("The attachment field must not be greater than...")
