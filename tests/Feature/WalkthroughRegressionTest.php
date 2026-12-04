@@ -127,3 +127,15 @@ it('does not let a third party open or mark read another pair\'s conversation th
     // a missing id answers the same way as an existing foreign one
     Livewire\Livewire::actingAs($x)->test(App\Livewire\Messaging\Inbox::class)->call('open', 987654)->assertNotFound();
 });
+
+it('keeps the report box open when the report is rejected, so the error is visible', function () {
+    app(\Database\Seeders\RolesAndPermissionsSeeder::class)->run();
+    [$a, $b] = [\App\Models\User::factory()->create(['email_verified_at' => now()]), \App\Models\User::factory()->create(['email_verified_at' => now()])];
+    foreach ([$a, $b] as $u) { $u->assignRole(\App\Models\User::ROLE_CANDIDATE); }
+    $conv = \App\Models\Conversation::create(['candidate_id' => $a->id, 'employer_id' => $b->id, 'last_message_at' => now()]);
+    $m = \App\Models\Message::create(['conversation_id' => $conv->id, 'sender_id' => $a->id, 'body' => 'report me']);
+    $t = Livewire\Livewire::actingAs($b)->test(App\Livewire\Messaging\Inbox::class)->call('open', $conv->id);
+    expect($t->html())->not->toMatch('/<details class="sf-report"[^>]*\sopen/');
+    $t->call('reportMessage', $m->id)->assertHasErrors(['report.message-'.$m->id]);   // no reason given
+    expect($t->html())->toMatch('/<details class="sf-report"[^>]*\sopen/');
+});

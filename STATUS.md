@@ -1396,3 +1396,9 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - Test: a third party calling `open()` with another pair's conversation id, or a missing id, gets 404, sees nothing and marks nothing read.
 - Full suite: 754 passed, 5082 assertions.
 - Not done: report-message flow and admin moderation walk; company pages walk; realistic seed names.
+
+## REP1 - report flow walk
+- Defect: the report box (message, feed post, feed comment) collapsed after every submit, so a rejected empty report showed no error. The box now stays open while its own error exists. Test added.
+- Walked and working: empty report rejected, valid report confirmed, repeat report on the same message does not create a second open report, admin sees the report with the message text, Hide closes it and the message disappears for both people, Hidden filter lists it, Delete and Dismiss work, a candidate gets 403 on /admin/moderation, 390px no overflow.
+- Full suite: 755 passed, 5087 assertions.
+- Not done: company pages walk; realistic seed names.

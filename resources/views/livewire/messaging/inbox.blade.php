@@ -29,7 +29,7 @@
                                 <p>{!! nl2br(e($m->body)) !!}</p>
                                 <p class="muted">{{ $m->sender?->displayName() }} &middot; {{ \App\Support\Dates::format($m->created_at) }}@if($m->read_at) &middot; {{ __('read') }}@endif</p>
                                 @if((int) $m->sender_id !== (int) auth()->id())
-                                    <details class="sf-report">
+                                    <details class="sf-report" @if($errors->has('report.message-'.$m->id)) open @endif>
                                         <summary class="link">{{ __('Report') }}</summary>
                                         <div class="sf-report-box">
                                             <input type="text" maxlength="500" wire:model="reportReason.message-{{ $m->id }}" aria-label="{{ __('Why are you reporting this message') }}" data-testid="report-reason-message-{{ $m->id }}" placeholder="{{ __('Why are you reporting this?') }}">

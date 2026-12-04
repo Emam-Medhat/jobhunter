@@ -62,7 +62,7 @@
                 @if((int) $post->user_id === (int) auth()->id())
                     <button type="button" class="link" wire:click="deletePost({{ $post->id }})" data-testid="delete-{{ $post->id }}">{{ __('Delete') }}</button>
                 @else
-                    <details class="sf-report">
+                    <details class="sf-report" @if($errors->has('report.post-'.$post->id)) open @endif>
                         <summary class="link">{{ __('Report') }}</summary>
                         <div class="sf-report-box">
                             <input type="text" maxlength="500" wire:model="reportReason.post-{{ $post->id }}" aria-label="{{ __('Why are you reporting this post') }}" data-testid="report-reason-post-{{ $post->id }}" placeholder="{{ __('Why are you reporting this?') }}">
@@ -78,7 +78,7 @@
                         <li>
                             <strong>{{ $comment->user->displayName() }}</strong> <span class="muted">{{ $comment->created_at->diffForHumans() }}</span><br>{!! nl2br(e($comment->body)) !!}
                             @if((int) $comment->user_id !== (int) auth()->id())
-                                <details class="sf-report">
+                                <details class="sf-report" @if($errors->has('report.comment-'.$comment->id)) open @endif>
                                     <summary class="link">{{ __('Report') }}</summary>
                                     <div class="sf-report-box">
                                         <input type="text" maxlength="500" wire:model="reportReason.comment-{{ $comment->id }}" aria-label="{{ __('Why are you reporting this comment') }}" data-testid="report-reason-comment-{{ $comment->id }}" placeholder="{{ __('Why are you reporting this?') }}">
