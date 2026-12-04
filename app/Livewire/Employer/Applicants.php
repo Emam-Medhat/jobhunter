@@ -13,6 +13,14 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class Applicants extends Component
 {
+    public function mount()
+    {
+        $company = EmployerAccess::companyFor(Auth::user());
+        if (! EmployerAccess::canManage(Auth::user(), $company)) {
+            return redirect()->route('employer.dashboard');
+        }
+    }
+
     public function render()
     {
         $company = EmployerAccess::companyFor(Auth::user());

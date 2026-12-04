@@ -13,3 +13,7 @@ One line per string: key | Arabic | where it appears. Add new lines here in the 
 - Times are stored in UTC and shown in this zone. Now: :now | تُحفظ الأوقات بتوقيت UTC وتُعرض في هذه المنطقة. الآن: :now | Appearance settings
 - Create your company first, then you can post roles. | أنشئ شركتك أولاً، ثم يمكنك نشر الوظائف. | Employer postings page when no company
 - Set up your company | إعداد شركتك | same
+- Edit job | تعديل الوظيفة | Employer postings edit
+- Save changes | حفظ التغييرات | Employer postings edit
+- Saved. The posting is updated. | تم الحفظ. تم تحديث الإعلان. | Employer postings edit
+- Edit | تعديل | Employer postings row button

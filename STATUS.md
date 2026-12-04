@@ -1377,3 +1377,9 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - Walked: create company, post job (validation shown), job visible on /jobs, candidate tracks it and moves it to Interview, employer sees an anonymous "Candidate #1" with the stage, close removes it from /jobs, reopen brings it back, 390px has no overflow on the four employer pages.
 - Fixed: post form shown to an account without a company (it ended in a raw 403); company form showed errors only for the name; job type and workplace options were lowercase raw words; "Open" link untranslated. DST boundary test added (Europe/London).
 - Suite: 750 passed.
+
+## EMP2 - edit a posted job, applicants redirect
+- Employers can edit title, location, workplace, type, salary, URL and description of their own company's posted jobs. Same row: id, applications and status stay. Authorization is company-scoped; another company's job id finds nothing.
+- `/employer/candidates` redirects an account without a company to `/employer` (was a raw 403).
+- Not done: employer stage control and "Mark as applied" pipeline behaviour (waiting on the user).
+- Full suite: 752 passed, 5074 assertions.

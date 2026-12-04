@@ -1563,5 +1563,9 @@
   "Time zone": "المنطقة الزمنية",
   "Not set: using the site zone (:zone)": "غير محددة: تُستخدم منطقة الموقع (:zone)",
   "Times are stored in UTC and shown in this zone. Now: :now": "تُحفظ الأوقات بتوقيت UTC وتُعرض في هذه المنطقة. الآن: :now",
-  "Create your company first, then you can post roles.": "أنشئ شركتك أولاً، ثم يمكنك نشر الوظائف."
+  "Create your company first, then you can post roles.": "أنشئ شركتك أولاً، ثم يمكنك نشر الوظائف.",
+  "Edit job": "تعديل الوظيفة",
+  "Save changes": "حفظ التغييرات",
+  "Saved. The posting is updated.": "تم الحفظ. تم تحديث الإعلان.",
+  "Edit": "تعديل"
 }

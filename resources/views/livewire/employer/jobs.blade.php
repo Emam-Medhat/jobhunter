@@ -8,7 +8,7 @@
         <p class="notice" role="status" data-testid="employer-needs-company">{{ __('Create your company first, then you can post roles.') }} <a href="{{ route('employer.dashboard') }}">{{ __('Set up your company') }}</a></p>
     @else
     <form wire:submit="post" class="pf-card" data-testid="employer-post-form">
-        <h2>{{ __('Post a job') }}</h2>
+        <h2>{{ $editingId ? __('Edit job') : __('Post a job') }}</h2>
         <div class="grid">
             <label>{{ __('Job title') }} <input type="text" wire:model="title" required></label>
             <label>{{ __('Location') }} <input type="text" wire:model="location" placeholder="{{ __('City, country, or Remote') }}"></label>
@@ -26,7 +26,8 @@
         @error('description')<p class="err">{{ $message }}</p>@enderror
         @error('application_url')<p class="err">{{ $message }}</p>@enderror
         @error('salary_max')<p class="err">{{ $message }}</p>@enderror
-        <button class="btn" type="submit">{{ __('Publish job') }}</button>
+        <button class="btn" type="submit" data-testid="employer-post-submit">{{ $editingId ? __('Save changes') : __('Publish job') }}</button>
+        @if($editingId)<button type="button" class="btn secondary" wire:click="cancelEdit" data-testid="employer-edit-cancel">{{ __('Cancel') }}</button>@endif
     </form>
     @endif
 
@@ -37,6 +38,7 @@
                 <div><a href="{{ route('jobs.show', $j) }}">{{ $j->title }}</a><small class="muted">{{ $j->location ?: __('No location') }}@if($j->workplace_type) &middot; {{ \App\Support\Labels::label('workplace', $j->workplace_type) }}@endif &middot; {{ $j->published_at?->toFormattedDateString() }}</small></div>
                 <div class="emp-row-actions">
                     <span class="chip">{{ \App\Support\Labels::label('job', $j->status) }}</span>
+                    <button type="button" wire:click="startEdit({{ $j->id }})" data-testid="edit-job-{{ $j->id }}">{{ __('Edit') }}</button>
                     <button type="button" wire:click="toggleStatus({{ $j->id }})" data-testid="toggle-job-{{ $j->id }}">{{ $j->status === 'active' ? __('Close') : __('Reopen') }}</button>
                 </div>
             </div>

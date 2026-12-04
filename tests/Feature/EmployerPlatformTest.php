@@ -92,7 +92,7 @@ it('shows a company only its own candidates and blocks other accounts', function
 
     $this->actingAs($a)->get('/employer/candidates')->assertOk()->assertSee('Alpha Role');
     $this->actingAs($b)->get('/employer/candidates')->assertOk()->assertDontSee('Alpha Role');
-    $this->actingAs(User::factory()->create())->get('/employer/candidates')->assertForbidden();
+    $this->actingAs(User::factory()->create())->get('/employer/candidates')->assertRedirect(route('employer.dashboard'));
 });
 
 it('updates only the own company profile and requires sign in', function () {

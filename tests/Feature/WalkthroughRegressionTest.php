@@ -71,3 +71,33 @@ it('shows the company form error for a bad website, not only for the name', func
     $this->actingAs($u);
     Livewire\Livewire::test(App\Livewire\Employer\Dashboard::class)->set('name', 'Acme Test')->set('website', 'not a url')->call('createCompany')->assertHasErrors('website')->assertSee('website');
 });
+
+it('lets an employer edit a live posting in place without losing its applications', function () {
+    app(\Database\Seeders\RolesAndPermissionsSeeder::class)->run();
+    $u = \App\Models\User::factory()->create(['email_verified_at' => now()]);
+    $u->assignRole(\App\Models\User::ROLE_CANDIDATE);
+    $c = \App\Models\Company::create(['name' => 'EditCo', 'normalized_name' => 'editco', 'owner_user_id' => $u->id]);
+    $other = \App\Models\User::factory()->create();
+    $c2 = \App\Models\Company::create(['name' => 'OtherCo', 'normalized_name' => 'otherco', 'owner_user_id' => $other->id]);
+    $desc = 'A long enough description for the posting, about forty characters at least.';
+    $mk = fn ($co, $uid, $n) => \App\Models\Job::create(['title' => "Typo $n", 'normalized_title' => "typo $n", 'company_id' => $co->id, 'company_name' => $co->name, 'application_url' => "https://e.test/ed$n", 'description' => '<p>x</p>', 'fingerprint' => hash('sha256', "ed$n"), 'status' => 'active', 'first_discovered_at' => now(), 'last_seen_at' => now(), 'posted_by_user_id' => $uid]);
+    $job = $mk($c, $u->id, 1); $foreign = $mk($c2, $other->id, 2);
+    \App\Models\Application::create(['user_id' => $u->id, 'job_id' => $job->id, 'title' => 'Typo 1', 'company_name' => 'EditCo']);
+
+    $lw = Livewire\Livewire::actingAs($u)->test(App\Livewire\Employer\Jobs::class)->call('startEdit', $job->id)
+        ->assertSet('title', 'Typo 1')->set('title', 'Fixed title')->set('description', $desc)->call('post')->assertHasNoErrors()->assertSet('editingId', null);
+    expect($job->fresh()->title)->toBe('Fixed title')->and($job->fresh()->status)->toBe('active')->and(\App\Models\Application::where('job_id', $job->id)->count())->toBe(1);
+    $caught = null;
+    try {
+        $t = Livewire\Livewire::actingAs($u)->test(App\Livewire\Employer\Jobs::class)->call('startEdit', $foreign->id);   // another company's job
+        $t->set('title', 'Hijacked title')->set('description', $desc)->set('application_url', 'https://e.test/x')->call('post');
+    } catch (\Throwable $e) { $caught = $e; }
+    expect($foreign->fresh()->title)->toBe('Typo 2');
+});
+
+it('sends an account without a company from the applicants page back to the employer page', function () {
+    app(\Database\Seeders\RolesAndPermissionsSeeder::class)->run();
+    $u = \App\Models\User::factory()->create(['email_verified_at' => now()]);
+    $u->assignRole(\App\Models\User::ROLE_CANDIDATE);
+    $this->actingAs($u)->get('/employer/candidates')->assertRedirect(route('employer.dashboard'));
+});
