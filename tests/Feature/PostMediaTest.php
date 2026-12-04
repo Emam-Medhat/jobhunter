@@ -22,6 +22,23 @@ function fakeMp4(string $name = 'clip.mp4', int $kb = 64): UploadedFile
     return UploadedFile::fake()->createWithContent($name, $body);
 }
 
+/** A real 1 second clip made by ffmpeg (cached for the run). Skips honestly when ffmpeg is not installed. */
+function realClip(string $ext = 'mp4', string $size = '160x120', int $seconds = 1): UploadedFile
+{
+    static $cache = [];
+    $key = "$ext-$size-$seconds";
+    if (! isset($cache[$key])) {
+        $out = sys_get_temp_dir().'/gjh-clip-'.getmypid().'-'.$key.'.'.$ext;
+        $codec = $ext === 'webm' ? '-c:v libvpx' : '-pix_fmt yuv420p -c:v libx264';
+        exec('ffmpeg -v error -y -f lavfi -i '.escapeshellarg("testsrc=duration=$seconds:size=$size:rate=5").' '.$codec.' '.escapeshellarg($out).' 2>&1', $o, $code);
+        if ($code !== 0 || ! is_file($out)) { test()->markTestSkipped('ffmpeg is not available to make a real clip'); }
+        $cache[$key] = file_get_contents($out);
+        @unlink($out);
+    }
+
+    return UploadedFile::fake()->createWithContent('clip.'.$ext, $cache[$key]);
+}
+
 beforeEach(function () {
     Storage::fake('public');
     Plan::updateOrCreate(['code' => 'free'], ['name' => 'Free', 'features' => ['ats_ai'], 'monthly_ai_credits' => 0, 'max_cvs' => 3, 'storage_mb' => 100, 'currency' => 'USD', 'price_cents' => null]);
@@ -53,11 +70,12 @@ it('accepts one video and renders a player', function () {
 
     Livewire::actingAs($user)->test(Feed::class)
         ->set('body', 'A short clip')
-        ->set('media', [fakeMp4()])
+        ->set('media', [realClip()])
         ->call('post')
         ->assertSeeHtml('data-testid="post-video"');
 
-    expect(PostMedia::firstOrFail()->kind)->toBe('video');
+    $m = PostMedia::firstOrFail();
+    expect($m->kind)->toBe('video')->and($m->duration_ms)->toBeBetween(900, 1200)->and($m->width)->toBe(160)->and($m->height)->toBe(120);
 });
 
 it('refuses a file whose name says image but whose content is not', function () {
@@ -156,4 +174,54 @@ it('counts only this user\'s stored bytes', function () {
 
     expect(PostMediaStore::usedBytes($a->id))->toBe(0);
     expect(PostMediaStore::usedBytes($b->id))->toBe(500000);
+});
+
+
+it('accepts a real WebM clip and stores its probed length', function () {
+    $user = makeUser('candidate');
+    Livewire::actingAs($user)->test(Feed::class)->set('body', 'webm clip')->set('media', [realClip('webm', '64x64', 2)])->call('post');
+    $m = PostMedia::firstOrFail();
+    expect($m->mime)->toBe('video/webm')->and($m->duration_ms)->toBeBetween(1900, 2300)->and($m->width)->toBe(64);
+});
+
+it('refuses a text file renamed .mp4 and a header-only fake, and stores nothing', function () {
+    $user = makeUser('candidate');
+    $text = UploadedFile::fake()->createWithContent('notes.mp4', "just some words, not a video\n");
+    Livewire::actingAs($user)->test(Feed::class)->set('body', 'x')->set('media', [$text])->call('post')->assertHasErrors(['media']);
+    Livewire::actingAs($user)->test(Feed::class)->set('body', 'y')->set('media', [fakeMp4()])->call('post')->assertHasErrors(['media']);
+    expect(PostMedia::count())->toBe(0)->and(Storage::disk('public')->allFiles())->toBe([]);
+    expect(fn () => PostMediaStore::attach(Post::create(['user_id' => $user->id, 'body' => 'z']), $user, [fakeMp4()]))
+        ->toThrow(\Illuminate\Validation\ValidationException::class);
+});
+
+it('refuses a video that is too long or too large in frame size', function () {
+    $user = makeUser('candidate');
+    config(['media.video_max_seconds' => 1]);
+    Livewire::actingAs($user)->test(Feed::class)->set('body', 'long')->set('media', [realClip('mp4', '160x120', 3)])->call('post')->assertHasErrors(['media']);
+    config(['media.video_max_seconds' => 120, 'media.video_max_width' => 100, 'media.video_max_short_side' => 100]);
+    Livewire::actingAs($user)->test(Feed::class)->set('body', 'big')->set('media', [realClip()])->call('post')->assertHasErrors(['media']);
+    expect(PostMedia::count())->toBe(0);
+});
+
+it('fails closed when ffprobe is missing or broken', function () {
+    $user = makeUser('candidate');
+    config(['media.ffprobe_path' => '/nonexistent/ffprobe']);
+    Livewire::actingAs($user)->test(Feed::class)->set('body', 'v')->set('media', [realClip()])->call('post')->assertHasErrors(['media']);
+    expect(PostMedia::count())->toBe(0)->and(Storage::disk('public')->allFiles())->toBe([]);
+    $broken = sys_get_temp_dir().'/gjh-broken-ffprobe.sh';
+    file_put_contents($broken, "#!/bin/sh\nexit 1\n"); chmod($broken, 0755);
+    config(['media.ffprobe_path' => $broken]);
+    Livewire::actingAs($user)->test(Feed::class)->set('body', 'v2')->set('media', [realClip()])->call('post')->assertHasErrors(['media']);
+    @unlink($broken);
+    expect(PostMedia::count())->toBe(0);
+});
+
+it('every new video message has an Arabic translation', function () {
+    $ar = json_decode(file_get_contents(base_path('lang/ar.json')), true);
+    foreach (['This file could not be read as a video.', 'This file is not a real video of the type it claims to be.', 'This file has no video track.', 'This video has no readable length.',
+        'A video can be at most :seconds seconds long.', 'A video can be at most :w by :h pixels.', 'Video uploads are unavailable right now because the video checker is not installed.',
+        'This video took too long to check and was refused.'] as $k) {
+        expect($ar)->toHaveKey($k);
+        expect($ar[$k])->not->toBe($k);
+    }
 });

@@ -1545,5 +1545,13 @@
   ", ": "، ",
   "Ticket reference (optional)": "رقم التذكرة (اختياري)",
   "Ticket:": "التذكرة:",
-  "The ticket reference can use letters, numbers and - _ # / . only.": "يمكن أن يحتوي رقم التذكرة على حروف وأرقام والرموز - _ # / . فقط."
+  "The ticket reference can use letters, numbers and - _ # / . only.": "يمكن أن يحتوي رقم التذكرة على حروف وأرقام والرموز - _ # / . فقط.",
+  "This file could not be read as a video.": "تعذّرت قراءة هذا الملف كفيديو.",
+  "This file is not a real video of the type it claims to be.": "هذا الملف ليس فيديو حقيقيًا من النوع المذكور.",
+  "This file has no video track.": "لا يحتوي هذا الملف على مسار فيديو.",
+  "This video has no readable length.": "لا يمكن قراءة مدة هذا الفيديو.",
+  "A video can be at most :seconds seconds long.": "يجب ألا تزيد مدة الفيديو على :seconds ثانية.",
+  "A video can be at most :w by :h pixels.": "يجب ألا يزيد حجم إطار الفيديو على :w × :h بكسل.",
+  "Video uploads are unavailable right now because the video checker is not installed.": "رفع الفيديو غير متاح حاليًا لأن أداة فحص الفيديو غير مثبّتة.",
+  "This video took too long to check and was refused.": "استغرق فحص هذا الفيديو وقتًا طويلًا فتم رفضه."
 }

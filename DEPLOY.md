@@ -241,12 +241,13 @@ Then create the app user with the grants from section 2, point `.env` at `127.0.
 
 ### ffprobe and uploaded video
 
-The app does not call ffprobe. Uploaded video is checked by container type and the 25 MB limit only; duration and codec are not inspected. To see what users have uploaded, on the server (needs ffmpeg installed, for example `sudo apt install ffmpeg`):
+Uploaded video is now probed with ffprobe before anything is stored. **The server needs ffprobe or video uploads are refused** (fail closed): `sudo apt install ffmpeg` (ffprobe ships with it), or set `FFPROBE_PATH=/full/path/to/ffprobe` in `.env`. Limits are in `config/media.php`: 120 seconds, largest frame 1920x1080 in either orientation, plus the existing 25 MB cap. The probed length and size are stored in `post_media` (migration `2026_12_06_100000`, additive). Videos stored before this change have empty values there.
+
+Check on the server (UNVERIFIED there; verified only on the build box):
 
 ```bash
 ffprobe -version | head -1
-find storage/app/public -type f \( -iname '*.mp4' -o -iname '*.webm' -o -iname '*.mov' \) -print0 \
-  | xargs -0 -I{} ffprobe -v error -show_entries format=duration:stream=codec_name -of default=nw=1 {}
+php artisan tinker --execute="dump(config('media'))"
 ```
 
-A duration limit or a codec check in the app is not built and would be a new feature.
+Then post a short real MP4 as a candidate (accepted, and `post_media.duration_ms` is filled) and a text file renamed `.mp4` (refused with an error under the composer). Without ffprobe the error reads that the video checker is not installed.

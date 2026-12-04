@@ -95,6 +95,16 @@ class PostMediaStore
             throw ValidationException::withMessages(['media' => 'A post carries images or one video, not both.']);
         }
 
+        // Real video check: probe every video before anything is stored. Any probe failure refuses the post's media (fail closed).
+        foreach ($checked as $i => $item) {
+            if ($item['kind'] !== 'video') { continue; }
+            try {
+                $checked[$i]['probe'] = VideoProbe::probe($item['file']->getRealPath(), $item['mime']);
+            } catch (\RuntimeException $e) {
+                throw ValidationException::withMessages(['media' => $e->getMessage()]);
+            }
+        }
+
         $quota = self::quotaBytes($user);
         if (self::usedBytes($user->id) + $total > $quota) {
             throw ValidationException::withMessages(['media' => 'This would go over your plan storage of '.round($quota / 1048576).' MB. Delete something first or upgrade.']);
@@ -112,6 +122,7 @@ class PostMediaStore
             PostMedia::create([
                 'post_id' => $post->id, 'user_id' => $user->id, 'kind' => $item['kind'],
                 'path' => $name, 'mime' => $item['mime'], 'size_bytes' => $item['size'], 'position' => ++$position,
+                'duration_ms' => $item['probe']['duration_ms'] ?? null, 'width' => $item['probe']['width'] ?? null, 'height' => $item['probe']['height'] ?? null,
             ]);
         }
 

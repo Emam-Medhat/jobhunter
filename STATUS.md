@@ -1297,3 +1297,11 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - ffprobe: present on this box now (`/opt/instinct/media/bin/ffprobe`, version 8.1.3, on PATH; ffmpeg too). An older note in this file says there was no ffprobe; that is out of date for this box. The app still does not use it, so video checks remain container type and size only.
 - Docker, docker-compose, podman: not found. The compose file has still never been run.
 - DEPLOY.md section 11 now lists the exact commands and expected results for both, marked UNVERIFIED.
+
+## MEDIA-VIDEO1: real video validation on upload
+- Every uploaded video is probed with ffprobe (`App\Services\Media\VideoProbe`, no shell, 10 s timeout) before anything is stored. Refused: not a real video of the claimed type (container name must match the MIME), no video track, no readable length, longer than 120 seconds, frame larger than 1920x1080 (either orientation). Limits live in `config/media.php`.
+- Fail closed: if ffprobe is missing, exits non-zero, cannot parse the file or times out, the post's media is refused and nothing is written. ffprobe path: `FFPROBE_PATH` (default `ffprobe` on PATH).
+- Stored per video: `duration_ms`, `width`, `height` (new nullable columns on `post_media`, additive migration). Images and older videos have null.
+- Tests: real 1 s MP4 and 2 s WebM made by ffmpeg are accepted with probed values stored; a text file named .mp4 and the old header-only fake are refused with nothing stored; too long and too large refused (limits lowered in config for the test); missing and broken ffprobe refuse the upload. The tests skip with a message if ffmpeg is absent.
+- This fixes the earlier limit "duration and codec are not inspected". Still not done: no transcoding or re-encoding, EXIF/GPS in photos is untouched, codec is stored by ffprobe but not restricted, rotation metadata is not applied to the size check.
+- The earlier line "no ffprobe on this box" was out of date; ffprobe is at /opt/instinct/media/bin/ffprobe on this box.
