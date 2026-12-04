@@ -38,7 +38,7 @@ try {
   });
 
   await step('name and country filters narrow the directory', async () => {
-    await page.goto(base + '/companies?view=all&q=Registry');
+    await page.goto(base + '/companies?view=all&q=Capitol');
     await page.waitForSelector('article');
     const list = await page.getByTestId('company-list').innerText();
     assert.match(list, /Capitol Data Corp/);
@@ -49,7 +49,7 @@ try {
   });
 
   await step('company page shows the registry link, last-verified and the honesty line', async () => {
-    await page.goto(base + '/companies?view=all&q=Registry');
+    await page.goto(base + '/companies?view=all&q=Capitol');
     await page.waitForSelector('article');
     await page.getByRole('link', { name: 'Capitol Data Corp' }).click();
     await page.waitForSelector('[data-testid=company-page]');

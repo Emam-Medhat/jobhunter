@@ -23,7 +23,7 @@ try {
   await login(page, 'e2e-candidate@example.test');
 
   await step('company page: header, tabs and real facts', async () => {
-    await page.goto(base + '/companies?view=all&q=Gulf');
+    await page.goto(base + '/companies?view=all&q=Marsa');
     await page.waitForSelector('article:has-text("Marsa Payments") h3 a');
     await page.click('article:has-text("Marsa Payments") h3 a');
     await page.waitForSelector('[data-testid=company-page]');
@@ -69,7 +69,7 @@ try {
 
   await step('company page is responsive and dark mode uses our tokens', async () => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(base + '/companies?view=all&q=Gulf');
+    await page.goto(base + '/companies?view=all&q=Marsa');
     await page.click('article:has-text("Marsa Payments") h3 a');
     await page.waitForSelector('[data-testid=company-page]');
     const ov = await overflow(page);
@@ -80,7 +80,7 @@ try {
     const dark = await browser.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: 'dark' });
     const d = await dark.newPage();
     await login(d, 'e2e-candidate@example.test');
-    await d.goto(base + '/companies?view=all&q=Gulf');
+    await d.goto(base + '/companies?view=all&q=Marsa');
     await d.click('article:has-text("Marsa Payments") h3 a');
     await d.waitForSelector('[data-testid=company-page]');
     const bg = await d.evaluate(() => getComputedStyle(document.body).backgroundColor);

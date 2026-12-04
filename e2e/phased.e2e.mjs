@@ -32,7 +32,7 @@ try {
   await step('search filters the directory', async () => {
     await page.fill('input[aria-label="Search companies"]', 'nothing-matches');
     await page.waitForSelector('text=No companies found');
-    await page.fill('input[aria-label="Search companies"]', 'Gulf');
+    await page.fill('input[aria-label="Search companies"]', 'Marsa');
     await page.waitForSelector('article:has-text("Marsa Payments")');
   });
   await step('detail page shows the profile with source attribution and open jobs; no admin buttons for a candidate', async () => {

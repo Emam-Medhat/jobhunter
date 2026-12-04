@@ -65,7 +65,7 @@ try {
     await waitCount(page, '30 jobs');
   });
   await step('company and source filters', async () => {
-    await page.fill('input[aria-label=Company]', 'Nile');
+    await page.fill('input[aria-label=Company]', 'Delta');
     await waitCount(page, '1 job');
     await page.fill('input[aria-label=Company]', '');
     await waitCount(page, '30 jobs');
@@ -125,7 +125,7 @@ try {
     await page.selectOption('select[aria-label="Sort by"]', 'company');
     await page.waitForFunction(() => document.querySelector('article h3 a')?.innerText.length > 0);
     const first = await page.locator('article p').first().innerText();
-    assert.match(first, /^(Filler Co|Gulf|Nile|Fixture)/);
+    assert.match(first, /^(Filler Co|Marsa|Delta|Brightwell|Harbor|Najd|Lantern|Fixture)/);
     await page.selectOption('select[aria-label="Sort by"]', 'newest');
     await page.waitForFunction(() => document.querySelector('article h3')?.innerText.includes('Senior Laravel'));
   });

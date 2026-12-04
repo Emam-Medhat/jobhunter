@@ -17,7 +17,7 @@ try {
   await Promise.all([page.waitForURL(u => !u.pathname.includes('login')), page.click('button[type=submit]')]);
 
   await step('the registry-imported fixture company shows the official Bronnoysund link', async () => {
-    await page.goto(base + '/companies?view=all&q=Nordic');
+    await page.goto(base + '/companies?view=all&q=Fjordline');
     await page.waitForSelector('a:has-text("Fjordline Shipping ASA")');
     await Promise.all([page.waitForNavigation(), page.click('a:has-text("Fjordline Shipping ASA")')]);
     await page.waitForSelector('text=Brønnøysund 123456785');
@@ -29,7 +29,7 @@ try {
   });
 
   await step('the older EDGAR fixture link still renders (regression)', async () => {
-    await page.goto(base + '/companies?view=all&q=Registry');
+    await page.goto(base + '/companies?view=all&q=Capitol');
     await page.waitForSelector('a:has-text("Capitol Data Corp")');
     await Promise.all([page.waitForNavigation(), page.click('a:has-text("Capitol Data Corp")')]);
     await page.waitForSelector('text=SEC EDGAR CIK 7777777');
