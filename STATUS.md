@@ -902,3 +902,23 @@ What is in place:
 - Tests that a job page carries **no** `application/ld+json`, no `JobPosting` markup and `noindex, nofollow`, and that a signed-out visitor is redirected away from a job page.
 - Full Pest 520 passed (2444 assertions).
 
+
+## Phase PF1/PF2: the missing profile sections, endorsements and recommendations (Dec 4, 2026)
+
+What the profile already had: personal and professional fields, experience, education, certifications, projects, languages, skills, preferences, about, public/private visibility, avatar and cover.
+
+What this phase adds, all additive:
+- **Publications** (`candidate_publications`), **awards** (`candidate_awards`) and **volunteer experience** (`candidate_volunteer_experiences`), each owned by a candidate profile and edited in the same repeatable-row style as certifications, with the section counts added to the profile summary.
+- **Recommendations** (`profile_recommendations`): another signed-in user writes one from the public profile; it arrives as `pending`, the owner sees it in the editor and chooses *Show it* or *Hide it*, and only an `accepted` row is ever rendered publicly. One recommendation per author per profile; a hidden one cannot be re-submitted to get back in front of the owner.
+- **Skill endorsements** (`skill_endorsements`): one row per (profile, skill, endorser). Counts on the public profile and in the owner's editor are real `count(*)` values, so a skill nobody endorsed reads 0 endorsements.
+- Both interactions only work on a profile the owner made public, and never on your own: your own profile returns 403, a private or unknown one 404 (so a private profile never confirms it exists). Endorsing a skill the profile does not list is a 404.
+- Recommendations notify the owner through the existing notification system (database + mail per their notification preferences).
+- Arabic strings added for every new label (30 keys), and the recommendations block in the notifications page has its own branch.
+
+Honest completion percentage: `calculateCompletion()` still counts only the nine core fields plus skills, experience and education. The optional sections (publications, awards, volunteering, recommendations, endorsements) do **not** move the number, so filling a paper or an award can never push a profile towards 100% while the core fields are empty. A test pins that: adding one of each leaves the percentage unchanged.
+
+Visual check: public profile with all three new sections, a recommendation and real endorsement counts, plus the owner's editor showing the accepted recommendation and `MySQL - 1`, captured from the committed build (`e2e/profile-sections.e2e.mjs`, screenshots `pf1-public-profile.png`, `pf2-endorsed.png`, `pf1-owner-recommendations.png`).
+
+Tests: ProfileSectionsTest 6 passed (35 assertions) and RecommendationEndorsementTest 8 passed (43 assertions) - saving and reloading each new section, validation (title required, `javascript:` URL refused, end date before start refused), public vs private rendering, another user's recommendation id refused with 404, self-recommendation and self-endorsement refused, duplicate endorsement not counted twice, and the completion percentage staying honest. Full Pest **534 passed (2522 assertions)**.
+
+Known limits: a MySQL index name longer than 64 characters had to be shortened by hand (`skill_endorsements_unique`); the recommendation body is plain text with newlines kept; there is no recommendation report or block path yet - blocking is the next phase.

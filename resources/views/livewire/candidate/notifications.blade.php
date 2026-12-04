@@ -27,6 +27,11 @@
                     {{ ($n->data['action'] ?? '') === 'like' ? __('liked your post.') : __('commented on your post.') }}
                     @if($n->data['excerpt'] ?? null)<span class="muted">&ldquo;{{ $n->data['excerpt'] }}&rdquo;</span>@endif
                     <p style="margin:4px 0 0"><a href="{{ $n->data['url'] ?? '/feed' }}">Open the feed</a></p>
+                @elseif(($n->data['kind'] ?? '') === 'profile_recommendation')
+                    <strong>{{ $n->data['actor'] ?? __('Someone') }}</strong>
+                    {{ __('wrote you a recommendation.') }}
+                    @if($n->data['excerpt'] ?? null)<span class="muted">&ldquo;{{ $n->data['excerpt'] }}&rdquo;</span>@endif
+                    <p style="margin:4px 0 0"><a href="{{ $n->data['url'] ?? '/profile' }}">{{ __('Review it on your profile') }}</a></p>
                 @elseif(($n->data['kind'] ?? '') === 'connection_activity')
                     <strong>{{ $n->data['actor'] ?? __('Someone') }}</strong>
                     {{ ($n->data['action'] ?? '') === 'accepted' ? __('accepted your connection request.') : __('sent you a connection request.') }}

@@ -3,6 +3,8 @@
 namespace App\Livewire\Candidate;
 
 use App\Models\CandidateProfile;
+use App\Models\ProfileRecommendation;
+use App\Models\SkillEndorsement;
 use App\Models\Language;
 use App\Models\Skill;
 use App\Services\AuditLogger;
@@ -32,6 +34,9 @@ class ProfileForm extends Component
     public array $certifications = [];
     public array $languages = []; // [language_id => proficiency]
     public array $projects = [];
+    public array $publications = [];
+    public array $awards = [];
+    public array $volunteer = [];
     public string $about = '';
     public bool $public_profile = false;
     public string $slug = '';
@@ -50,7 +55,8 @@ class ProfileForm extends Component
 
     public function mount()
     {
-        $p = $this->profile()->load(['preferences', 'skills', 'experiences', 'educations', 'certifications', 'projects', 'languages']);
+        $p = $this->profile()->load(['preferences', 'skills', 'experiences', 'educations', 'certifications', 'projects', 'languages',
+            'publications', 'awards', 'volunteerExperiences']);
         $this->form = $p->only(['full_name', 'email', 'phone', 'current_country', 'current_city', 'nationality', 'headline',
             'years_of_experience', 'current_position', 'expected_salary', 'salary_currency', 'remote_preference',
             'relocation_preference', 'work_authorization', 'requires_visa_sponsorship', 'english_proficiency',
@@ -71,6 +77,12 @@ class ProfileForm extends Component
         $this->public_profile = (bool) $user->profile_public;
         $this->slug = (string) ($user->profile_slug ?? '');
         $this->projects = $p->projects->map->only(['name', 'url', 'description'])->all();
+        $this->publications = $p->publications->map->only(['title', 'publisher', 'url', 'published_on', 'description'])
+            ->map(fn ($r) => array_merge($r, ['published_on' => $r['published_on']?->format('Y-m-d')]))->all();
+        $this->awards = $p->awards->map->only(['title', 'issuer', 'awarded_on', 'description'])
+            ->map(fn ($r) => array_merge($r, ['awarded_on' => $r['awarded_on']?->format('Y-m-d')]))->all();
+        $this->volunteer = $p->volunteerExperiences->map->only(['organisation', 'role', 'started_on', 'ended_on', 'description'])
+            ->map(fn ($r) => array_merge($r, ['started_on' => $r['started_on']?->format('Y-m-d'), 'ended_on' => $r['ended_on']?->format('Y-m-d')]))->all();
     }
 
     public function addExperience() { $this->experiences[] = ['title' => '', 'company' => '', 'location' => '', 'start_date' => null, 'end_date' => null, 'is_current' => false, 'description' => '']; }
@@ -81,6 +93,26 @@ class ProfileForm extends Component
     public function removeCertification(int $i) { unset($this->certifications[$i]); $this->certifications = array_values($this->certifications); }
     public function addProject() { $this->projects[] = ['name' => '', 'url' => '', 'description' => '']; }
     public function removeProject(int $i) { unset($this->projects[$i]); $this->projects = array_values($this->projects); }
+    public function addPublication() { $this->publications[] = ['title' => '', 'publisher' => '', 'url' => '', 'published_on' => null, 'description' => '']; }
+    public function removePublication(int $i) { unset($this->publications[$i]); $this->publications = array_values($this->publications); }
+    public function addAward() { $this->awards[] = ['title' => '', 'issuer' => '', 'awarded_on' => null, 'description' => '']; }
+    public function removeAward(int $i) { unset($this->awards[$i]); $this->awards = array_values($this->awards); }
+    public function addVolunteer() { $this->volunteer[] = ['organisation' => '', 'role' => '', 'started_on' => null, 'ended_on' => null, 'description' => '']; }
+    public function removeVolunteer(int $i) { unset($this->volunteer[$i]); $this->volunteer = array_values($this->volunteer); }
+
+    /** Recommendations are written by other people. The owner only decides whether one is shown. */
+    public function acceptRecommendation(int $id): void { $this->setRecommendationStatus($id, ProfileRecommendation::ACCEPTED); }
+    public function hideRecommendation(int $id): void { $this->setRecommendationStatus($id, ProfileRecommendation::HIDDEN); }
+
+    private function setRecommendationStatus(int $id, string $status): void
+    {
+        // Scoped to the signed-in candidate's own profile: someone else's recommendation id is a 404.
+        $profile = $this->profile();
+        $rec = $profile->recommendations()->whereKey($id)->firstOrFail();
+        $rec->update(['status' => $status]);
+        AuditLogger::log('profile.recommendation_'.$status, $rec);
+        $this->saved = true;
+    }
 
     protected function rules(): array
     {
@@ -129,6 +161,20 @@ class ProfileForm extends Component
             'projects.*.name' => 'required|string|max:190',
             'projects.*.url' => $url,
             'projects.*.description' => 'nullable|string|max:2000',
+            'publications.*.title' => 'required|string|max:190',
+            'publications.*.publisher' => 'nullable|string|max:190',
+            'publications.*.url' => $url,
+            'publications.*.published_on' => 'nullable|date',
+            'publications.*.description' => 'nullable|string|max:2000',
+            'awards.*.title' => 'required|string|max:190',
+            'awards.*.issuer' => 'nullable|string|max:190',
+            'awards.*.awarded_on' => 'nullable|date',
+            'awards.*.description' => 'nullable|string|max:2000',
+            'volunteer.*.organisation' => 'required|string|max:190',
+            'volunteer.*.role' => 'nullable|string|max:190',
+            'volunteer.*.started_on' => 'nullable|date',
+            'volunteer.*.ended_on' => 'nullable|date|after_or_equal:volunteer.*.started_on',
+            'volunteer.*.description' => 'nullable|string|max:2000',
             'about' => 'nullable|string|max:3000',
             'public_profile' => 'boolean',
             'slug' => ['nullable', 'string', 'min:3', 'max:60', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('users', 'profile_slug')->ignore(Auth::id())],
@@ -170,6 +216,13 @@ class ProfileForm extends Component
             $profile->projects()->delete();
             $profile->projects()->createMany(collect($this->projects)->values()
                 ->map(fn ($e, $i) => array_merge(collect($e)->map(fn ($v) => $v === '' ? null : $v)->all(), ['position' => $i]))->all());
+
+            foreach (['publications', 'awards', 'volunteer'] as $section) {
+                $rel = ['publications' => 'publications', 'awards' => 'awards', 'volunteer' => 'volunteerExperiences'][$section];
+                $profile->{$rel}()->delete();
+                $profile->{$rel}()->createMany(collect($this->{$section})->values()
+                    ->map(fn ($row) => array_map(fn ($v) => $v === '' ? null : $v, $row))->all());
+            }
 
             $langSync = collect($this->languages)->filter(fn ($lvl) => filled($lvl))
                 ->filter(fn ($lvl, $id) => Language::whereKey($id)->exists())
@@ -245,6 +298,15 @@ class ProfileForm extends Component
 
         return view('livewire.candidate.profile-form', [
             'completion' => $profile?->calculateCompletion() ?? 0,
+            'recommendations' => $profile
+                ? $profile->recommendations()->with('author')->orderByRaw("status = 'pending' desc")->latest()->get()
+                : collect(),
+            'endorsementCounts' => $profile
+                ? SkillEndorsement::where('candidate_profile_id', $profile->id)
+                    ->join('skills', 'skills.id', '=', 'skill_endorsements.skill_id')
+                    ->selectRaw('skills.name as name, count(*) as total')->groupBy('skills.name')
+                    ->orderByDesc('total')->get()
+                : collect(),
             'allLanguages' => Language::orderBy('name')->get(),
             'remoteOptions' => CandidateProfile::REMOTE_OPTIONS,
             'relocationOptions' => CandidateProfile::RELOCATION_OPTIONS,

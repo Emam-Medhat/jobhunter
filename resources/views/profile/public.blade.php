@@ -106,10 +106,114 @@
             </section>
         @endif
 
+        @if($publications->isNotEmpty())
+            <section class="pp-section">
+                <h2>{{ __('Publications') }}</h2>
+                <ul class="pp-timeline">
+                    @foreach($publications as $pub)
+                        <li>
+                            <strong>{{ $pub->title }}</strong>
+                            <span class="pp-sub">{{ $pub->publisher }}</span>
+                            <span class="pp-when">{{ $pub->published_on?->format('M Y') }}</span>
+                            @php($pubUrl = \App\Http\Controllers\PublicProfileController::safeUrl($pub->url))
+                            @if($pubUrl)
+                                <a class="pp-sub" href="{{ $pubUrl }}" target="_blank" rel="noopener noreferrer nofollow">{{ __('Read it') }}</a>
+                            @endif
+                            @if(filled($pub->description))<p class="pp-text">{!! nl2br(e($pub->description)) !!}</p>@endif
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
+        @if($awards->isNotEmpty())
+            <section class="pp-section">
+                <h2>{{ __('Awards') }}</h2>
+                <ul class="pp-timeline">
+                    @foreach($awards as $aw)
+                        <li>
+                            <strong>{{ $aw->title }}</strong>
+                            <span class="pp-sub">{{ $aw->issuer }}</span>
+                            <span class="pp-when">{{ $aw->awarded_on?->format('M Y') }}</span>
+                            @if(filled($aw->description))<p class="pp-text">{!! nl2br(e($aw->description)) !!}</p>@endif
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
+        @if($volunteer->isNotEmpty())
+            <section class="pp-section">
+                <h2>{{ __('Volunteer experience') }}</h2>
+                <ul class="pp-timeline">
+                    @foreach($volunteer as $v)
+                        <li>
+                            <strong>{{ $v->role ?: __('Volunteer') }}</strong>
+                            <span class="pp-sub">{{ $v->organisation }}</span>
+                            <span class="pp-when">{{ $v->started_on?->format('M Y') }}@if($v->started_on) - @endif{{ $v->ended_on?->format('M Y') ?? ($v->started_on ? __('Present') : '') }}</span>
+                            @if(filled($v->description))<p class="pp-text">{!! nl2br(e($v->description)) !!}</p>@endif
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         @if($skills->isNotEmpty())
             <section class="pp-section">
                 <h2>{{ __('Skills') }}</h2>
-                <p class="pp-chips">@foreach($skills as $s)<span class="chip">{{ $s }}</span>@endforeach</p>
+                <ul class="pp-endorse" data-testid="skill-endorsements">
+                    @foreach($skills as $s)
+                        <li wire:key="skill-{{ $s['id'] }}">
+                            <span class="chip">{{ $s['name'] }}</span>
+                            <span class="muted" data-testid="endorse-count-{{ $s['id'] }}">
+                                {{ trans_choice(':count endorsement|:count endorsements', $s['count'], ['count' => $s['count']]) }}
+                            </span>
+                            @if($canInteract && ! $s['endorsed'])
+                                <form method="POST" action="{{ route('profile.endorse', ['slug' => $user->profile_slug, 'skill' => $s['id']]) }}">
+                                    @csrf
+                                    <button type="submit" class="link" data-testid="endorse-{{ $s['id'] }}">{{ __('Endorse') }}</button>
+                                </form>
+                            @elseif($canInteract && $s['endorsed'])
+                                <span class="ok" data-testid="endorsed-{{ $s['id'] }}">{{ __('Endorsed') }}</span>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
+        @if($recommendations->isNotEmpty())
+            <section class="pp-section">
+                <h2>{{ __('Recommendations') }}</h2>
+                @foreach($recommendations as $rec)
+                    <blockquote class="pp-quote" data-testid="recommendation-{{ $rec->id }}">
+                        <p>{!! nl2br(e($rec->body)) !!}</p>
+                        <footer>
+                            <strong>{{ $rec->author?->name ?? __('Former colleague') }}</strong>
+                            @if(filled($rec->relationship))<span class="pp-sub">{{ $rec->relationship }}</span>@endif
+                        </footer>
+                    </blockquote>
+                @endforeach
+            </section>
+        @endif
+
+        @if($canInteract)
+            <section class="pp-section" id="recommend">
+                <h2>{{ __('Write a recommendation') }}</h2>
+                <p class="muted">{{ __('It goes to the owner first. Nothing is shown until they accept it.') }}</p>
+                @if(session('ok'))<p class="ok">{{ session('ok') }}</p>@endif
+                @if(session('error'))<p class="err">{{ session('error') }}</p>@endif
+                <form method="POST" action="{{ route('profile.recommend', ['slug' => $user->profile_slug]) }}" class="stack" data-testid="recommend-form">
+                    @csrf
+                    <label>{{ __('How do you know them?') }}
+                        <input type="text" name="relationship" maxlength="100" value="{{ old('relationship') }}" placeholder="{{ __('Worked together at ...') }}">
+                    </label>
+                    <label>{{ __('Your recommendation') }}
+                        <textarea name="body" rows="5" maxlength="2000" required minlength="20">{{ old('body') }}</textarea>
+                    </label>
+                    @error('body')<p class="err">{{ $message }}</p>@enderror
+                    <button type="submit" class="btn">{{ __('Send recommendation') }}</button>
+                </form>
             </section>
         @endif
 
@@ -120,7 +224,9 @@
             </section>
         @endif
 
-        @if($experiences->isEmpty() && $educations->isEmpty() && $projects->isEmpty() && $certifications->isEmpty() && $skills->isEmpty() && ! filled($about))
+        @if($experiences->isEmpty() && $educations->isEmpty() && $projects->isEmpty() && $certifications->isEmpty()
+            && $publications->isEmpty() && $awards->isEmpty() && $volunteer->isEmpty() && $skills->isEmpty()
+            && $recommendations->isEmpty() && ! filled($about))
             <p class="muted">{{ __('This profile has no sections filled in yet.') }}</p>
         @endif
     </article>

@@ -461,6 +461,19 @@ body.landing-body{background:radial-gradient(90% 60% at 8% -10%,#EFEAFF 0,transp
 .pp-sub{color:var(--ink-2);font-size:.9rem;overflow-wrap:anywhere}
 .pp-when{color:var(--muted);font-size:.8rem}
 .pp-chips{display:flex;gap:.4rem;flex-wrap:wrap;margin:.3rem 0 0}
+.pf-rec{display:block!important}
+.pf-rec>strong{display:inline}
+.pf-rec>p{margin:.4rem 0;color:var(--ink-2)}
+.pf-rec>div{margin-top:.4rem}
+.pp-endorse{list-style:none;margin:.3rem 0 0;padding:0;display:flex;flex-direction:column;gap:.35rem}
+.pp-endorse li{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.pp-endorse form{margin:0}
+.pp-quote{margin:0 0 .9rem;padding:.7rem .9rem;border-left:3px solid var(--brand,#4f46e5);background:var(--surface);border-radius:0 10px 10px 0}
+.pp-quote p{margin:0 0 .4rem}
+.pp-quote footer{display:flex;gap:.4rem;flex-wrap:wrap;align-items:baseline;font-size:.85rem}
+#recommend form.stack{gap:.6rem;margin-top:.4rem}
+#recommend label{display:flex;flex-direction:column;gap:.25rem;font-size:.9rem}
+#recommend input,#recommend textarea{width:100%}
 .pp-footer{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:1rem clamp(1rem,4vw,2.5rem);border-top:1px solid var(--line);background:var(--surface);font-size:.82rem;color:var(--muted)}
 @media (max-width:640px){
   .pp-cover{height:110px}

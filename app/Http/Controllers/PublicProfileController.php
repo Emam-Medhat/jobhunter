@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ProfileRecommendation;
+use App\Models\SkillEndorsement;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -23,7 +25,8 @@ class PublicProfileController extends Controller
         // 404 rather than 403: a private or unknown profile must not reveal that it exists.
         abort_unless($user, 404);
 
-        $profile = $user->candidateProfile?->load(['experiences', 'educations', 'certifications', 'projects', 'skills', 'languages']);
+        $profile = $user->candidateProfile?->load(['experiences', 'educations', 'certifications', 'projects', 'skills', 'languages',
+                'publications', 'awards', 'volunteerExperiences']);
 
         $links = collect([
             'Portfolio' => $profile?->portfolio_url,
@@ -31,7 +34,21 @@ class PublicProfileController extends Controller
             'LinkedIn' => $profile?->linkedin_url,
         ])->filter(fn ($url) => self::safeUrl($url));
 
-        $skills = $profile?->skills->pluck('name')->filter()->values() ?? collect();
+        // Endorsement counts are real counts from the database; a skill nobody endorsed shows 0.
+        $counts = $profile
+            ? SkillEndorsement::where('candidate_profile_id', $profile->id)
+                ->selectRaw('skill_id, count(*) as c')->groupBy('skill_id')->pluck('c', 'skill_id')
+            : collect();
+        $mine = $profile && auth()->check()
+            ? SkillEndorsement::where('candidate_profile_id', $profile->id)->where('endorser_id', auth()->id())->pluck('skill_id')->all()
+            : [];
+
+        $skills = $profile?->skills->map(fn ($s) => [
+            'id' => $s->id,
+            'name' => $s->name,
+            'count' => (int) ($counts[$s->id] ?? 0),
+            'endorsed' => in_array($s->id, $mine, true),
+        ])->filter(fn ($s) => filled($s['name']))->values() ?? collect();
         $languages = $profile?->languages
             ->map(fn ($l) => ['name' => $l->name, 'level' => $l->pivot->proficiency])
             ->filter(fn ($l) => filled($l['name']))->values() ?? collect();
@@ -48,11 +65,19 @@ class PublicProfileController extends Controller
             'coverUrl' => $user->cover_path ? Storage::disk('public')->url($user->cover_path) : null,
             'links' => $links,
             'skills' => $skills,
+            // Only recommendations the owner accepted are ever public.
+            'recommendations' => $profile
+                ? $profile->recommendations()->with('author')->where('status', ProfileRecommendation::ACCEPTED)->latest()->get()
+                : collect(),
+            'canInteract' => auth()->check() && auth()->id() !== $user->id,
             'languages' => $languages,
             'experiences' => $profile?->experiences ?? collect(),
             'educations' => $profile?->educations ?? collect(),
             'certifications' => $profile?->certifications ?? collect(),
             'projects' => $profile?->projects ?? collect(),
+            'publications' => $profile?->publications ?? collect(),
+            'awards' => $profile?->awards ?? collect(),
+            'volunteer' => $profile?->volunteerExperiences ?? collect(),
             'isOwner' => auth()->id() === $user->id,
             'memberSince' => $user->created_at,
         ]);

@@ -108,6 +108,11 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         Route::get('/candidates', \App\Livewire\Employer\Applicants::class)->name('applicants');
     });
     Route::get('/profile', ProfileForm::class)->name('profile');
+    // Interactions on someone else's public profile. Both refuse your own profile and private profiles.
+    Route::post('/p/{slug}/recommend', [\App\Http\Controllers\ProfileInteractionController::class, 'recommend'])
+        ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->middleware('throttle:20,1')->name('profile.recommend');
+    Route::post('/p/{slug}/endorse/{skill}', [\App\Http\Controllers\ProfileInteractionController::class, 'endorse'])
+        ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->whereNumber('skill')->middleware('throttle:60,1')->name('profile.endorse');
     Route::get('/feed', \App\Livewire\Social\Feed::class)->name('feed');
     Route::get('/connections', \App\Livewire\Social\Connections::class)->name('connections');
     Route::get('/matches', \App\Livewire\Candidate\Matches::class)->name('matches');

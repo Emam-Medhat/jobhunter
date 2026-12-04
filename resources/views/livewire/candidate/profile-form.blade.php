@@ -21,6 +21,9 @@
                 <div><dt>{{ __('Experience') }}</dt><dd>{{ count($experiences) }}</dd></div>
                 <div><dt>{{ __('Education') }}</dt><dd>{{ count($educations) }}</dd></div>
                 <div><dt>{{ __('Certifications') }}</dt><dd>{{ count($certifications) }}</dd></div>
+                <div><dt>{{ __('Publications') }}</dt><dd>{{ count($publications) }}</dd></div>
+                <div><dt>{{ __('Awards') }}</dt><dd>{{ count($awards) }}</dd></div>
+                <div><dt>{{ __('Volunteering') }}</dt><dd>{{ count($volunteer) }}</dd></div>
             </dl>
             <p class="muted pf-tip">{{ __('Your profile is used to score jobs and to fill in eligibility checks. It stays private unless you turn on the public profile further down.') }}</p>
         </div>
@@ -65,6 +68,12 @@
         </fieldset>
         <fieldset class="pf-card"><legend>Technical skills</legend>
             <label>Skills (comma separated) <input type="text" wire:model="skills_text"></label>
+            @if($endorsementCounts->isNotEmpty())
+                <div class="muted" data-testid="endorsement-counts">
+                    {{ __('Endorsements from other people:') }}
+                    @foreach($endorsementCounts as $e)<span class="chip">{{ $e->name }} - {{ $e->total }}</span>@endforeach
+                </div>
+            @endif
         </fieldset>
         <fieldset class="pf-card"><legend>Languages</legend>
             <div class="grid">
@@ -172,6 +181,70 @@
                 <button type="button" class="link" wire:click="removeProject({{ $i }})">Remove</button></div>
             @endforeach
             <button type="button" class="btn secondary" wire:click="addProject" data-testid="add-project">Add project</button>
+        </fieldset>
+        <fieldset class="pf-card"><legend>Publications</legend>
+            @foreach($publications as $i => $pub)
+                <div class="repeat" wire:key="pub-{{ $i }}"><div class="grid">
+                    <label>Title <input type="text" wire:model="publications.{{ $i }}.title"></label>
+                    <label>Publisher <input type="text" wire:model="publications.{{ $i }}.publisher"></label>
+                    <label>Link <input type="url" wire:model="publications.{{ $i }}.url" placeholder="https://"></label>
+                    <label>Date <input type="date" wire:model="publications.{{ $i }}.published_on"></label>
+                </div>
+                <label>Description <textarea wire:model="publications.{{ $i }}.description" rows="2"></textarea></label>
+                @error("publications.$i.*")<p class="err">{{ $message }}</p>@enderror
+                <button type="button" class="link" wire:click="removePublication({{ $i }})">Remove</button></div>
+            @endforeach
+            <button type="button" class="btn secondary" wire:click="addPublication" data-testid="add-publication">Add publication</button>
+        </fieldset>
+        <fieldset class="pf-card"><legend>Awards</legend>
+            @foreach($awards as $i => $aw)
+                <div class="repeat" wire:key="award-{{ $i }}"><div class="grid">
+                    <label>Title <input type="text" wire:model="awards.{{ $i }}.title"></label>
+                    <label>Issuer <input type="text" wire:model="awards.{{ $i }}.issuer"></label>
+                    <label>Date <input type="date" wire:model="awards.{{ $i }}.awarded_on"></label>
+                </div>
+                <label>Description <textarea wire:model="awards.{{ $i }}.description" rows="2"></textarea></label>
+                @error("awards.$i.*")<p class="err">{{ $message }}</p>@enderror
+                <button type="button" class="link" wire:click="removeAward({{ $i }})">Remove</button></div>
+            @endforeach
+            <button type="button" class="btn secondary" wire:click="addAward" data-testid="add-award">Add award</button>
+        </fieldset>
+        <fieldset class="pf-card"><legend>Volunteer experience</legend>
+            @foreach($volunteer as $i => $v)
+                <div class="repeat" wire:key="vol-{{ $i }}"><div class="grid">
+                    <label>Organisation <input type="text" wire:model="volunteer.{{ $i }}.organisation"></label>
+                    <label>Role <input type="text" wire:model="volunteer.{{ $i }}.role"></label>
+                    <label>Started <input type="date" wire:model="volunteer.{{ $i }}.started_on"></label>
+                    <label>Ended <input type="date" wire:model="volunteer.{{ $i }}.ended_on"></label>
+                </div>
+                <label>Description <textarea wire:model="volunteer.{{ $i }}.description" rows="2"></textarea></label>
+                @error("volunteer.$i.*")<p class="err">{{ $message }}</p>@enderror
+                <button type="button" class="link" wire:click="removeVolunteer({{ $i }})">Remove</button></div>
+            @endforeach
+            <button type="button" class="btn secondary" wire:click="addVolunteer" data-testid="add-volunteer">Add volunteer experience</button>
+        </fieldset>
+        <fieldset class="pf-card"><legend>Recommendations</legend>
+            <p class="muted" style="margin-top:0">{{ __('Other people write these from your public profile. Nothing is shown until you accept it.') }}</p>
+            @forelse($recommendations as $rec)
+                <div class="repeat pf-rec" wire:key="rec-{{ $rec->id }}" data-testid="recommendation-row-{{ $rec->id }}">
+                    <strong>{{ $rec->author?->name ?? __('Someone') }}</strong>
+                    @if(filled($rec->relationship))<span class="muted">{{ $rec->relationship }}</span>@endif
+                    <p>{{ \Illuminate\Support\Str::limit($rec->body, 240) }}</p>
+                    <span class="muted" data-testid="recommendation-status-{{ $rec->id }}">
+                        {{ $rec->status === 'accepted' ? __('Shown on your public profile') : ($rec->status === 'hidden' ? __('Hidden') : __('Waiting for your decision')) }}
+                    </span>
+                    <div>
+                        @if($rec->status !== 'accepted')
+                            <button type="button" class="btn secondary" wire:click="acceptRecommendation({{ $rec->id }})" data-testid="accept-{{ $rec->id }}">{{ __('Show it') }}</button>
+                        @endif
+                        @if($rec->status !== 'hidden')
+                            <button type="button" class="link" wire:click="hideRecommendation({{ $rec->id }})" data-testid="hide-{{ $rec->id }}">{{ __('Hide it') }}</button>
+                        @endif
+                    </div>
+                </div>
+            @empty
+                <p class="muted" data-testid="no-recommendations">{{ __('No recommendations yet.') }}</p>
+            @endforelse
         </fieldset>
         @if($errors->any())<p class="err">Please fix the highlighted fields:</p><ul class="err">@foreach($errors->all() as $m)<li>{{ $m }}</li>@endforeach</ul>@endif
         <div class="pf-actions">

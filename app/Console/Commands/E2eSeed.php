@@ -143,6 +143,13 @@ class E2eSeed extends Command
         $cp->projects()->create(['name' => 'Global Job Hunter', 'url' => 'https://example.test/jobhunter', 'description' => 'Job board with source adapters and match scoring.', 'position' => 0]);
         $cp->certifications()->create(['name' => 'AWS Cloud Practitioner', 'issuer' => 'Amazon Web Services', 'issued_on' => '2024-05-01']);
         $cp->skills()->sync(collect(['PHP', 'Laravel', 'MySQL', 'Redis'])->mapWithKeys(fn ($n) => [\App\Models\Skill::findOrCreateByName($n)->id => []])->all());
+        // Phase PF1 fixtures: the profile sections added later (test DB only).
+        $cp->publications()->create(['title' => 'Indexing strategies for MySQL', 'publisher' => 'Nile Tech Review',
+            'url' => 'https://example.test/articles/indexing', 'published_on' => '2025-04-10',
+            'description' => 'How compound indexes behave under range filters, measured on a 40M row table.']);
+        $cp->awards()->create(['title' => 'Engineer of the year', 'issuer' => 'Nile Robotics', 'awarded_on' => '2024-12-01']);
+        $cp->volunteerExperiences()->create(['organisation' => 'Resala', 'role' => 'Mentor',
+            'started_on' => '2023-01-15', 'ended_on' => '2023-09-15', 'description' => 'Weekly Laravel sessions for computer science students.']);
         $u->forceFill(['profile_slug' => 'e2e-candidate', 'profile_public' => true,
             'profile_about' => 'I build backend systems in Laravel. Currently looking for remote work.'])->save();
 
@@ -169,6 +176,20 @@ class E2eSeed extends Command
         $second->assignRole('candidate');
         $second->profile()->create([]);
         \App\Models\CandidateProfile::factory()->create(['user_id' => $second->id, 'full_name' => 'Second Fixture', 'headline' => 'Product designer']);
+        // Phase PF2 fixtures: one accepted recommendation and two endorsements, so the counts are real (test DB only).
+        \App\Models\ProfileRecommendation::create([
+            'candidate_profile_id' => $cp->id, 'author_id' => $second->id,
+            'relationship' => 'Worked together at Nile Robotics',
+            'body' => 'Omar took over the billing rewrite and shipped it without a single rollback.',
+            'status' => \App\Models\ProfileRecommendation::ACCEPTED,
+        ]);
+        foreach (['PHP', 'Laravel'] as $skillName) {
+            \App\Models\SkillEndorsement::firstOrCreate([
+                'candidate_profile_id' => $cp->id,
+                'skill_id' => \App\Models\Skill::findOrCreateByName($skillName)->id,
+                'endorser_id' => $second->id,
+            ]);
+        }
 
         // Phase MOD1 fixture: one open report, so the moderation queue has a real row (test DB only).
         if (! \App\Models\ContentReport::where('reporter_id', $u->id)->exists()) {
