@@ -902,7 +902,6 @@
   "Search real job postings collected from company career sites and job boards. Every posting links back to the original application page.": "ابحث في إعلانات وظائف حقيقية مجموعة من مواقع الشركات ولوحات الوظائف. كل إعلان يعيدك إلى صفحة التقديم الأصلية.",
   "Search saved. Alerts only list jobs that arrive after the previous alert.": "تم حفظ البحث. تعرض التنبيهات الوظائف الجديدة التي تصل بعد التنبيه السابق فقط.",
   "Search the profiles people made public. Private profiles are never listed here.": "ابحث في الملفات التي جعلها أصحابها عامة. الملفات الخاصة لا تظهر هنا أبداً.",
-  "Search title, description or company": "ابحث في المسمى أو الوصف أو الشركة",
   "Sector": "القطاع",
   "Security": "الأمان",
   "See My CVs": "عرض سيرتي الذاتية",
@@ -1553,5 +1552,6 @@
   "A video can be at most :seconds seconds long.": "يجب ألا تزيد مدة الفيديو على :seconds ثانية.",
   "A video can be at most :w by :h pixels.": "يجب ألا يزيد حجم إطار الفيديو على :w × :h بكسل.",
   "Video uploads are unavailable right now because the video checker is not installed.": "رفع الفيديو غير متاح حاليًا لأن أداة فحص الفيديو غير مثبّتة.",
-  "This video took too long to check and was refused.": "استغرق فحص هذا الفيديو وقتًا طويلًا فتم رفضه."
+  "This video took too long to check and was refused.": "استغرق فحص هذا الفيديو وقتًا طويلًا فتم رفضه.",
+  "Search title or company": "ابحث في المسمى أو الشركة"
 }

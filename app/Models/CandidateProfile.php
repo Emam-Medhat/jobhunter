@@ -62,10 +62,11 @@ class CandidateProfile extends Model
         $fields = ['full_name', 'email', 'current_country', 'current_city', 'headline', 'years_of_experience',
             'current_position', 'remote_preference', 'english_proficiency'];
         $filled = collect($fields)->filter(fn ($f) => filled($this->{$f}))->count();
-        $parts = count($fields) + 3;
+        $parts = count($fields) + 4;
         $filled += $this->skills()->exists() ? 1 : 0;
         $filled += $this->experiences()->exists() ? 1 : 0;
         $filled += $this->educations()->exists() ? 1 : 0;
+        $filled += \App\Models\Cv::where('user_id', $this->user_id)->exists() ? 1 : 0;
 
         return (int) round($filled / $parts * 100);
     }

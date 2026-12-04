@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Http;
 /** Fixture data for browser tests. Refuses to run anywhere except the isolated test database. */
 class E2eSeed extends Command
 {
-    protected $signature = 'e2e:seed';
+    protected $signature = 'e2e:seed {--real : also copy real imported jobs from the dev database (read-only) for screenshots}';
     protected $description = 'Reset the TEST database and load fixture jobs for browser E2E tests (never touches jobhunter)';
 
     public function handle(): int
@@ -57,13 +57,17 @@ class E2eSeed extends Command
         $base = fn (int $i, array $o) => array_merge(['external_id' => 'fx'.$i, 'title' => 'Filler Role '.$i, 'company_name' => 'Filler Co', 'location' => 'Cairo, Egypt', 'workplace_type' => 'onsite',
             'employment_type' => 'full_time', 'description' => '<p>Filler description</p>', 'application_url' => 'https://boards.example.test/fx'.$i, 'original_url' => 'https://boards.example.test/fx'.$i,
             'published_at' => now()->subDays(2)->subMinutes($i)], $o);
-        $ing->ingest($gh, $base(101, ['title' => 'Fixture Senior Laravel Engineer', 'company_name' => 'Gulf Fixture Tech', 'location' => 'Dubai, UAE', 'workplace_type' => 'remote', 'employment_type' => 'contract',
+        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(101, ['title' => 'Fixture Senior Laravel Engineer', 'company_name' => 'Gulf Fixture Tech', 'location' => 'Dubai, UAE', 'workplace_type' => 'remote', 'employment_type' => 'contract',
             'salary_min' => 8000, 'salary_max' => 12000, 'salary_currency' => 'USD', 'published_at' => now()->subHours(3),
             'description' => '<p onclick="window.__xss=1">Build <b>great</b> APIs.</p><script>window.__xss=1</script><img src=x onerror="window.__xss=1">']));
-        $ing->ingest($gh, $base(102, ['title' => 'Fixture Junior Support Agent', 'company_name' => 'Nile Fixture', 'published_at' => now()->subHours(5)]));
-        $ing->ingest($gh, $base(103, ['title' => 'Fixture Remote Saudi Analyst', 'company_name' => 'Riyadh Fixture', 'location' => 'Remote - Saudi Arabia', 'workplace_type' => 'remote', 'description' => '<p>Analyse data for our team. This role is remote within Saudi Arabia only.</p>', 'published_at' => now()->subHours(6)]));
-        $ing->ingest($gh, $base(104, ['title' => 'Fixture Unknown Location Clerk', 'company_name' => 'Nowhere Fixture', 'location' => '', 'workplace_type' => 'onsite', 'published_at' => now()->subHours(7)]));
-        foreach (range(1, 24) as $i) { $ing->ingest($gh, $base($i, [])); }
+        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(102, ['title' => 'Fixture Junior Support Agent', 'company_name' => 'Nile Fixture', 'published_at' => now()->subHours(5)]));
+        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(103, ['title' => 'Fixture Remote Saudi Analyst', 'company_name' => 'Riyadh Fixture', 'location' => 'Remote - Saudi Arabia', 'workplace_type' => 'remote', 'description' => '<p>Analyse data for our team. This role is remote within Saudi Arabia only.</p>', 'published_at' => now()->subHours(6)]));
+        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(104, ['title' => 'Fixture Unknown Location Clerk', 'company_name' => 'Nowhere Fixture', 'location' => '', 'workplace_type' => 'onsite', 'published_at' => now()->subHours(7)]));
+        if (! $this->option('real')) {
+            foreach (range(1, 24) as $i) { $ing->ingest($gh, $base($i, [])); }
+        } else {
+            $skipNamedFixtures = true;
+        }
 
         // Phase D fixture: a pre-enriched company profile (fixture values, test DB only; no real API call is made in E2E).
         \App\Models\Company::where('normalized_name', 'gulf fixture tech')->first()?->forceFill([
@@ -99,7 +103,7 @@ class E2eSeed extends Command
             'discovery_source' => 'wikidata', 'discovered_at' => now(),
         ]);
         \App\Models\CompanyEnrichmentReview::create([
-            'company_id' => \App\Models\Company::where('normalized_name', 'nile fixture')->first()->id,
+            'company_id' => \App\Models\Company::where('normalized_name', 'nile fixture')->first()?->id ?? \App\Models\Company::value('id'),
             'source' => 'wikidata', 'status' => 'pending', 'reason' => 'Several entities share this name and nothing distinguishes them (no website, no country).',
             'candidates' => [['qid' => 'Q111', 'label' => 'Nile Fixture (ship company)', 'country' => 'United Kingdom'], ['qid' => 'Q222', 'label' => 'Nile Fixture', 'country' => 'Egypt']],
         ]);
@@ -121,6 +125,10 @@ class E2eSeed extends Command
         \Illuminate\Support\Facades\DB::table('ai_usage_logs')->insert(['feature' => 'check', 'provider' => 'gemini', 'outcome' => 'failed', 'error_kind' => 'rate_limited', 'attempt' => 1, 'fallback' => false, 'latency_ms' => 210, 'created_at' => now()->subHour()]);
         $src = \App\Models\Source::first();
         if ($src) { \Illuminate\Support\Facades\DB::table('source_health_metrics')->updateOrInsert(['source_id' => $src->id, 'day' => now()->toDateString()], ['runs' => 2, 'successes' => 2, 'failures' => 0, 'rate_limited' => 0, 'fetched' => 12, 'created' => 1, 'rejected' => 11, 'updated_at' => now()]); }
+
+        if ($this->option('real')) {
+            $this->copyRealJobs();
+        }
 
         // Phase E fixture: one unread database notification for the candidate (mail goes to the log mailer in testing).
         $u->notify(new \App\Notifications\FollowUpDue([['title' => 'Fixture Senior Laravel Engineer', 'company' => 'Gulf Fixture Tech', 'next_action' => 'Send thank-you email', 'due' => '2026-12-01']]));
@@ -174,11 +182,21 @@ class E2eSeed extends Command
         );
 
         // Two tracked applications so the staff user page has real rows to show.
-        foreach ([['Backend Engineer', 'Gulf Fixture Tech', 'applied'], ['Data Analyst', 'Nile Systems', 'interview']] as $i => [$title, $company, $stage]) {
-            \App\Models\Application::firstOrCreate(
-                ['user_id' => $u->id, 'job_id' => null, 'title' => $title],
-                ['company_name' => $company, 'stage' => $stage, 'applied_at' => now()->subDays(10 - $i), 'next_action_at' => now()->addDays(3)]
-            );
+        if ($this->option('real')) {
+            $stages = ['applied', 'interview'];
+            foreach (\App\Models\Job::whereNotNull('company_name')->orderByDesc('published_at')->limit(2)->get() as $i => $job) {
+                \App\Models\Application::firstOrCreate(
+                    ['user_id' => $u->id, 'job_id' => $job->id, 'title' => $job->title],
+                    ['company_name' => $job->company_name, 'stage' => $stages[$i], 'applied_at' => now()->subDays(10 - $i), 'next_action_at' => now()->addDays(3)]
+                );
+            }
+        } else {
+            foreach ([['Backend Engineer', 'Gulf Fixture Tech', 'applied'], ['Data Analyst', 'Nile Systems', 'interview']] as $i => [$title, $company, $stage]) {
+                \App\Models\Application::firstOrCreate(
+                    ['user_id' => $u->id, 'job_id' => null, 'title' => $title],
+                    ['company_name' => $company, 'stage' => $stage, 'applied_at' => now()->subDays(10 - $i), 'next_action_at' => now()->addDays(3)]
+                );
+            }
         }
 
         $second = User::factory()->create(['email' => 'e2e-second@example.test', 'password' => bcrypt('E2e-fixture-pass-1')]);
@@ -220,5 +238,42 @@ class E2eSeed extends Command
         $this->info('E2E fixtures ready (fake HTTP, test DB).');
 
         return self::SUCCESS;
+    }
+
+    /** Copy the newest real imported jobs (and their companies) from the dev database, read-only, for honest screenshots. */
+    private function copyRealJobs(): void
+    {
+        config(['database.connections.jobhunter_dev' => array_merge(config('database.connections.mysql'), ['database' => 'jobhunter', 'username' => 'root', 'password' => ''])]);
+        $dev = DB::connection('jobhunter_dev');
+        $jobs = $dev->table('jobs')->whereNotNull('published_at')->orderByDesc('published_at')->limit(500)->get()
+            ->map(fn ($r) => (array) $r)->all();
+        if ($jobs === []) {
+            $this->warn('No real jobs found in the dev database; fixtures only.');
+
+            return;
+        }
+        // Companies first: jobs.company_id is a foreign key. An id already taken by a fixture
+        // company is a different company, so the job keeps its company_name text but no link.
+        // Real mode shows only real jobs: drop the fixture jobs first (test database only, guarded in handle()).
+        DB::table('jobs')->delete();
+        $taken = DB::table('companies')->pluck('id')->flip();
+        $companyIds = collect($jobs)->pluck('company_id')->filter()->unique()->values()->all();
+        if ($companyIds !== []) {
+            $companies = $dev->table('companies')->whereIn('id', $companyIds)->get()->map(fn ($r) => (array) $r)->all();
+            foreach (array_chunk($companies, 100) as $chunk) {
+                DB::table('companies')->insertOrIgnore($chunk);
+            }
+        }
+        foreach ($jobs as &$job) {
+            if ($job['company_id'] !== null && isset($taken[$job['company_id']])) {
+                $job['company_id'] = null;
+            }
+        }
+        unset($job);
+        foreach (array_chunk($jobs, 100) as $chunk) {
+            DB::table('jobs')->insertOrIgnore($chunk);
+        }
+        DB::purge('jobhunter_dev');
+        $this->info('Copied '.count($jobs).' real jobs from the dev database.');
     }
 }

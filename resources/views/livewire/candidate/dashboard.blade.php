@@ -68,7 +68,7 @@
     <section class="cards">
         <div class="card" data-testid="dash-profile"><span class="muted">{{ __('Profile completion') }}</span><strong class="big">{{ $completion }}%</strong>
             <div class="bar"><span style="width: {{ $completion }}%"></span></div>
-            <a href="{{ route('profile') }}">{{ __('Complete your profile') }}</a></div>
+            @if($completion < 100)<a href="{{ route('profile') }}">{{ __('Complete your profile') }}</a>@endif</div>
         <div class="card" data-testid="dash-cvs"><span class="muted">{{ __('My CVs') }}</span><strong class="big">{{ $cvs->count() }}</strong>
             @if($default)<p>{{ __('Default: :label (v:version)', ['label' => $default->label ?: $default->original_name, 'version' => $default->version]) }}</p>@endif
             <a href="{{ route('cvs') }}">{{ __('Manage CVs') }}</a></div>

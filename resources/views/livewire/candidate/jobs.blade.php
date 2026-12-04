@@ -62,7 +62,7 @@
         @endforeach
     </nav>
     <form class="filters" wire:submit.prevent>
-        <input type="search" wire:model.live.debounce.400ms="q" placeholder="{{ __('Search title, description or company') }}" aria-label="{{ __('Search jobs') }}">
+        <input type="search" wire:model.live.debounce.400ms="q" placeholder="{{ __('Search title or company') }}" aria-label="{{ __('Search jobs') }}">
         <select wire:model.live="country" aria-label="{{ __('Country') }}"><option value="">{{ __('Any country') }}</option>@foreach($options['countries'] as $o)<option>{{ $o }}</option>@endforeach</select>
         <select wire:model.live="city" aria-label="{{ __('City') }}"><option value="">{{ __('Any city') }}</option>@foreach($options['cities'] as $o)<option>{{ $o }}</option>@endforeach</select>
         <label class="inline"><input type="checkbox" wire:model.live="gulf_only" aria-label="{!! __('Gulf &amp; Egypt Only') !!}" data-testid="gulf-only"> {!! __('Gulf &amp; Egypt Only') !!}</label>

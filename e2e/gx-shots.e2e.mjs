@@ -5,7 +5,7 @@ const out = process.env.SHOTS || '/tmp/gx';
 const pages = (process.env.PAGES || '/dashboard,/jobs,/matches,/notifications,/settings/appearance').split(',');
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 try {
-  for (const [theme, lang] of [['dark', 'en'], ['dark', 'ar'], ['light', 'en']]) {
+  for (const [theme, lang] of [['dark', 'en'], ['light', 'en'], ['dark', 'ar'], ['light', 'ar']]) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' });
     const page = await ctx.newPage();
     await page.goto(base + '/login');

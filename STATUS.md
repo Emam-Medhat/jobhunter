@@ -1321,3 +1321,11 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - Active nav uses accent-soft with a start-edge bar; buttons flat; avatars flat accent.
 - Not done: screenshots of this state not yet reviewed in all themes and directions; no test yet guarding against new hex in views.
 - Suite: 735 passed, 5010 assertions.
+
+## GX2b: review fixes
+- Screenshots now come from `php artisan e2e:seed --real`: 500 real jobs copied read-only from the dev DB into the TEST DB (fixture jobs dropped first). No Fixture/Filler rows in any image.
+- Profile completion now counts a CV (12 parts, was 11), so it agrees with the "Upload your CV" setup step. The "Complete your profile" link shows only below 100%.
+- Jobs search placeholder shortened to "Search title or company" (AR updated) and the field spans two columns.
+- Progress bar is a single accent fill; the token file does not specify a bar gradient (its brand gradient is for rings, logo and avatars only).
+- Not done: the 390px width of the jobs filters was not shot in this pass.
+- Suite: 735 passed, 5010 assertions.
