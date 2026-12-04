@@ -237,7 +237,7 @@
         @if($languages->isNotEmpty())
             <section class="pp-section">
                 <h2>{{ __('Languages') }}</h2>
-                <p class="pp-chips">@foreach($languages as $l)<span class="chip">{{ $l['name'] }}@if($l['level']) - {{ ucfirst($l['level']) }}@endif</span>@endforeach</p>
+                <p class="pp-chips">@foreach($languages as $l)<span class="chip">{{ $l['name'] }}@if($l['level']) - {{ \App\Support\Labels::label('english_level', $l['level']) }}@endif</span>@endforeach</p>
             </section>
         @endif
 

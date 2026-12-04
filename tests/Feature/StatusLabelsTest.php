@@ -23,7 +23,14 @@ it('has an Arabic label for every status word and every application stage', func
 it('covers every value the code writes to these columns', function () {
     // values written by the services (Billing, Moderation, SourceRunner, ScheduledTaskRecorder, verification, enrichment)
     $written = ['subscription' => ['active', 'canceled'], 'invoice' => ['open', 'paid', 'void'], 'report' => ['open', 'hidden', 'dismissed', 'deleted'],
-        'verification' => ['pending', 'approved', 'rejected'], 'scheduler' => ['finished', 'failed', 'skipped'], 'run' => ['success', 'failure', 'rate_limited', 'skipped', 'running'], 'review' => ['pending', 'dismissed', 'resolved'], 'ai' => ['ok', 'failed'], 'ai_error' => ['not_configured', 'rate_limited', 'transient', 'permanent', 'invalid_output']];
+        'verification' => ['pending', 'approved', 'rejected'], 'scheduler' => ['finished', 'failed', 'skipped'], 'run' => ['success', 'failure', 'rate_limited', 'skipped', 'running'], 'review' => ['pending', 'dismissed', 'resolved'], 'ai' => ['ok', 'failed'], 'ai_error' => ['not_configured', 'rate_limited', 'transient', 'permanent', 'invalid_output'],
+        'job' => ['active', 'closed', 'expired'], 'ai_status' => ['queued', 'running', 'ok', 'failed', 'not_configured'],
+        'interview_kind' => ['phone', 'video', 'onsite', 'take_home'], 'interview_outcome' => ['pending', 'passed', 'failed', 'cancelled'],
+        'application_event' => ['created', 'stage_changed'], 'source' => ['active', 'expired', 'finished', 'pending', 'pending_credentials', 'skipped', 'working'],
+        'credentials' => ['not_required', 'configured', 'missing'], 'health' => ['database', 'queue', 'scheduler', 'storage', 'mail'],
+        'moderation_type' => ['post', 'comment', 'message'], 'english_level' => ['none', 'basic', 'intermediate', 'advanced', 'fluent', 'native'],
+        'remote_pref' => ['remote', 'hybrid', 'onsite', 'any'], 'relocation' => ['yes', 'no', 'maybe'], 'workplace' => ['remote', 'hybrid', 'onsite'],
+        'employment' => ['full_time', 'part_time', 'contract', 'freelance', 'internship'], 'experience' => ['internship', 'junior', 'mid', 'senior', 'lead']];
     foreach ($written as $set => $values) { foreach ($values as $v) { expect(Labels::SETS[$set])->toHaveKey($v); } }
 });
 
@@ -31,7 +38,7 @@ it('no admin view prints a stored status, outcome or stage word directly', funct
     $bad = [];
     foreach (glob(base_path('resources/views/livewire/admin/*.blade.php')) as $f) {
         foreach (file($f) as $n => $line) {
-            if (preg_match('/\{\{ ?\$[a-zA-Z_\[\]\'>?-]+->(status|outcome|stage|error_kind) ?\}\}/', $line) || preg_match('/\(\{\{ ?\$[a-z]+->error_kind ?\}\}\)/', $line) || preg_match("/\{\{ ?\\\$[a-z]+\['last'\]\?->status/", $line) || preg_match("/'yes' : 'no'/", $line)) { $bad[] = basename($f).':'.($n + 1); }
+            if (preg_match('/\{\{ ?\$[a-zA-Z_\[\]\'>?-]+->(status|outcome|stage|error_kind) ?\}\}/', $line) || preg_match('/\(\{\{ ?\$[a-z]+->error_kind ?\}\}\)/', $line) || preg_match("/\{\{ ?\\\$[a-z]+\['last'\]\?->status/", $line) || preg_match("/'yes' : 'no'/", $line)) { $bad[] = str_replace(base_path().'/', '', $f).':'.($n + 1); }
         }
     }
     expect($bad)->toBe([]);
@@ -45,4 +52,42 @@ it('shows Arabic status labels on the real admin pages', function () {
     \Illuminate\Support\Facades\DB::table('subscriptions')->insert(['user_id' => $u->id, 'plan_id' => $plan->id, 'status' => 'active', 'source' => 'internal', 'starts_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
     $html = $this->actingAs($owner)->get(route('admin.plans'))->assertOk()->getContent();
     expect($html)->toContain('نشط')->toContain('مجانية')->not->toContain('>active<');
+});
+
+it('no candidate, employer, social or public view prints a stored word directly', function () {
+    $files = array_merge(
+        glob(base_path('resources/views/livewire/candidate/*.blade.php')),
+        glob(base_path('resources/views/livewire/employer/*.blade.php')),
+        glob(base_path('resources/views/livewire/social/*.blade.php')),
+        glob(base_path('resources/views/livewire/messaging/*.blade.php')),
+        [base_path('resources/views/welcome.blade.php'), base_path('resources/views/profile/public.blade.php')]
+    );
+    $bad = [];
+    foreach ($files as $f) {
+        foreach (file($f) as $n => $line) {
+            // a bare {{ ... }} of a stored enum column, not an attribute value like data-status="..."
+            if (preg_match('/(?<!=")\{\{ ?\$[a-zA-Z_\[\]\'>?-]+->(status|outcome|employment_type|workplace_type|experience_level|proficiency|kind|visibility|seniority|credentials_status) ?\}\}/', $line)
+                || preg_match('/ucfirst\(/', $line) || str_contains($line, "str_replace('_', ' '")) {
+                $bad[] = str_replace(base_path().'/', '', $f).':'.($n + 1);
+            }
+        }
+    }
+    expect($bad)->toBe([]);
+});
+
+it('shows Arabic labels, not the stored word, on a real candidate job page', function () {
+    $ar = json_decode(file_get_contents(base_path('lang/ar.json')), true);
+    $job = \App\Models\Job::create([
+        'title' => 'Arabic Label Job', 'normalized_title' => 'arabic label job', 'company_name' => 'Acme', 'location' => 'Cairo, Egypt',
+        'application_url' => 'https://example.com/ar/label/1', 'fingerprint' => hash('sha256', 'arlabel'.microtime()),
+        'status' => 'active', 'workplace_type' => 'remote', 'employment_type' => 'full_time', 'experience_level' => 'senior',
+        'first_discovered_at' => now(), 'last_seen_at' => now(), 'published_at' => now(),
+    ]);
+    $c = makeUser('candidate'); $c->forceFill(['locale' => 'ar'])->save();
+
+    $html = $this->actingAs($c)->get(route('jobs.show', $job))->assertOk()->getContent();
+
+    expect($html)->toContain($ar['Remote'])->toContain($ar['Full time'])->toContain($ar['Senior'])
+        ->not->toContain('>remote<')->not->toContain('>full_time<')->not->toContain('>senior<')
+        ->not->toContain('Not stated by the source');
 });

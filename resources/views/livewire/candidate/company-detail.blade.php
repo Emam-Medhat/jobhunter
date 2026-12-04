@@ -163,7 +163,7 @@
                         @forelse($jobs as $j)
                             <article class="cp-job" wire:key="job-{{ $j->id }}">
                                 <h3><a href="{{ route('jobs.show', $j) }}">{{ $j->title }}</a></h3>
-                                <p class="muted">{{ $j->location ?: __('Location not stated') }} &middot; {{ ucfirst($j->workplace_type ?? 'onsite') }}@if($j->published_at) &middot; {{ $j->published_at->diffForHumans() }}@endif</p>
+                                <p class="muted">{{ $j->location ?: __('Location not stated') }} &middot; {{ \App\Support\Labels::label('workplace', $j->workplace_type ?? 'onsite') }}@if($j->published_at) &middot; {{ $j->published_at->diffForHumans() }}@endif</p>
                             </article>
                         @empty
                             <p class="muted">{{ __('No open jobs from this company right now.') }}</p>

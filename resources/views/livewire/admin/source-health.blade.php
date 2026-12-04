@@ -10,8 +10,8 @@
             <tr>
                 <td>{{ $s->name }}</td>
                 <td>
-                    <span class="badge">{{ $s->enabled ? 'enabled' : 'disabled' }}</span>
-                    @if($s->credentials_status !== 'not_required')<span class="badge">{{ $s->credentials_status }}</span>@endif
+                    <span class="badge">{{ $s->enabled ? __('enabled') : __('disabled') }}</span>
+                    @if($s->credentials_status !== 'not_required')<span class="badge">{{ \App\Support\Labels::label('credentials', $s->credentials_status) }}</span>@endif
                     @if($s->retry_after_until && $s->retry_after_until->isFuture())<span class="badge">backing off until {{ $s->retry_after_until->toTimeString() }}</span>@endif
                 </td>
                 <td>{{ $m->runs ?? 0 }}</td><td>{{ $m->successes ?? 0 }}</td><td>{{ $m->failures ?? 0 }}</td>

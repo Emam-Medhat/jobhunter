@@ -44,7 +44,7 @@
         @forelse($invoices as $i)
             <tr><td><code>{{ $i->number }}</code></td>
                 <td>{{ $i->amount_cents === null ? __('not set') : number_format($i->amount_cents / 100, 2).' '.$i->currency }}</td>
-                <td>{{ __($i->status) }}</td><td><bdi dir="ltr">{{ $i->issued_at->toDateString() }}</bdi></td></tr>
+                <td>{{ \App\Support\Labels::label('invoice', $i->status) }}</td><td><bdi dir="ltr">{{ $i->issued_at->toDateString() }}</bdi></td></tr>
         @empty
             <tr><td colspan="4" class="muted">{{ __('No invoices.') }}</td></tr>
         @endforelse

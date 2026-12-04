@@ -5,7 +5,7 @@
     <div data-testid="health-checks">
     @foreach($checks as $name => $c)
         <section class="card" style="margin-bottom:12px">
-            <h2 style="margin-top:0">{{ ucfirst($name) }} <span class="badge" data-testid="health-{{ $name }}">{{ $c['ok'] ? 'OK' : 'attention' }}</span></h2>
+            <h2 style="margin-top:0">{{ \App\Support\Labels::label('health', $name) }} <span class="badge" data-testid="health-{{ $name }}">{{ $c['ok'] ? __('OK') : __('attention') }}</span></h2>
             <p class="muted" style="margin:0">{{ $c['detail'] }}</p>
         </section>
     @endforeach

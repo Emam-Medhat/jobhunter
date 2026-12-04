@@ -106,7 +106,7 @@
                         <span class="landing-job-company">{{ $job->company_name ?: __('Company not stated') }}</span>
                         <span class="landing-job-meta">
                             @if($job->location)<span>{{ $job->location }}</span>@endif
-                            @if($job->workplace_type)<span class="chip">{{ $job->workplace_type }}</span>@endif
+                            @if($job->workplace_type)<span class="chip">{{ \App\Support\Labels::label('workplace', $job->workplace_type) }}</span>@endif
                             @if($job->published_at)<span>{{ $job->published_at->format('M j, Y') }}</span>@endif
                         </span>
                     </a>

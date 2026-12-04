@@ -67,8 +67,8 @@
         <select wire:model.live="city" aria-label="{{ __('City') }}"><option value="">{{ __('Any city') }}</option>@foreach($options['cities'] as $o)<option>{{ $o }}</option>@endforeach</select>
         <label class="inline"><input type="checkbox" wire:model.live="gulf_only" aria-label="{!! __('Gulf &amp; Egypt Only') !!}" data-testid="gulf-only"> {!! __('Gulf &amp; Egypt Only') !!}</label>
         <label class="inline"><input type="checkbox" wire:model.live="remote" aria-label="{{ __('Remote only') }}"> {{ __('Remote only') }}</label>
-        <select wire:model.live="employment_type" aria-label="{{ __('Job type') }}"><option value="">{{ __('Any job type') }}</option>@foreach($options['employment_types'] as $o)<option value="{{ $o }}">{{ str_replace('_', ' ', $o) }}</option>@endforeach</select>
-        <select wire:model.live="experience_level" aria-label="{{ __('Experience level') }}"><option value="">{{ __('Any level') }}</option>@foreach($options['experience_levels'] as $o)<option value="{{ $o }}">{{ $o }}</option>@endforeach</select>
+        <select wire:model.live="employment_type" aria-label="{{ __('Job type') }}"><option value="">{{ __('Any job type') }}</option>@foreach($options['employment_types'] as $o)<option value="{{ $o }}">{{ \App\Support\Labels::label('employment', $o) }}</option>@endforeach</select>
+        <select wire:model.live="experience_level" aria-label="{{ __('Experience level') }}"><option value="">{{ __('Any level') }}</option>@foreach($options['experience_levels'] as $o)<option value="{{ $o }}">{{ \App\Support\Labels::label('experience', $o) }}</option>@endforeach</select>
         <input type="number" min="0" step="1000" wire:model.live.debounce.500ms="salary_min" placeholder="{{ __('Min salary') }}" aria-label="{{ __('Minimum salary') }}">
         <input type="text" wire:model.live.debounce.500ms="company" placeholder="{{ __('Company') }}" aria-label="{{ __('Company') }}">
         <select wire:model.live="source" aria-label="{{ __('Source') }}"><option value="">{{ __('Any source') }}</option>@foreach($options['sources'] as $o)<option value="{{ $o->id }}">{{ $o->name }}</option>@endforeach</select>
@@ -103,7 +103,7 @@
             <p class="job-company">{{ $job->company_name }}</p>
             <div class="job-meta">
                 @if($job->location)<span class="chip">{{ $job->location }}</span>@endif
-                @if($job->workplace_type)<span class="badge">{{ $job->workplace_type }}</span>@endif
+                @if($job->workplace_type)<span class="badge">{{ \App\Support\Labels::label('workplace', $job->workplace_type) }}</span>@endif
                 @if($job->salary_max)<span class="chip">{{ $job->salary_currency }} {{ number_format($job->salary_min ?? 0) }}&ndash;{{ number_format($job->salary_max) }}</span>@endif
             </div>
             <p class="muted">

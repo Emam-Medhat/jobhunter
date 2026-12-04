@@ -21,7 +21,7 @@
                 <input type="text" wire:model="preferred_cities" data-testid="tune-cities">
             </label>
             <label>{{ __('Workplace preference') }}
-                <select wire:model="remote_preference" data-testid="tune-remote"><option value="">{{ __('Not set') }}</option>@foreach($remoteOptions as $o)<option value="{{ $o }}">{{ __(ucfirst($o)) }}</option>@endforeach</select>
+                <select wire:model="remote_preference" data-testid="tune-remote"><option value="">{{ __('Not set') }}</option>@foreach($remoteOptions as $o)<option value="{{ $o }}">{{ \App\Support\Labels::label('remote_pref', $o) }}</option>@endforeach</select>
             </label>
             <label>{{ __('Salary floor') }}
                 <input type="number" min="0" wire:model="expected_salary" data-testid="tune-salary">

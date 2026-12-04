@@ -53,10 +53,10 @@
             @forelse($open->interviews as $i)
                 <p wire:key="iv-{{ $i->id }}" data-testid="interview-{{ $i->id }}">
                     <strong>{{ \App\Support\Dates::format($i->scheduled_at) }}</strong>
-                    &middot; {{ \App\Models\ApplicationInterview::KINDS[$i->kind] ?? $i->kind }}
+                    &middot; {{ \App\Support\Labels::label('interview_kind', $i->kind) }}
                     @if($i->where) &middot; {{ $i->where }}@endif
                     @if($i->interviewer) &middot; {{ $i->interviewer }}@endif
-                    &middot; <span class="muted">{{ \App\Models\ApplicationInterview::OUTCOMES[$i->outcome] ?? __('pending') }}</span>
+                    &middot; <span class="muted">{{ \App\Support\Labels::label('interview_outcome', $i->outcome) }}</span>
                     <button type="button" class="link" wire:click="deleteInterview({{ $i->id }})" data-testid="interview-delete-{{ $i->id }}">{{ __('Remove') }}</button>
                     @if($i->notes)<br><span class="muted">{{ $i->notes }}</span>@endif
                 </p>
@@ -79,7 +79,7 @@
         <button type="button" wire:click="addInterview" data-testid="interview-add">{{ __('Record interview') }}</button>
 
         <h3>{{ __('History') }}</h3>
-        @foreach($open->events as $e)<p class="muted">{{ \App\Support\Dates::format($e->created_at) }}: {{ $e->type === 'stage_changed' ? 'moved from '.$e->from_stage.' to '.$e->to_stage : $e->type }}@if($e->note) ({{ $e->note }})@endif</p>@endforeach
+        @foreach($open->events as $e)<p class="muted">{{ \App\Support\Dates::format($e->created_at) }}: {{ $e->type === 'stage_changed' ? __('moved from :from to :to', ['from' => \App\Support\Labels::stage($e->from_stage), 'to' => \App\Support\Labels::stage($e->to_stage)]) : \App\Support\Labels::label('application_event', $e->type) }}@if($e->note) ({{ $e->note }})@endif</p>@endforeach
     </section>
     @endif
 </div>

@@ -56,7 +56,7 @@
                     <li data-testid="dash-interview-{{ $iv->id }}">
                         <strong>{{ $iv->application?->title ?? __('Interview') }}</strong>@if($iv->application?->company_name) &middot; {{ $iv->application->company_name }}@endif
                         &middot; {{ \App\Support\Dates::format($iv->scheduled_at) }}
-                        &middot; {{ \App\Models\ApplicationInterview::KINDS[$iv->kind] ?? $iv->kind }}
+                        &middot; {{ \App\Support\Labels::label('interview_kind', $iv->kind) }}
                     </li>
                 @endforeach
             </ul>
@@ -108,7 +108,7 @@
         @empty<p class="muted">{{ __('No CVs uploaded.') }}</p>@endforelse
     </section>
     <section class="card" data-testid="dash-history"><h2>{{ __('Analysis history') }}</h2>
-        @forelse($history as $h)<p>{{ \App\Support\Dates::format($h->created_at) }} &middot; {{ $h->status }} @if($h->status === 'ok') {{ __('&middot; quality') }} {{ $h->result['quality_score'] }}{{ __(', ATS') }} {{ $h->result['ats_score'] }}@elseif($h->error) &middot; {{ $h->error }}@endif</p>
+        @forelse($history as $h)<p>{{ \App\Support\Dates::format($h->created_at) }} &middot; {{ \App\Support\Labels::label('ai_status', $h->status) }} @if($h->status === 'ok') {{ __('&middot; quality') }} {{ $h->result['quality_score'] }}{{ __(', ATS') }} {{ $h->result['ats_score'] }}@elseif($h->error) &middot; {{ $h->error }}@endif</p>
         @empty<p class="muted">{{ __('No analyses yet.') }}</p>@endforelse
     </section>
     </div>

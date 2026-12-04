@@ -45,7 +45,7 @@
                 <label>{{ __('Current position') }} <input type="text" wire:model="form.current_position"></label>
                 <label>{{ __('Years of experience') }} <input type="number" min="0" wire:model="form.years_of_experience"></label>
                 <label>{{ __('English proficiency') }}
-                    <select wire:model="form.english_proficiency"><option value="">-</option>@foreach($englishLevels as $l)<option value="{{ $l }}">{{ ucfirst($l) }}</option>@endforeach</select></label>
+                    <select wire:model="form.english_proficiency"><option value="">-</option>@foreach($englishLevels as $l)<option value="{{ $l }}">{{ \App\Support\Labels::label('english_level', $l) }}</option>@endforeach</select></label>
                 <label>{{ __('Expected salary') }} <input type="number" min="0" wire:model="form.expected_salary"></label>
                 <label>{{ __('Salary currency (ISO)') }} <input type="text" maxlength="3" wire:model="form.salary_currency"></label>
                 <label>{{ __('Portfolio URL') }} <input type="url" wire:model="form.portfolio_url"></label>
@@ -56,9 +56,9 @@
         <fieldset class="pf-card"><legend>{{ __('Preferences and eligibility') }}</legend>
             <div class="grid">
                 <label>{{ __('Remote preference') }}
-                    <select wire:model="form.remote_preference"><option value="">-</option>@foreach($remoteOptions as $o)<option value="{{ $o }}">{{ ucfirst($o) }}</option>@endforeach</select></label>
+                    <select wire:model="form.remote_preference"><option value="">-</option>@foreach($remoteOptions as $o)<option value="{{ $o }}">{{ \App\Support\Labels::label('remote_pref', $o) }}</option>@endforeach</select></label>
                 <label>{{ __('Relocation') }}
-                    <select wire:model="form.relocation_preference"><option value="">-</option>@foreach($relocationOptions as $o)<option value="{{ $o }}">{{ ucfirst($o) }}</option>@endforeach</select></label>
+                    <select wire:model="form.relocation_preference"><option value="">-</option>@foreach($relocationOptions as $o)<option value="{{ $o }}">{{ \App\Support\Labels::label('relocation', $o) }}</option>@endforeach</select></label>
                 <label>{{ __('Preferred countries (comma separated)') }} <input type="text" wire:model="preferred_countries"></label>
                 <label>{{ __('Preferred job types (full_time, part_time, contract, internship, freelance)') }} <input type="text" wire:model="preferred_employment_types"></label>
                 <label>{{ __('Preferred cities (comma separated)') }} <input type="text" wire:model="preferred_cities"></label>
@@ -79,7 +79,7 @@
             <div class="grid">
                 @foreach($allLanguages as $lang)
                     <label>{{ $lang->name }}
-                        <select wire:model="languages.{{ $lang->id }}"><option value="">-</option>@foreach($englishLevels as $l)<option value="{{ $l }}">{{ ucfirst($l) }}</option>@endforeach</select></label>
+                        <select wire:model="languages.{{ $lang->id }}"><option value="">-</option>@foreach($englishLevels as $l)<option value="{{ $l }}">{{ \App\Support\Labels::label('english_level', $l) }}</option>@endforeach</select></label>
                 @endforeach
             </div>
         </fieldset>

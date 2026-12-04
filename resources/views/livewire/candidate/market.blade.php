@@ -21,7 +21,7 @@
                 <div>
                     <h3>{{ __('Workplace type') }}</h3>
                     <dl style="display:grid;grid-template-columns:1fr max-content;gap:2px 12px">
-                        @foreach($snapshot->payload['overview']['by_workplace'] as $w => $n)<dt>{{ ucfirst($w) }}</dt><dd>{{ $n }}</dd>@endforeach
+                        @foreach($snapshot->payload['overview']['by_workplace'] as $w => $n)<dt>{{ \App\Support\Labels::label('workplace', $w) }}</dt><dd>{{ $n }}</dd>@endforeach
                     </dl>
                 </div>
                 <div>

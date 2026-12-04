@@ -30,9 +30,9 @@
         <h2>{{ __('Posted jobs') }}</h2>
         @forelse($jobs as $j)
             <div class="dash-app">
-                <div><a href="{{ route('jobs.show', $j) }}">{{ $j->title }}</a><small class="muted">{{ $j->location ?: __('No location') }} &middot; {{ $j->workplace_type }} &middot; {{ $j->published_at?->toFormattedDateString() }}</small></div>
+                <div><a href="{{ route('jobs.show', $j) }}">{{ $j->title }}</a><small class="muted">{{ $j->location ?: __('No location') }}@if($j->workplace_type) &middot; {{ \App\Support\Labels::label('workplace', $j->workplace_type) }}@endif &middot; {{ $j->published_at?->toFormattedDateString() }}</small></div>
                 <div class="emp-row-actions">
-                    <span class="chip">{{ $j->status }}</span>
+                    <span class="chip">{{ \App\Support\Labels::label('job', $j->status) }}</span>
                     <button type="button" wire:click="toggleStatus({{ $j->id }})" data-testid="toggle-job-{{ $j->id }}">{{ $j->status === 'active' ? __('Close') : __('Reopen') }}</button>
                 </div>
             </div>

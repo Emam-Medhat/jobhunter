@@ -157,7 +157,7 @@ it('admin sources page shows status, credentials, last success, last error and n
     $admin = makeUser('super_admin');
     Source::where('key', 'remotive')->update(['status' => 'working', 'last_success_at' => '2026-12-01 12:00:00', 'last_error' => 'earlier boom']);
     $c = Livewire::actingAs($admin)->test(AdminSources::class)
-        ->assertSee('missing')->assertSee('earlier boom')->assertSee('2026-12-01 12:00:00')->assertSee('not scheduled')->assertSee('ours')->assertSee('provider');
+        ->assertSee('Missing')->assertSee('earlier boom')->assertSee('2026-12-01 12:00:00')->assertSee('not scheduled')->assertSee('ours')->assertSee('provider');
     foreach (['usajobs', 'adzuna', 'greenhouse'] as $k) {
         $c->call('toggle', Source::where('key', $k)->value('id'));
         expect(Source::where('key', $k)->value('enabled'))->toBeFalsy();

@@ -1,16 +1,16 @@
 <div class="job-detail">
     <p class="crumb"><a href="{{ route('jobs') }}">{{ __('&larr; Back to jobs') }}</a></p>
 
-    @if($job->status !== 'active')<p class="notice" data-testid="expired-note">{{ __('This job is no longer listed by its sources (') }}{{ $job->status }}{{ __('). Check the original posting before applying.') }}</p>@endif
+    @if($job->status !== 'active')<p class="notice" data-testid="expired-note">{{ __('This job is no longer listed by its sources (') }}{{ \App\Support\Labels::label('job', $job->status) }}{{ __('). Check the original posting before applying.') }}</p>@endif
 
     <section class="job-head card">
         <div class="job-head-main">
             <h1>{{ $job->title }}</h1>
             <p class="job-company">{{ $job->company_name }}@if($job->location) <span class="muted">&middot; {{ $job->location }}</span>@endif</p>
             <div class="job-meta">
-                @if($job->workplace_type)<span class="badge">{{ $job->workplace_type }}</span>@endif
-                @if($job->employment_type)<span class="chip">{{ str_replace('_', ' ', $job->employment_type) }}</span>@endif
-                @if($job->experience_level)<span class="chip">{{ $job->experience_level }}</span>@endif
+                @if($job->workplace_type)<span class="badge">{{ \App\Support\Labels::label('workplace', $job->workplace_type) }}</span>@endif
+                @if($job->employment_type)<span class="chip">{{ \App\Support\Labels::label('employment', $job->employment_type) }}</span>@endif
+                @if($job->experience_level)<span class="chip">{{ \App\Support\Labels::label('experience', $job->experience_level) }}</span>@endif
                 @if($job->salary_max)<span class="chip">{{ $job->salary_currency }} {{ number_format($job->salary_min ?? 0) }}&ndash;{{ number_format($job->salary_max) }}</span>@endif
                 @if($match)<span class="badge" data-testid="match-score">{{ __('Match') }} {{ $match->score ?? '—' }}</span>@endif
             </div>
@@ -72,12 +72,12 @@
             <section class="card">
                 <h2>{{ __('Job facts') }}</h2>
                 <dl class="facts facts-stack">
-                    <dt>{{ __('Published') }}</dt><dd data-testid="published">{{ $job->published_at?->toFormattedDateString() ?? 'Not stated by the source' }}</dd>
+                    <dt>{{ __('Published') }}</dt><dd data-testid="published">{{ $job->published_at?->toFormattedDateString() ?? __('Not stated by the source') }}</dd>
                     <dt>{{ __('First seen here') }}</dt><dd>{{ $job->first_discovered_at?->toFormattedDateString() }}</dd>
                     <dt>{{ __('Last seen') }}</dt><dd>{{ $job->last_seen_at?->toFormattedDateString() }}</dd>
-                    <dt>{{ __('Workplace') }}</dt><dd>{{ $job->workplace_type ?? 'Not stated' }}</dd>
-                    <dt>{{ __('Job type') }}</dt><dd>{{ $job->employment_type ? str_replace('_', ' ', $job->employment_type) : 'Not stated' }}</dd>
-                    <dt>{{ __('Level') }}</dt><dd>{{ $job->experience_level ? $job->experience_level.' (inferred from the title)' : 'Not stated' }}</dd>
+                    <dt>{{ __('Workplace') }}</dt><dd>{{ $job->workplace_type ? \App\Support\Labels::label('workplace', $job->workplace_type) : __('Not stated') }}</dd>
+                    <dt>{{ __('Job type') }}</dt><dd>{{ $job->employment_type ? \App\Support\Labels::label('employment', $job->employment_type) : __('Not stated') }}</dd>
+                    <dt>{{ __('Level') }}</dt><dd>{{ $job->experience_level ? __(':level (inferred from the title)', ['level' => \App\Support\Labels::label('experience', $job->experience_level)]) : __('Not stated') }}</dd>
                     <dt>{{ __('Country / city') }}</dt><dd>{{ $job->country ?? 'Unknown' }}{{ $job->city ? ' / '.$job->city : '' }}</dd>
                     <dt>{{ __('Salary') }}</dt><dd data-testid="salary">{{ $job->salary_max ? $job->salary_currency.' '.number_format($job->salary_min ?? 0).' to '.number_format($job->salary_max).($job->salary_period ? ' per '.$job->salary_period : ' (period not stated)').' (as stated by the source)' : 'Not stated' }}</dd>
                     @if($job->salary_max_usd_year)<dt>{{ __('Estimated in USD') }}</dt><dd data-testid="salary-usd">About USD {{ number_format($job->salary_min_usd_year ?? 0) }} to {{ number_format($job->salary_max_usd_year) }} per year. This is an estimate: rate {{ rtrim(rtrim((string) $job->salary_fx_rate, '0'), '.') }} from {{ $job->salary_fx_source }}, dated <bdi dir="ltr">{{ $job->salary_fx_date?->toDateString() }}</bdi>.</dd>@endif

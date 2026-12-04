@@ -43,8 +43,8 @@
                 <div class="card-head"><h2>{{ __('Your postings') }}</h2><a href="{{ route('employer.jobs') }}">{{ __('Manage') }} <span class="arrow" aria-hidden="true">&rarr;</span></a></div>
                 @forelse($jobs as $j)
                     <div class="dash-app">
-                        <div><a href="{{ route('jobs.show', $j) }}">{{ $j->title }}</a><small class="muted">{{ $j->location ?: __('No location') }} &middot; {{ $j->workplace_type }}</small></div>
-                        <span class="chip">{{ $j->status }}</span>
+                        <div><a href="{{ route('jobs.show', $j) }}">{{ $j->title }}</a><small class="muted">{{ $j->location ?: __('No location') }}@if($j->workplace_type) &middot; {{ \App\Support\Labels::label('workplace', $j->workplace_type) }}@endif</small></div>
+                        <span class="chip">{{ \App\Support\Labels::label('job', $j->status) }}</span>
                     </div>
                 @empty
                     <p class="muted">{{ __('Nothing posted yet.') }} <a href="{{ route('employer.jobs') }}">{{ __('Post your first role') }}</a>.</p>
