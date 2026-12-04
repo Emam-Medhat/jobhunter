@@ -42,11 +42,11 @@
         @if($message)<p role="status" class="notice" data-testid="company-message">{{ $message }}</p>@endif
 
         <nav class="cp-tabs" role="tablist" aria-label="{{ __('Company sections') }}">
-            @foreach(['home' => __('Home'), 'about' => __('About'), 'posts' => __('Posts'), 'jobs' => __('Jobs'), 'people' => __('People')] as $key => $label)
+            @foreach(['home' => __('Home'), 'about' => __('About'), 'posts' => __('Posts'), 'jobs' => __('Jobs'), 'people' => __('People'), 'reviews' => __('Reviews')] as $key => $label)
                 <button type="button" role="tab" wire:click="setTab('{{ $key }}')"
                         @class(['active' => $tab === $key]) aria-selected="{{ $tab === $key ? 'true' : 'false' }}"
                         data-testid="tab-{{ $key }}">
-                    {{ $label }}@if($key === 'jobs' && $openJobsCount) <span class="cp-count">{{ $openJobsCount }}</span>@endif @if($key === 'people' && $peopleCount) <span class="cp-count">{{ $peopleCount }}</span>@endif @if($key === 'posts' && $postCount) <span class="cp-count">{{ $postCount }}</span>@endif
+                    {{ $label }}@if($key === 'jobs' && $openJobsCount) <span class="cp-count">{{ $openJobsCount }}</span>@endif @if($key === 'people' && $peopleCount) <span class="cp-count">{{ $peopleCount }}</span>@endif @if($key === 'posts' && $postCount) <span class="cp-count">{{ $postCount }}</span>@endif @if($key === 'reviews' && $reviewCount) <span class="cp-count">{{ $reviewCount }}</span>@endif
                 </button>
             @endforeach
         </nav>
@@ -168,6 +168,49 @@
                         @empty
                             <p class="muted">{{ __('No open jobs from this company right now.') }}</p>
                         @endforelse
+                    </section>
+                @elseif($tab === 'reviews')
+                    <section data-testid="panel-reviews">
+                        <h2>{{ __('Reviews of :name', ['name' => $company->name]) }}</h2>
+                        @if($reviewCount > 0)
+                            <p data-testid="review-summary">
+                                <strong>{{ number_format($reviewAverage, 1) }} / 5</strong>
+                                <span class="muted">{{ trans_choice(':count review|:count reviews', $reviewCount, ['count' => $reviewCount]) }}</span>
+                            </p>
+                        @endif
+                        @forelse($reviews as $r)
+                            <article class="card" wire:key="review-{{ $r->id }}" data-testid="review-{{ $r->id }}">
+                                <strong>{{ $r->title ?: __('Review') }}</strong>
+                                <span class="muted">{{ $r->rating }} / 5</span>
+                                <p>{!! nl2br(e($r->body)) !!}</p>
+                                <p class="muted">{{ $r->user?->candidateProfile?->full_name ?: ($r->user?->name ?? __('Someone')) }} &middot; {{ $r->created_at?->format('Y-m-d') }}</p>
+                            </article>
+                        @empty
+                            <p class="muted" data-testid="reviews-empty">{{ __('No reviews yet. Only people who track this company or have applied to one of its jobs can write one.') }}</p>
+                        @endforelse
+
+                        @if($canReview)
+                            <section class="card" data-testid="review-form">
+                                <h3>{{ $myReview ? __('Edit your review') : __('Write a review') }}</h3>
+                                <p class="muted">{{ __('You can review this company because you follow it or applied to one of its jobs.') }}</p>
+                                <div class="grid">
+                                    <label>{{ __('Rating (1 to 5)') }}
+                                        <input type="number" min="1" max="5" wire:model="rating" data-testid="review-rating">
+                                    </label>
+                                    <label>{{ __('Title') }}
+                                        <input type="text" maxlength="150" wire:model="reviewTitle" data-testid="review-title">
+                                    </label>
+                                </div>
+                                <label>{{ __('Your review') }}
+                                    <textarea rows="5" maxlength="2000" wire:model="reviewBody" data-testid="review-body"></textarea>
+                                </label>
+                                @error('rating')<p class="err">{{ $message }}</p>@enderror
+                                @error('reviewBody')<p class="err">{{ $message }}</p>@enderror
+                                <button type="button" class="btn" wire:click="submitReview" data-testid="review-submit">{{ __('Save review') }}</button>
+                            </section>
+                        @else
+                            <p class="muted" data-testid="reviews-not-eligible">{{ __('Follow this company or apply to one of its jobs to write a review.') }}</p>
+                        @endif
                     </section>
                 @else
                     <section data-testid="panel-people">

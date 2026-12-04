@@ -191,6 +191,15 @@ class E2eSeed extends Command
             ]);
         }
 
+        // Phase REV1 fixture: the candidate follows the Gulf company and reviewed it (test DB only).
+        if ($gulfCompany) {
+            \App\Models\CompanyWatch::firstOrCreate(['user_id' => $u->id, 'company_id' => $gulfCompany->id]);
+            \App\Models\CompanyReview::firstOrCreate(
+                ['company_id' => $gulfCompany->id, 'user_id' => $u->id],
+                ['rating' => 4, 'title' => 'Clear process, real engineering', 'body' => 'Two interviews, both technical and fair, and the team answered every question about the stack.']
+            );
+        }
+
         // Phase MOD1 fixture: one open report, so the moderation queue has a real row (test DB only).
         if (! \App\Models\ContentReport::where('reporter_id', $u->id)->exists()) {
             $reportedPost = \App\Models\Post::create([

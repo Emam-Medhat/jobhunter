@@ -555,5 +555,19 @@
   ":count person found|:count people found": ":count شخص موجود|:count أشخاص موجودون",
   "Open profile": "افتح الملف",
   "No public profiles match these filters. Try a shorter name, another company, or a wider location.": "لا توجد ملفات عامة تطابق هذه المرشحات. جرّب اسماً أقصر أو شركة أخرى أو موقعاً أوسع.",
-  "Type a name, a company, a skill or a location to search.": "اكتب اسماً أو شركة أو مهارة أو موقعاً للبحث."
+  "Type a name, a company, a skill or a location to search.": "اكتب اسماً أو شركة أو مهارة أو موقعاً للبحث.",
+  "Reviews": "التقييمات",
+  "Reviews of :name": "تقييمات :name",
+  ":count review|:count reviews": ":count تقييم|:count تقييمات",
+  "No reviews yet. Only people who track this company or have applied to one of its jobs can write one.": "لا توجد تقييمات بعد. يمكن الكتابة فقط لمن يتابع هذه الشركة أو قدّم على إحدى وظائفها.",
+  "Write a review": "اكتب تقييماً",
+  "Edit your review": "عدّل تقييمك",
+  "You can review this company because you follow it or applied to one of its jobs.": "يمكنك تقييم هذه الشركة لأنك تتابعها أو قدّمت على إحدى وظائفها.",
+  "Rating (1 to 5)": "التقييم (من 1 إلى 5)",
+  "Title": "العنوان",
+  "Your review": "تقييمك",
+  "Save review": "احفظ التقييم",
+  "Review saved.": "تم حفظ التقييم.",
+  "Follow this company or apply to one of its jobs to write a review.": "تابع هذه الشركة أو قدّم على إحدى وظائفها لتكتب تقييماً.",
+  "Review": "تقييم"
 }

@@ -3,6 +3,7 @@
 namespace App\Livewire\Candidate;
 
 use App\Models\Company;
+use App\Models\CompanyReview;
 use App\Models\CompanyWatch;
 use App\Models\User;
 use App\Services\Companies\CompaniesHouse;
@@ -34,12 +35,22 @@ class CompanyDetail extends Component
 
     public ?string $message = null;
     public string $registryId = '';
+    public int $rating = 0;
+    public string $reviewTitle = '';
+    public string $reviewBody = '';
 
-    private const TABS = ['home', 'about', 'posts', 'jobs', 'people'];
+    private const TABS = ['home', 'about', 'posts', 'jobs', 'people', 'reviews'];
 
     public function mount(Company $company): void
     {
         $this->company = $company;
+
+        // An existing review fills the form, so "Edit your review" shows what is actually saved.
+        if (Auth::check() && ($mine = CompanyReview::where('company_id', $company->id)->where('user_id', Auth::id())->first())) {
+            $this->rating = (int) $mine->rating;
+            $this->reviewTitle = (string) $mine->title;
+            $this->reviewBody = (string) $mine->body;
+        }
         if (! in_array($this->tab, self::TABS, true)) {
             $this->tab = 'home';
         }
@@ -180,6 +191,27 @@ class CompanyDetail extends Component
         $this->company->refresh();
     }
 
+    /** Phase REV1: write (or replace) your own review of this company. */
+    public function submitReview(): void
+    {
+        abort_unless(Auth::check(), 403);
+        abort_unless(CompanyReview::eligible(Auth::user(), $this->company), 403);
+
+        $this->validate([
+            'rating' => 'required|integer|min:1|max:5',
+            'reviewTitle' => 'nullable|string|max:150',
+            'reviewBody' => 'required|string|min:20|max:2000',
+        ]);
+
+        CompanyReview::updateOrCreate(
+            ['company_id' => $this->company->id, 'user_id' => Auth::id()],
+            ['rating' => $this->rating, 'title' => $this->reviewTitle !== '' ? $this->reviewTitle : null, 'body' => trim($this->reviewBody)]
+        );
+
+        $this->reset('rating', 'reviewTitle', 'reviewBody');
+        $this->message = __('Review saved.');
+    }
+
     public function render()
     {
         $people = $this->people();
@@ -199,6 +231,13 @@ class CompanyDetail extends Component
                 ? \App\Models\Post::companyPosts()->where('company_id', $this->company->id)->whereNull('hidden_at')->with(['user.candidateProfile', 'media'])->latest()->limit(30)->get()
                 : collect(),
             'postCount' => \App\Models\Post::companyPosts()->where('company_id', $this->company->id)->whereNull('hidden_at')->count(),
+            'reviews' => $this->tab === 'reviews'
+                ? CompanyReview::where('company_id', $this->company->id)->with('user.candidateProfile')->latest()->limit(50)->get()
+                : collect(),
+            'reviewCount' => CompanyReview::where('company_id', $this->company->id)->count(),
+            'reviewAverage' => CompanyReview::where('company_id', $this->company->id)->avg('rating'),
+            'canReview' => Auth::check() && CompanyReview::eligible(Auth::user(), $this->company),
+            'myReview' => Auth::check() ? CompanyReview::where('company_id', $this->company->id)->where('user_id', Auth::id())->first() : null,
             'isAdmin' => Auth::user()?->hasRole('super_admin') ?? false,
             'isOwner' => Auth::check() && (int) $this->company->owner_user_id === (int) Auth::id(),
             'employerUser' => Auth::check() ? Messaging::employerUserFor($this->company->id) : null,

@@ -968,3 +968,17 @@ The path was then proved, not asserted: a `mysqldump --single-transaction` of th
 Verified claims rather than assumed ones: no migration contains a row update, insert or delete (searched); `route:cache`, `config:cache`, `view:cache` and `event:cache` all run clean on this codebase; the queue table really is `jobs_queue` because `jobs` is the job board.
 
 Honest limits: the dev box has no PHP 8.2 binary, so the first 8.2 run is on his server; and the older 47 migrations were not replayed one by one against an old dump - they create tables or add columns and touch no rows, which is why the no-row-changed check is the bar that matters.
+
+## Phase REV1: company reviews (Dec 4, 2026)
+
+A **Reviews** tab on the company page. `company_reviews` holds one row per person per company (unique pair), with a 1-5 rating, an optional title and the body.
+
+Eligibility is the point: you can review a company only if you **follow it** or **applied to one of its jobs** (`CompanyReview::eligible`). Someone with no relationship gets the honest line "Follow this company or apply to one of its jobs to write a review", and a direct call to `submitReview` is a 403, not a silent no-op. Saving again replaces your own review rather than adding a second one, and the form arrives pre-filled with what you already wrote.
+
+Honest numbers: the tab shows `average / 5` and the count only when there is at least one review; with none it says "No reviews yet" and shows no fake zero-star summary.
+
+Arabic: 14 new keys. Tests: CompanyReviewsTest 5 passed (23 assertions) - empty state, review from a follower, review from an applicant, refusal for a stranger (403), rating and body validation, and one row per person with the edit replacing the old text. Full Pest **553 passed (2611 assertions)**.
+
+Visual check: `e2e/company-reviews.e2e.mjs` opens the seeded company's Reviews tab as a follower; screenshot `rev1-company-reviews.png` inspected, and the first pass caught the edit form opening empty - fixed by pre-filling it from the saved review and re-shot.
+
+Known limits: reviews are text and a rating, with no moderation queue yet (they can be reported through the existing report path only if the user writes one as a post); and there is no employer reply.
