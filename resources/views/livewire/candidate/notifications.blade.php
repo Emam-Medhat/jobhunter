@@ -39,6 +39,10 @@
                     <strong>{{ $n->data['actor'] ?? __('Someone') }}</strong>
                     {{ ($n->data['action'] ?? '') === 'accepted' ? __('accepted your connection request.') : __('sent you a connection request.') }}
                     <p style="margin:4px 0 0"><a href="{{ $n->data['url'] ?? '/connections' }}">{{ __('Open connections') }}</a></p>
+                @elseif(($n->data['kind'] ?? '') === 'staff_data_viewed')
+                    <strong data-testid="staff-viewed-note">{{ __('Our staff looked at your account data') }}</strong>
+                    <p style="margin:4px 0 0">{{ __('Sections viewed: :sections', ['sections' => (new \App\Notifications\StaffViewedYourData($n->data['sections'] ?? [], ''))->sectionNames()]) }}</p>
+                    <p style="margin:4px 0 0">{{ __('Reason given: :reason', ['reason' => $n->data['reason'] ?? '']) }}</p>
                 @else
                     <strong>{{ __('Notification') }}</strong>
                 @endif

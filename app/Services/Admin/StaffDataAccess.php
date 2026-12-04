@@ -26,7 +26,11 @@ class StaffDataAccess
         abort_unless($actor->can('viewAny', User::class), 403);
         RateLimiter::hit('staff-data:'.$actor->id, 3600);
 
-        return AuditLogger::log('admin.user_data_viewed', $target, ['reason' => trim($reason), 'sections' => self::SECTIONS, 'target_user_id' => $target->id]);
+        $reason = trim($reason);
+        $row = AuditLogger::log('admin.user_data_viewed', $target, ['reason' => $reason, 'sections' => self::SECTIONS, 'target_user_id' => $target->id]);
+        $target->notify(new \App\Notifications\StaffViewedYourData(self::SECTIONS, $reason));   // the owner is told what was opened and why, never by whom
+
+        return $row;
     }
 
     /** "mariam@example.test" -> "m*****@example.test" (the list shows this; the full address is a personal-data view). */

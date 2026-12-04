@@ -105,3 +105,37 @@ it('keeps dates and the place isolated left-to-right inside Arabic sentences on 
     $html = $this->actingAs($staff)->get(route('admin.user', $t))->assertOk()->getContent();
     expect($html)->toContain('<bdi dir="ltr">2026-12-03 18:20</bdi>')->toContain('<bdi dir="ltr">'.$t->created_at->format('Y-m-d').'</bdi>');
 });
+
+it('tells the candidate which sections were opened and why, never who opened them', function () {
+    $staff = makeUser('admin', ['name' => 'Karim Staffer', 'email' => 'karim.staffer@example.test']); $t = sda_target();
+    Livewire::actingAs($staff)->test(UserDetail::class, ['user' => $t])->set('accessReason', 'Candidate wrote in: cannot upload CV')->call('unlock')->assertHasNoErrors();
+    $n = $t->notifications()->latest()->first();
+    expect($n->data['kind'])->toBe('staff_data_viewed')->and($n->data['sections'])->toBe(['contact', 'profile', 'applications', 'posts'])
+        ->and($n->data['reason'])->toBe('Candidate wrote in: cannot upload CV');
+    expect(json_encode($n->data))->not->toContain('Karim')->not->toContain('staffer')->not->toContain((string) $staff->id.'"');
+    // next login: the unread count shows and the list names sections and reason
+    $this->actingAs($t)->get(route('notifications'))->assertOk()->assertSee('Our staff looked at your account data')
+        ->assertSee('Contact details, Profile, Applications, Posts')->assertSee('Candidate wrote in: cannot upload CV')->assertDontSee('Karim');
+    expect($t->fresh()->visibleUnreadCount())->toBe(1);
+    // the email renders in English and Arabic without the staff identity
+    $mail = (new \App\Notifications\StaffViewedYourData($n->data['sections'], $n->data['reason']))->toMail($t);
+    $text = implode(' ', array_merge([$mail->subject], $mail->introLines));
+    expect($text)->toContain('Sections viewed')->toContain('Candidate wrote in')->not->toContain('Karim');
+    app()->setLocale('ar');
+    $ar = (new \App\Notifications\StaffViewedYourData($n->data['sections'], $n->data['reason']))->toMail($t);
+    expect($ar->subject)->toBe('اطّلع فريقنا على بيانات حسابك')->and(implode(' ', $ar->introLines))->toContain('بيانات التواصل');
+});
+
+it('follows the notification toggles for the in-app and the email channel', function () {
+    $t = sda_target();
+    $n = new \App\Notifications\StaffViewedYourData(['contact'], 'A reason that is long enough');
+    expect($n->via($t))->toBe(['database', 'mail']);
+    \App\Models\NotificationPreference::for($t)->forceFill(['channel_email' => false])->save();
+    expect($n->via($t->fresh()))->toBe(['database']);
+    \App\Models\NotificationPreference::for($t)->forceFill(['channel_email' => true, 'channel_database' => false])->save();
+    expect($n->via($t->fresh()))->toBe(['mail']);
+    $staff = makeUser('admin');
+    \App\Models\NotificationPreference::for($t)->forceFill(['channel_email' => false])->save();
+    Livewire::actingAs($staff)->test(UserDetail::class, ['user' => $t->fresh()])->set('accessReason', 'Both channels are switched off')->call('unlock')->assertHasNoErrors();
+    expect($t->notifications()->count())->toBe(0)->and(AuditLog::where('action', 'admin.user_data_viewed')->count())->toBe(1);
+});

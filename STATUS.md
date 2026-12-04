@@ -1279,3 +1279,10 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - Tests: attribution per source, no ld+json for any source without the flag, 404 for non-public, expired and source-less jobs, the generator with a fake allowed source (real values only, no salary or date when absent). SeoTest default-private test updated to the decided four.
 - Not done: employer-posted jobs have no public page (not source-attributed, decision pending); no sitemap.
 - Suite: 722 passed, 4825 assertions.
+
+## SEC-VIEWNOTICE: the candidate is told when staff open their data (item 3)
+- `StaffDataAccess::unlock` now notifies the account owner after the audit row is written: `StaffViewedYourData` lists the sections viewed and the reason staff gave. It never carries the staff member's name, email or id.
+- In-app: a database notification shown in the Notifications list, with the unread badge on the next page load after login. Email: a notification mail on the configured driver (`log` here, no SMTP).
+- Follows the toggles: `channel_database` and `channel_email`. If a user has both off, they get nothing (the audit row is still written). Not tied to the category switches.
+- Arabic and English tested. The reason text is shown to the owner as the staff member typed it.
+- Not done: no login-time popup (the unread badge and list are the in-app signal); no notice for staff views that happen before this commit.
