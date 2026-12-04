@@ -14,7 +14,7 @@
     $unreadNotifications = auth()->check() ? auth()->user()->unreadNotifications()->count() : 0;
     $main = [
         $item('dashboard', __('Dashboard'), 'home'), $item('jobs', __('Jobs'), 'briefcase'), $item('feed', __('Feed'), 'merge'), $item('connections', __('Connections'), 'users'), $item('notifications', __('Notifications'), 'bell'), $item('matches', __('Recommended jobs'), 'star'), $item('saved-searches', __('Saved searches'), 'list'),
-        $item('applications', __('Applications'), 'merge'), $item('messages', __('Messages'), 'bell', 'messages*'), $item('companies', __('Companies'), 'globe', 'companies*'), $item('market', __('Market'), 'list'), $item('employer.dashboard', __('Employer'), 'briefcase', 'employer.*'), $item('cvs', __('My CVs'), 'file', 'cvs*'), $item('profile', __('My profile'), 'user'),
+        $item('applications', __('Applications'), 'merge'), $item('messages', __('Messages'), 'message', 'messages*'), $item('companies', __('Companies'), 'globe', 'companies*'), $item('market', __('Market'), 'list'), $item('employer.dashboard', __('Employer'), 'briefcase', 'employer.*'), $item('cvs', __('My CVs'), 'file', 'cvs*'), $item('profile', __('My profile'), 'user'),
     ];
     $account = [$item('settings.security', __('Security'), 'lock'), $item('settings.notifications', __('Notification settings'), 'sliders'), $item('my-plan', __('My plan'), 'star'), $item('settings.privacy', __('Privacy & data'), 'shield'), $item('settings.appearance', __('Appearance'), 'sliders'), $item('settings.api', __('API tokens'), 'key')];
     $admin = [

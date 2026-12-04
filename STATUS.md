@@ -707,3 +707,20 @@ Honest limits: a company post cannot carry an image or a job link yet, there is 
 - Browser E2E: batch1 now seeds one real thread (candidate and employer, two messages) and runs a Messages step - the thread renders both sides, a reply is sent and appears, screenshot /downloads/b1-messages.png. The company page step also asserts the "Message the employer" button is there for a signed-in candidate. 10 steps green.
 - Tests: MessagingTest 9 passed (27 assertions) - start from the company page, reuse on second click, no-employer honest message, delivery and read receipts, employer reply, stranger gets a 404 and cannot send, empty and over-cap refusal, honest empty inbox, HTML escaping. Full Pest 445 passed (2167 assertions).
 - Fixed a flaky older test while running the suite: Phase4DashboardTest asserted that the dashboard HTML never contains the string "77" to prove another user's analysis was hidden; any unrelated number containing 77 in a random fixture broke it. It now asserts the analysis section is absent, which is what it meant.
+
+## Phase RB1: entitlements and RBAC audit (Dec 4, 2026)
+
+The plan and role machinery was already built (Phase I and G); this phase is the audit that it is actually enforced where it is claimed, plus the tests that keep it that way. No new tables, no behaviour change except the Messages nav icon.
+
+- AI features: all five (`ats_ai`, `skills_gap`, `interview_prep`, `application_assist`, `rerank`) are checked one by one against the plan's feature list at the point of use, before any provider call, and `null` features still means "everything included". A free user asking for a paid feature is refused with no `ai_results` row written.
+- CV cap: comes from the plan (`max_cvs`), is enforced on upload, and moves when the plan changes (1 -> 3 when a pro plan is assigned).
+- Admin area: a candidate gets 403 on /admin and /admin/plans; `admin` and `super_admin` both get in through the `staff` middleware.
+- Super-admin actions stay super-admin only: registry lookup on a company page and the market recompute are 403 for a plain `admin`, and the lookup controls are not even rendered for them.
+- Prices: no plan carries a price. An invoice for a subscription whose plan has no price records `amount_cents = null` and the currency, rather than inventing a number.
+- Tests: PlanEnforcementTest 7 passed (31 assertions). Full Pest 452 passed (2198 assertions).
+- Cosmetic: the Messages nav item now has its own chat glyph instead of sharing the notification bell.
+
+Honest limits of this phase:
+- The audit proves the gates that exist; it does not invent limits that were never specified. There is no per-plan limit on saved searches, applications, API tokens or exports because the user never set one, so nothing is gated there.
+- No real payment provider is connected, so "paid" plans are assigned by an admin by hand and no money moves.
+- Role permissions exist (8 permission rows) but the app gates on roles, not on individual permissions; that is consistent today because no screen needs finer granularity yet.
