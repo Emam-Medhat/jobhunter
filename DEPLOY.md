@@ -196,6 +196,23 @@ What that does and does not prove: it proves the newest four migrations are safe
 
 Signed in as a candidate: the dashboard loads with real counts, the profile saves, `/people` finds a public profile, a message thread opens, `/notifications` lists rows. Signed out: the landing page and `/login` load, `/sitemap.xml` and `/robots.txt` respond, and a private profile at `/p/...` returns 404. Then `php artisan queue:work --once` to confirm a worker can run, and check `storage/logs/laravel.log` is empty of errors.
 
+## 10. Production checklist (tick each one on the server)
+
+- [ ] `APP_ENV=production` and `APP_DEBUG=false` in `.env`. Debug on would show stack traces and environment values to visitors.
+- [ ] `APP_KEY` generated on the server (`php artisan key:generate`), not copied from a dev machine, and `.env` is not in Git (`git ls-files | grep '^\.env'` prints nothing).
+- [ ] `APP_URL=https://your-host`, and HTTPS works end to end.
+- [ ] `SESSION_SECURE_COOKIE=true` (it also defaults to on when `APP_ENV=production`). Cookies are already HttpOnly and SameSite=Lax.
+- [ ] HTTP redirects to HTTPS at the web server (nginx: `return 301 https://$host$request_uri;`). The app does not do this itself.
+- [ ] HSTS: the app sends `Strict-Transport-Security` only on HTTPS requests. Check with `curl -sI https://your-host | grep -i strict`. Only keep it once you are sure HTTPS will stay.
+- [ ] The web server must not execute PHP under `/storage` or `/uploads`, and the document root is `public/` only.
+- [ ] CVs are private: they live in `storage/app/private` and are served only by signed, 10-minute links. Confirm `https://your-host/storage/cvs/` returns 404.
+- [ ] More than one app server: set `CACHE_STORE=redis` (or another shared store) and `SESSION_DRIVER=redis` or `database`. Rate limits (login, OTP, messaging, posting, AI) are kept in the cache, so a per-server cache would give each server its own count.
+- [ ] Queue worker running under supervisor, and `php artisan queue:restart` after every deploy (section 4). Without it emails and notifications never send.
+- [ ] Cron line from section 4 installed (it only runs what an admin has enabled; all sources ship disabled).
+- [ ] Database user is not root and has only the grants listed in section 2.
+- [ ] `composer audit` and `npm audit` clean before each release.
+- [ ] Off-site backup of the database dump and `storage/app` configured (section 1 shows the commands).
+
 ## 9. Still open at deploy time
 
 - No PHP 8.2 binary exists on the dev box (it runs 8.3), so the first real 8.2 run happens on his server. Nothing in the code requires 8.3.

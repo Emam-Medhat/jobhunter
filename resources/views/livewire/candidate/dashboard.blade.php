@@ -11,6 +11,21 @@
         </div>
     </header>
 
+
+    <section class="card" data-testid="setup-checklist" aria-label="{{ __('Getting started') }}">
+        @if (count($setupTodo))
+            <h2>{{ __('Finish setting up') }}</h2>
+            <p class="muted">{{ trans_choice(':count step left|:count steps left', count($setupTodo), ['count' => count($setupTodo)]) }}</p>
+            <ul>
+                @foreach ($setupTodo as $step)
+                    <li data-testid="setup-{{ $step['key'] }}"><a href="{{ $step['route'] }}">{{ $step['label'] }}</a></li>
+                @endforeach
+            </ul>
+        @else
+            <p class="muted" data-testid="setup-done">{{ __('Setup complete: email confirmed, headline added, CV uploaded and a search saved.') }}</p>
+        @endif
+    </section>
+
     <section class="dash-stats" aria-label="{{ __('Your numbers') }}">
         <a class="dash-stat" href="{{ route('applications') }}" data-testid="dash-stat-applications">
             <span class="muted">{{ __('In your pipeline') }}</span>

@@ -1325,5 +1325,13 @@
   "No audit entries yet.": "لا توجد سجلات تدقيق بعد.",
   "super_admin": "مدير عام",
   "Only JPEG, PNG or WebP images are accepted.": "تُقبل فقط صور JPEG أو PNG أو WebP.",
-  "You are doing that too often. Try again in :s seconds.": "أنت تكرر هذا الإجراء كثيراً. حاول مجدداً بعد :s ثانية."
+  "You are doing that too often. Try again in :s seconds.": "أنت تكرر هذا الإجراء كثيراً. حاول مجدداً بعد :s ثانية.",
+  "Getting started": "البداية",
+  "Finish setting up": "أكمل إعداد حسابك",
+  ":count step left|:count steps left": "باقي خطوة واحدة|باقي :count خطوات",
+  "Confirm your email": "أكّد بريدك الإلكتروني",
+  "Add a headline to your profile": "أضف عنواناً مهنياً لملفك",
+  "Upload your CV": "ارفع سيرتك الذاتية",
+  "Save one search": "احفظ بحثاً واحداً",
+  "Setup complete: email confirmed, headline added, CV uploaded and a search saved.": "اكتمل الإعداد: تم تأكيد البريد وإضافة العنوان ورفع السيرة وحفظ بحث."
 }
