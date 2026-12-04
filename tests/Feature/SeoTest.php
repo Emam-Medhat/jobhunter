@@ -45,3 +45,31 @@ it('keeps every source private by default with a per-source switch', function ()
     expect($s->fresh()->public_visible)->toBeTrue();
     expect(\App\Models\Source::where('public_visible', true)->count())->toBe(1);
 });
+
+it('publishes no JobPosting structured data while job pages are behind the sign-in wall', function () {
+    $user = makeUser('candidate');
+    $company = \App\Models\Company::create(['name' => 'Seo Co', 'normalized_name' => 'seo co']);
+    $job = \App\Models\Job::create([
+        'title' => 'Seo Role', 'normalized_title' => 'seo role', 'company_id' => $company->id, 'company_name' => 'Seo Co',
+        'status' => 'active', 'application_url' => 'https://example.test/seo', 'fingerprint' => sha1('seo-'.uniqid()),
+        'first_discovered_at' => now(), 'last_seen_at' => now(),
+    ]);
+
+    $page = $this->actingAs($user)->get('/jobs/'.$job->id)->assertOk();
+    $html = $page->getContent();
+
+    expect($html)->not->toContain('application/ld+json');
+    expect($html)->not->toContain('JobPosting');
+    $page->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+});
+
+it('turns a signed-out visitor away from a job page', function () {
+    $company = \App\Models\Company::create(['name' => 'Gated Co', 'normalized_name' => 'gated co']);
+    $job = \App\Models\Job::create([
+        'title' => 'Gated Role', 'normalized_title' => 'gated role', 'company_id' => $company->id, 'company_name' => 'Gated Co',
+        'status' => 'active', 'application_url' => 'https://example.test/gated', 'fingerprint' => sha1('gated-'.uniqid()),
+        'first_discovered_at' => now(), 'last_seen_at' => now(),
+    ]);
+
+    $this->get('/jobs/'.$job->id)->assertRedirect();   // to the sign-in page, as designed
+});

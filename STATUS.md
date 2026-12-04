@@ -887,3 +887,18 @@ Honest limits: commercial use of Arbeitnow needs their agreement, so the source 
 
 Not done yet, and waiting on a decision: JobPosting structured data. It belongs only on public job pages, and no job page is public today. The agreed direction is a per-source `public_visible` flag, off by default, set only for sources whose terms clearly permit public redistribution; Greenhouse and Lever boards are the first to check.
 
+## Phase SEO2: terms verdict, option 2 built, the flag ready for later (Dec 4, 2026)
+
+Terms read before anything was made public:
+- **Greenhouse Job Board API** documents embedding one company's own board; no redistribution grant, and the terms page returned 404 on the URLs tried.
+- **Lever Postings API** says in its own documentation that it is designed to help you create *your* company's job site, lists "job postings for your company", and notes it does not support cross-origin requests from sites outside the company's domains.
+- Himalayas forbids aggregation explicitly, We Work Remotely's terms return 403, Arbeitnow needs commercial agreement, and the per-company board APIs (SmartRecruiters, Workable, Ashby, Recruitee, Personio) are written for the company's own site.
+
+Conclusion, stated plainly: **no source's terms clearly allow third-party public redistribution today**, so option 2 was built and no job page was made public.
+
+What is in place:
+- `docs/SEO.md` records the decision, the evidence per source, and the exact steps that would change it.
+- `sources.public_visible` (additive, boolean, default false) with a test that no source ships public, so flipping one source later is a contained change.
+- Tests that a job page carries **no** `application/ld+json`, no `JobPosting` markup and `noindex, nofollow`, and that a signed-out visitor is redirected away from a job page.
+- Full Pest 520 passed (2444 assertions).
+
