@@ -1101,3 +1101,10 @@ Terms read on 2026-12-04 before adding anything:
 - Role names (users list select, user page select, role cell) go through __(); 'super_admin' added to ar.json. Filters, user page badge and sidebar already translated.
 - Checked every h1/h2/h3 and page width at 390 in Arabic on 27 candidate and admin pages: no heading or page overflowed (employer/company returns 403 for the admin account, expected). Added overflow-wrap:anywhere on headings as a guard. I could not reproduce the clipped settings title.
 - Suite 606 passed (2948 assertions), single full run.
+
+## SEC1 - XSS pass
+- Audit: every {!! !!} in views and app code listed. 16 are nl2br(e(...)) (safe), 2 are static translation strings, 1 is the static icon path table, 1 is the job description through HtmlSanitizer. No v-html, innerHTML or raw HtmlString anywhere.
+- Found: HtmlSanitizer was a regex + strip_tags allowlist, which is the kind of sanitizer that breaks on malformed markup. Replaced with a DOMDocument parser that rebuilds from an allowlist (p, br, ul, ol, li, strong, b, em, i, h2-h4, blockquote), no attributes at all, script-like elements dropped with content, everything else unwrapped to escaped text.
+- Tests (Sec1XssTest): 18 payloads through the sanitizer; formatting kept; hostile post body, comment, saved search name and notification, hostile job title/company/location/description from a feed on the job page and list, hostile message, company about/description/name. Each posts the payload and asserts it comes out escaped.
+- Remaining in XSS: public profile fields (/p/slug) and employer company posts are only covered by code reading (they use nl2br(e())), not by a payload test yet.
+- Suite 611 passed (3207 assertions), single full run.
