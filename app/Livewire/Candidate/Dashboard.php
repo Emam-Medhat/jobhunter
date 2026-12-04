@@ -44,7 +44,6 @@ class Dashboard extends Component
 
         // First-run checklist: only what is still missing, each a real check against the database.
         $todo = [];
-        if (! $user->hasVerifiedEmail()) { $todo[] = ['key' => 'email', 'label' => __('Confirm your email'), 'route' => route('verification.notice')]; }
         if (blank($profile?->headline)) { $todo[] = ['key' => 'headline', 'label' => __('Add a headline to your profile'), 'route' => route('profile')]; }
         if (! Cv::where('user_id', $uid)->exists()) { $todo[] = ['key' => 'cv', 'label' => __('Upload your CV'), 'route' => route('cvs')]; }
         if (! \App\Models\SavedSearch::where('user_id', $uid)->exists()) { $todo[] = ['key' => 'search', 'label' => __('Save one search'), 'route' => route('saved-searches')]; }

@@ -22,7 +22,7 @@
                 @endforeach
             </ul>
         @else
-            <p class="muted" data-testid="setup-done">{{ __('Setup complete: email confirmed, headline added, CV uploaded and a search saved.') }}</p>
+            <p class="muted" data-testid="setup-done">{{ __('Setup complete: headline added, CV uploaded and a search saved.') }}</p>
         @endif
     </section>
 

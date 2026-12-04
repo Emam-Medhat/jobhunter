@@ -1329,9 +1329,8 @@
   "Getting started": "البداية",
   "Finish setting up": "أكمل إعداد حسابك",
   ":count step left|:count steps left": "باقي خطوة واحدة|باقي :count خطوات",
-  "Confirm your email": "أكّد بريدك الإلكتروني",
   "Add a headline to your profile": "أضف عنواناً مهنياً لملفك",
   "Upload your CV": "ارفع سيرتك الذاتية",
   "Save one search": "احفظ بحثاً واحداً",
-  "Setup complete: email confirmed, headline added, CV uploaded and a search saved.": "اكتمل الإعداد: تم تأكيد البريد وإضافة العنوان ورفع السيرة وحفظ بحث."
+  "Setup complete: headline added, CV uploaded and a search saved.": "اكتمل الإعداد: تمت إضافة العنوان ورفع السيرة وحفظ بحث."
 }
