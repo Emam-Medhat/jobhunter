@@ -34,3 +34,16 @@ One line per string: key | Arabic | where it appears. Add new lines here in the 
 - If you mark this as applied, the employer will see that you marked it, with your name and public profile. | إذا حددت هذه الوظيفة كمقدَّم عليها، سيرى صاحب العمل أنك حددتها، مع اسمك وملفك العام. | Audience line shown before Mark as applied on employer-posted jobs (job page and list)
 - If you mark this as applied, the employer will see that you marked it, as a candidate number only. Your profile is private. | إذا حددت هذه الوظيفة كمقدَّم عليها، سيرى صاحب العمل أنك حددتها، كرقم مرشح فقط. ملفك خاص. | Audience line shown before Mark as applied on employer-posted jobs (job page and list)
 - People who marked one of your postings as applied. Nothing is sent to them from here. | أشخاص حددوا أحد إعلاناتك كمقدَّم عليه. لا يُرسل لهم شيء من هنا. | Employer Candidates page intro, now lists only self-reported marks
+- Page not found | الصفحة غير موجودة | Standalone error page (404)
+- This page does not exist or was removed. | هذه الصفحة غير موجودة أو تمت إزالتها. | Standalone error page (404)
+- No access | لا صلاحية | Standalone error page (403)
+- You do not have access to this page. | ليس لديك صلاحية الوصول إلى هذه الصفحة. | Standalone error page (403)
+- Page expired | انتهت صلاحية الصفحة | Standalone error page (419)
+- Your session expired. Reload the page and try again. | انتهت جلستك. أعد تحميل الصفحة وحاول مرة أخرى. | Standalone error page (419)
+- Too many requests | طلبات كثيرة جداً | Standalone error page (429)
+- Too many requests. Wait a moment and try again. | طلبات كثيرة جداً. انتظر لحظة ثم حاول مرة أخرى. | Standalone error page (429)
+- Something went wrong | حدث خطأ ما | Standalone error page (500)
+- Something went wrong on our side. Try again in a few minutes. | حدث خطأ من جهتنا. حاول مرة أخرى بعد دقائق. | Standalone error page (500)
+- Back soon | سنعود قريباً | Standalone error page (503)
+- We are doing maintenance. Please come back in a few minutes. | نجري صيانة الآن. يرجى العودة بعد دقائق. | Standalone error page (503)
+- Back to the home page | العودة إلى الصفحة الرئيسية | Standalone error pages

@@ -1581,5 +1581,18 @@
   "Note from the reviewer: :note": "ملاحظة من المراجع: :note",
   "Open company profile": "افتح ملف الشركة",
   "If you mark this as applied, the employer will see that you marked it, with your name and public profile.": "إذا حددت هذه الوظيفة كمقدَّم عليها، سيرى صاحب العمل أنك حددتها، مع اسمك وملفك العام.",
-  "If you mark this as applied, the employer will see that you marked it, as a candidate number only. Your profile is private.": "إذا حددت هذه الوظيفة كمقدَّم عليها، سيرى صاحب العمل أنك حددتها، كرقم مرشح فقط. ملفك خاص."
+  "If you mark this as applied, the employer will see that you marked it, as a candidate number only. Your profile is private.": "إذا حددت هذه الوظيفة كمقدَّم عليها، سيرى صاحب العمل أنك حددتها، كرقم مرشح فقط. ملفك خاص.",
+  "Page not found": "الصفحة غير موجودة",
+  "This page does not exist or was removed.": "هذه الصفحة غير موجودة أو تمت إزالتها.",
+  "No access": "لا صلاحية",
+  "You do not have access to this page.": "ليس لديك صلاحية الوصول إلى هذه الصفحة.",
+  "Page expired": "انتهت صلاحية الصفحة",
+  "Your session expired. Reload the page and try again.": "انتهت جلستك. أعد تحميل الصفحة وحاول مرة أخرى.",
+  "Too many requests": "طلبات كثيرة جداً",
+  "Too many requests. Wait a moment and try again.": "طلبات كثيرة جداً. انتظر لحظة ثم حاول مرة أخرى.",
+  "Something went wrong": "حدث خطأ ما",
+  "Something went wrong on our side. Try again in a few minutes.": "حدث خطأ من جهتنا. حاول مرة أخرى بعد دقائق.",
+  "Back soon": "سنعود قريباً",
+  "We are doing maintenance. Please come back in a few minutes.": "نجري صيانة الآن. يرجى العودة بعد دقائق.",
+  "Back to the home page": "العودة إلى الصفحة الرئيسية"
 }
