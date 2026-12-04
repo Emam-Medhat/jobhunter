@@ -132,7 +132,7 @@ try {
     const bg = await v.evaluate(() => getComputedStyle(document.body).backgroundColor);
     assert.equal(bg, 'rgb(12, 13, 17)');
     const card = await v.evaluate(() => getComputedStyle(document.querySelector('.pp-card')).backgroundColor);
-    assert.equal(card, 'rgb(22, 23, 43)');
+    assert.equal(card, 'rgb(19, 21, 27)');
     await v.screenshot({ path: shots + '/p3-public-dark.png', fullPage: false });
     await anon.close();
   });

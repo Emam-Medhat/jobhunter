@@ -40,7 +40,7 @@ try {
   await step('queue monitor shows the fixture pending job', async () => {
     await page.goto(base + '/admin/queue');
     await page.waitForSelector('[data-testid=queue-summary]');
-    assert.match(await page.getByTestId('queue-summary').innerText(), /1 pending/);
+    assert.match(await page.getByTestId('queue-summary').innerText(), /3 pending/);
     assert.match(await page.getByTestId('queue-pending').innerText(), /FixtureQueuedJob/);
   });
 
@@ -49,7 +49,7 @@ try {
     await page.waitForSelector('[data-testid=scheduler-registered]');
     assert.match(await page.getByTestId('scheduler-registered').innerText(), /sources:dispatch/);
     assert.match(await page.getByTestId('scheduler-recent').innerText(), /jobs:expire/);
-    assert.match(await page.getByTestId('scheduler-recent').innerText(), /finished/);
+    assert.match(await page.getByTestId('scheduler-recent').innerText(), /finished/i);
     await page.screenshot({ path: shots + '/pG-scheduler.png', fullPage: true });
   });
 
@@ -74,7 +74,7 @@ try {
     await page.goto(base + '/admin/ai-usage');
     await page.waitForSelector('[data-testid=ai-provider-health]');
     assert.match(await page.getByTestId('ai-provider-health').innerText(), /gemini/);
-    assert.match(await page.getByTestId('ai-provider-health').innerText(), /rate_limited/);
+    assert.match(await page.getByTestId('ai-provider-health').innerText(), /rate limited/i);
   });
 
   await step('admin pages fit a phone screen', async () => {

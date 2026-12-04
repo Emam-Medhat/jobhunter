@@ -18,8 +18,8 @@ try {
   const card = page.getByTestId('dash-interviews');
   assert.ok(await card.isVisible(), 'the upcoming interviews card renders');
   const text = await card.innerText();
-  assert.match(text, /Senior Laravel Engineer/);
-  assert.match(text, /Nile Tech/);
+  assert.match(text, /Data Analyst/);
+  assert.match(text, /Nile Systems/);
   await page.screenshot({ path: shots + '/p1b-interview-card.png' });
   assert.deepEqual(errors, []);
   console.log('PASS dashboard shows the upcoming interview');

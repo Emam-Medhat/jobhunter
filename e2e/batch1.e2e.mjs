@@ -142,7 +142,7 @@ try {
     await login(o, 'e2e-second@example.test');
     await o.goto(base + '/connections');
     await o.waitForSelector('[data-testid=people-search]');
-    await o.fill('[data-testid=people-search]', 'E2E Candidate');
+    await o.fill('[data-testid=people-search]', 'Omar Hassan');
     await o.waitForSelector('[data-testid=people-results]');
     await o.locator('[data-testid^=connect-]').first().click();
     await o.waitForSelector('[data-testid=connections-message]');

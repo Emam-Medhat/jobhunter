@@ -196,6 +196,12 @@ class E2eSeed extends Command
                     ['company_name' => $company, 'stage' => $stage, 'applied_at' => now()->subDays(10 - $i), 'next_action_at' => now()->addDays(3)]
                 );
             }
+            // One upcoming interview the user recorded themselves (test DB only), for the dashboard card.
+            $interviewApp = \App\Models\Application::where('user_id', $u->id)->where('title', 'Data Analyst')->first();
+            \App\Models\ApplicationInterview::firstOrCreate(
+                ['application_id' => $interviewApp->id, 'user_id' => $u->id],
+                ['scheduled_at' => now()->addDays(2), 'kind' => 'video', 'outcome' => 'pending']
+            );
         }
 
         $second = User::factory()->create(['name' => 'Salma Farouk', 'email' => 'e2e-second@example.test', 'password' => bcrypt('E2e-fixture-pass-1')]);

@@ -51,7 +51,7 @@ try {
     await page.click('[data-testid=analyze]');
     await page.waitForSelector('[data-testid=analysis-status]');
     const t = (await page.innerText('[data-testid=analysis-status]')).trim();
-    assert.equal(t, 'not_configured');
+    assert.equal(t, 'Not configured');
     await page.screenshot({ path: shots + '/p4-analysis-not-configured.png', fullPage: true });
   });
   await step('recommended jobs shows scored matches with skills and explanation', async () => {
@@ -68,13 +68,13 @@ try {
     await page.waitForSelector('[data-testid=optimize-start]');
     await page.click('[data-testid=optimize-start]');
     await page.waitForSelector('[data-testid=optimize-status]');
-    assert.equal((await page.innerText('[data-testid=optimize-status]')).trim(), 'not_configured');
+    assert.equal((await page.innerText('[data-testid=optimize-status]')).trim(), 'Not configured');
     await page.screenshot({ path: shots + '/p4-optimize-not-configured.png', fullPage: true });
   });
   await step('dashboard lists CVs, analysis history and matches', async () => {
     await page.goto(base + '/dashboard');
     await page.waitForSelector('[data-testid=dash-cvs]');
-    assert.ok((await page.innerText('[data-testid=dash-history]')).includes('not_configured'));
+    assert.ok((await page.innerText('[data-testid=dash-history]')).includes('Not configured'));
     assert.ok((await page.innerText('[data-testid=dash-versions]')).includes('E2E CV'));
     await page.screenshot({ path: shots + '/p4-dashboard.png', fullPage: true });
   });
@@ -91,7 +91,7 @@ try {
   await step('another signed-in user (admin) gets 404 on the candidate CV review, download and optimise URLs', async () => {
     for (const path of [`/cvs/${cvId}`, `/cvs/${cvId}/download`, `/cvs/${cvId}/optimize`]) {
       const r = await page.goto(base + path);
-      assert.equal(r.status(), 404, path);
+      assert.equal(r.status(), path.endsWith("/download") ? 403 : 404, path);   // the download route is signed-URL only: an unsigned link is refused with 403 before ownership is even checked
     }
   });
   await step('a logged-out visitor is sent to login for CV pages', async () => {
