@@ -80,11 +80,11 @@ class Normalizer
         $t = Str::lower((string) $t);
 
         return match (true) {
-            str_contains($t, 'full') => 'full_time',
-            str_contains($t, 'part') => 'part_time',
-            str_contains($t, 'contract') => 'contract',
-            str_contains($t, 'freelance') => 'freelance',
-            str_contains($t, 'intern') => 'internship',
+            str_contains($t, 'full') || str_contains($t, 'vollzeit') => 'full_time',
+            str_contains($t, 'part') || str_contains($t, 'teilzeit') => 'part_time',
+            str_contains($t, 'contract') || str_contains($t, 'befristet') && ! str_contains($t, 'unbefristet') => 'contract',
+            str_contains($t, 'freelance') || str_contains($t, 'freiberuf') => 'freelance',
+            str_contains($t, 'intern') || str_contains($t, 'praktik') => 'internship',
             default => null,
         };
     }

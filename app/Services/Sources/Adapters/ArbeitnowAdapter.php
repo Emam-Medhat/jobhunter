@@ -43,7 +43,7 @@ class ArbeitnowAdapter implements SourceAdapter
                     'company_name' => (string) $r['company_name'],
                     'location' => $r['location'] ?? null,
                     'workplace_type' => ! empty($r['remote']) ? 'remote' : null,
-                    'employment_type' => $types[0] ?? null,
+                    'employment_type' => \App\Services\Sources\Normalizer::employmentType($types[0] ?? null),
                     'salary_min' => null,
                     'salary_max' => null,
                     'salary_currency' => null,

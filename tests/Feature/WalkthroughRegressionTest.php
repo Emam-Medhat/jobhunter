@@ -38,3 +38,21 @@ it('keeps the change-password field separate from the turn-off-2FA field', funct
     $c->assertHasErrors('off_password');   // typing in the other form must not count as confirming the turn-off
     expect($u->fresh()->two_factor_confirmed_at)->not->toBeNull();
 });
+
+it('maps clear raw job types and leaves length and seniority words alone', function () {
+    $m = fn ($t) => \App\Services\Sources\Normalizer::employmentType($t);
+    expect($m('Full Time'))->toBe('full_time')->and($m('Vollzeit'))->toBe('full_time')
+        ->and($m('Teilzeitbeschäftigung'))->toBe('part_time')->and($m('Befristeter arbeitsvertrag'))->toBe('contract')
+        ->and($m('Praktikumsvertrag'))->toBe('internship')->and($m('Freiberufler / selbstständiger'))->toBe('freelance')
+        ->and($m('Unbefristeter arbeitsvertrag'))->toBeNull()->and($m('CDI'))->toBeNull()->and($m('Permanent'))->toBeNull()
+        ->and($m('Mid'))->toBeNull()->and($m('Experienced'))->toBeNull()->and($m('Student school'))->toBeNull();
+});
+
+it('backfills raw job types and reports changed and kept rows', function () {
+    foreach (['Full Time', 'Permanent', 'full_time'] as $i => $t) {
+        $j = Job::create(['title' => "NB $i", 'normalized_title' => "nb $i", 'company_name' => 'NBCo', 'application_url' => "https://e.test/nb$i", 'description' => '<p>x</p>', 'fingerprint' => hash('sha256', "nb$i"), 'status' => 'active', 'first_discovered_at' => now(), 'last_seen_at' => now()]);
+        $j->forceFill(['employment_type' => $t])->saveQuietly();
+    }
+    $this->artisan('jobs:normalize-employment-type')->expectsOutputToContain('Rows changed: 1. Rows left as they were: 1.')->assertSuccessful();
+    expect(Job::where('employment_type', 'Full Time')->count())->toBe(0)->and(Job::where('employment_type', 'Permanent')->count())->toBe(1);
+});
