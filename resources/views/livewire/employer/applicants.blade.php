@@ -1,5 +1,5 @@
 <div class="emp">
-    <header class="page-head"><div><h1>{{ __('Candidates') }}</h1><p class="muted">{{ __('People who added one of your postings to their own pipeline. Nothing is sent to them from here.') }}</p><p class="muted" data-testid="self-reported-note">{{ __('Applied here means the candidate marked it themselves. It was not received through this site.') }}</p></div></header>
+    <header class="page-head"><div><h1>{{ __('Candidates') }}</h1><p class="muted">{{ __('People who marked one of your postings as applied. Nothing is sent to them from here.') }}</p><p class="muted" data-testid="self-reported-note">{{ __('Applied here means the candidate marked it themselves. It was not received through this site.') }}</p></div></header>
     <section class="card" data-testid="employer-applicant-list">
         @forelse($rows as $r)
             <div class="dash-app">

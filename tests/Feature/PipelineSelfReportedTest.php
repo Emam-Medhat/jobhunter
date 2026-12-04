@@ -39,7 +39,7 @@ it('withdraws an untouched self-reported row when the mark is undone', function 
     $page->call('toggle', 'applied')->call('toggle', 'applied');
 
     $row = Application::where('user_id', $u->id)->where('job_id', $job->id)->first();
-    expect($row)->not->toBeNull()->and($row->stage)->toBe('withdrawn')->and($row->marked_applied_at)->toBeNull();
+    expect($row)->not->toBeNull()->and($row->stage)->toBe('withdrawn')->and($row->marked_applied_at)->not->toBeNull();
     expect(DB::table('job_user_states')->where('user_id', $u->id)->where('job_id', $job->id)->value('applied_at'))->toBeNull();
 });
 
@@ -131,4 +131,26 @@ it('shows the audience line before the click, on the job page and the list, for 
 
     // once marked, the line is gone (the choice was made)
     Livewire::actingAs($pub)->test(JobDetail::class, ['job' => $mine])->call('toggle', 'applied')->assertDontSeeHtml('data-testid="applied-audience"');
+});
+
+it('lists to the employer only self-reported marks: a track-only row and a legacy unstamped row do not appear', function () {
+    $owner = User::factory()->create(['name' => 'Emp Owner']);
+    $company = Company::create(['name' => 'Visible Co', 'normalized_name' => 'visible co', 'owner_user_id' => $owner->id, 'claimed_at' => now(), 'discovery_source' => 'employer']);
+    $job = pipeJob($company, $owner);
+    $marked = User::factory()->create(['name' => 'Marked Mona', 'profile_public' => true, 'profile_slug' => 'marked-mona']);
+    $tracked = User::factory()->create(['name' => 'Tracked Tarek', 'profile_public' => true, 'profile_slug' => 'tracked-tarek']);
+    $legacy = User::factory()->create(['name' => 'Legacy Laila', 'profile_public' => true, 'profile_slug' => 'legacy-laila']);
+    $withdrew = User::factory()->create(['name' => 'Withdrew Wael', 'profile_public' => true, 'profile_slug' => 'withdrew-wael']);
+
+    ApplicationTracker::markApplied($marked, $job);
+    ApplicationTracker::fromJob($tracked, $job);                   // "Track in my applications": wishlist, no stamp
+    ApplicationTracker::fromJob($legacy, $job, 'applied');          // the pre-PIPE1 job-page path: applied stage, no stamp
+    ApplicationTracker::markApplied($withdrew, $job);
+    ApplicationTracker::unmarkApplied($withdrew, $job);             // withdrawn row keeps its stamp
+
+    expect(Application::where('user_id', $legacy->id)->first()->marked_applied_at)->toBeNull();
+
+    $this->actingAs($owner)->get(route('employer.applicants'))->assertOk()
+        ->assertSee('Marked Mona')->assertSee('Withdrew Wael')->assertSee('Withdrawn by the candidate')
+        ->assertDontSee('Tracked Tarek')->assertDontSee('Legacy Laila');
 });

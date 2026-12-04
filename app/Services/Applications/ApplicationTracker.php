@@ -70,7 +70,7 @@ class ApplicationTracker
         $first = $events->first();
         $createdByMark = $first && $first->type === 'created' && $first->to_stage === 'applied';
         if ($createdByMark) {
-            $a->forceFill(['marked_applied_at' => null])->save();
+            // The stamp stays on a withdrawn row: the employer keeps seeing that this person withdrew what they had marked.
             self::move($a, 'withdrawn', 'Unmarked as applied');
 
             return 'withdrawn';

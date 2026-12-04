@@ -88,7 +88,7 @@ it('shows a company only its own candidates and blocks other accounts', function
     [$b, $cb] = employerWithCompany('Beta Co');
     $ja = Job::create(['title' => 'Alpha Role', 'normalized_title' => 'alpha role', 'company_id' => $ca->id, 'company_name' => 'Alpha Co', 'fingerprint' => 'fa', 'application_url' => 'https://a.example/apply', 'status' => 'active', 'posted_by_user_id' => $a->id, 'first_discovered_at' => now(), 'last_seen_at' => now()]);
     $cand = User::factory()->create();
-    Application::create(['user_id' => $cand->id, 'job_id' => $ja->id, 'title' => 'Alpha Role', 'company_name' => 'Alpha Co', 'stage' => 'applied']);
+    Application::create(['user_id' => $cand->id, 'job_id' => $ja->id, 'title' => 'Alpha Role', 'company_name' => 'Alpha Co', 'stage' => 'applied', 'marked_applied_at' => now()]);
 
     $this->actingAs($a)->get('/employer/candidates')->assertOk()->assertSee('Alpha Role');
     $this->actingAs($b)->get('/employer/candidates')->assertOk()->assertDontSee('Alpha Role');
