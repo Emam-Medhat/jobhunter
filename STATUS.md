@@ -1362,3 +1362,7 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 
 ## WALK4: employer link back for everyone, Arabic review list
 - Employer link shown to every account, labelled "Hire on this site"; dashboard query budget back to 24. design/arabic-unreviewed.md started.
+
+## NORM1: job types
+- Arbeitnow now goes through Normalizer::employmentType (it stored raw strings). Normalizer learns vollzeit, teilzeit, befristet (fixed term = contract), freiberuf, praktik. Permanent, unbefristet, CDI, Mid, Experienced, Student, Stage stay NULL/unmapped on purpose (contract length or seniority, not a type).
+- Backfill command jobs:normalize-employment-type (dry-run flag). Run once on the dev DB: 129 rows changed, 115 left raw. Active jobs now: 974 canonical, 115 raw, 2895 NULL. The NULLs are a source limit (Greenhouse, RemoteOK and USAJobs give no type).
