@@ -459,6 +459,7 @@ body.landing-body{background:radial-gradient(90% 60% at 8% -10%,var(--accent-sof
 .pf-media{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
 .pf-media figure{margin:0;display:flex;flex-direction:column;gap:.4rem}
 .pf-media img{width:100%;height:96px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--surface-2)}
+.pf-media figure:not(.cover) img{width:96px;height:96px}
 .pf-media .cover img{height:80px}
 .pf-media figcaption{font-size:.78rem;color:var(--muted)}
 .pf-public-link{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--radius-sm);padding:.5rem .65rem;margin:.3rem 0 0}
