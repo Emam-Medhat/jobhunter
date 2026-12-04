@@ -1251,3 +1251,14 @@ Screenshots of the four admin pages on a seeded throwaway database (`jobhunter_m
 - "لم يُسجَّل أي تشغيل" became "لم يُسجَّل تشغيل", one clear phrase, on the two scheduler tables.
 - Screenshots re-taken from this build at 390 and 1440 (all four pages) and inspected. Full suite 714 passed, 4762 assertions. One older test updated for "87 milliseconds".
 - Not done: the cadence strings and command names stay as configuration identifiers.
+
+## SRC-TERMS: what each source allows for public job pages (research note, no behaviour change)
+
+Read on 2026-12-04. Public pages and JobPosting structured data are two separate permissions; a source can allow the first and refuse the second.
+
+- Remotive (remotive.com/api-documentation): sharing its jobs is allowed if you link back to the Remotive URL and name Remotive as the source. It is explicitly forbidden to submit Remotive jobs to third-party sites "including but not limited to: Jooble, Neuvoo, Google Jobs, LinkedIn Jobs"; listings are delayed 24 hours so they are attributed to Remotive, and showing them to collect signups is a breach. Public pages: yes with attribution. JobPosting structured data: no (Google Jobs is named).
+- Remote OK (remoteok.com/api, the `legal` field of the feed itself): link back with a follow link (no nofollow) and name Remote OK as the source, or access is suspended; the logo needs written permission, the name does not. Public pages: yes with attribution. Structured data: not addressed in what I read.
+- Himalayas (himalayas.app/api): jobs may be shown on your own site or app without asking, provided you use the `applicationLink` unchanged, show a visible link to Himalayas as the source, do not pass the jobs on to aggregators "including through feeds or JobPosting structured data", and remove expired jobs. Public pages: yes with attribution. JobPosting structured data: no.
+- Jobicy (jobi.cy/apidocs): the public API is free for job discovery products, research tools, community sites and dashboards; every response carries an attribution reminder to credit Jobicy and link to the source; a commercial key is optional and only changes whether `url` is the ATS link. Public pages: yes with attribution. Structured data: not addressed in what I read.
+- Arbeitnow, Greenhouse, Lever, USAJOBS, Jooble: unverified. arbeitnow.com/api/job-board-api returns the JSON feed rather than terms; jooble.org/terms and greenhouse.io/terms-of-service returned empty bodies; developer.usajobs.gov/guides/terms-and-conditions returns an error page; Lever's public terms of service is a customer subscription agreement and does not cover the public postings API. These stay off public display until their terms are read.
+- Consequence for the JobPosting markup: two of the four verified sources rule it out for their jobs, so the markup cannot be emitted from the source list as it stands. It has to be tied to a per-source permission, not to the public page.
