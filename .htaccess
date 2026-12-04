@@ -4,8 +4,8 @@
 Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    # Never serve dotfiles (.env, .git) or the framework folders, even by guessing their URL.
-    RewriteRule ^(\.|vendor/|storage/|bootstrap/|app/|config/|database/|routes/|resources/|tests/|lang/) - [F,L,NC]
+    # Never serve dotfiles (.env, .git). Folders such as vendor, app and storage are unreachable anyway, because every URL is mapped under public/.
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
     # Everything else goes to public/
     RewriteCond %{REQUEST_URI} !^/public/
     RewriteRule ^(.*)$ public/$1 [L]
