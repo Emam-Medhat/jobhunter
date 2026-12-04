@@ -4,7 +4,9 @@ namespace App\Livewire\Auth;
 
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Mail\RecoveryCodeUsed;
 use App\Services\RecoveryCodes;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
@@ -75,6 +77,11 @@ class TwoFactorChallenge extends Component
         if ($usedRecovery) {
             $left = RecoveryCodes::remaining($user);
             AuditLogger::log('auth.2fa_recovery_used', $user, ['remaining' => $left]);
+            try {
+                Mail::to($user->email)->send(new RecoveryCodeUsed($user, now(), request()->ip(), $left));
+            } catch (\Throwable $e) {
+                report($e);   // the sign-in already happened; a mail failure must not undo it
+            }
             session()->flash('recovery_left', $left);   // translated when shown, in the language of the page they land on
         }
 

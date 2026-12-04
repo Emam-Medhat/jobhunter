@@ -1526,5 +1526,13 @@
   ":count second|:count seconds": "أقل من ثانية|ثانية واحدة|ثانيتان|:count ثوانٍ|:count ثانية|:count ثانية",
   ":count minute|:count minutes": "أقل من دقيقة|دقيقة واحدة|دقيقتان|:count دقائق|:count دقيقة|:count دقيقة",
   ":count hour|:count hours": "أقل من ساعة|ساعة واحدة|ساعتان|:count ساعات|:count ساعة|:count ساعة",
-  ":count millisecond|:count milliseconds": "أقل من مللي ثانية|مللي ثانية واحدة|مللي ثانيتين|:count مللي ثانية|:count مللي ثانية|:count مللي ثانية"
+  ":count millisecond|:count milliseconds": "أقل من مللي ثانية|مللي ثانية واحدة|مللي ثانيتين|:count مللي ثانية|:count مللي ثانية|:count مللي ثانية",
+  "Security alert: a recovery code was used": "تنبيه أمني: تم استخدام رمز استرداد",
+  "Hello :name,": "مرحباً :name،",
+  "A recovery code was used to sign in to your account.": "تم استخدام رمز استرداد لتسجيل الدخول إلى حسابك.",
+  "When: :time": "الوقت: :time",
+  "IP address: :ip": "عنوان IP: :ip",
+  "Recovery codes left: :count": "بقيت رموز استرداد: :count|بقي رمز استرداد واحد|بقي رمزان للاسترداد|بقيت :count رموز استرداد|بقي :count رمز استرداد|بقي :count رمز استرداد",
+  "If this was not you, change your password now and generate a new set of recovery codes.": "إذا لم تكن أنت، فغيّر كلمة المرور الآن وأنشئ مجموعة جديدة من رموز الاسترداد.",
+  "This message was sent by Global Job Hunter. It is the only notice you will get for this sign-in.": "أُرسلت هذه الرسالة من Global Job Hunter. وهي التنبيه الوحيد الذي ستصلك عن عملية الدخول هذه."
 }
