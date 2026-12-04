@@ -15,6 +15,12 @@ class Applications extends Component
     public string $company_name = '';
     public string $url = '';
     public string $stage = 'wishlist';
+    public ?int $cvId = null;
+    public string $interview_at = '';
+    public string $interview_kind = 'video';
+    public string $interview_where = '';
+    public string $interview_interviewer = '';
+    public string $interview_notes = '';
     public bool $showArchived = false;
     public ?int $openId = null;
     public string $notes = '';
@@ -37,11 +43,39 @@ class Applications extends Component
     {
         $a = $this->mine($id);
         $this->openId = $a->id; $this->notes = (string) $a->notes; $this->next_action = (string) $a->next_action; $this->next_action_at = (string) $a->next_action_at?->toDateString();
+        $this->cvId = $a->cv_id;
+    }
+
+    /** Phase P1: record an interview the user has scheduled. */
+    public function addInterview(): void
+    {
+        $a = $this->mine((int) $this->openId);
+        try {
+            ApplicationTracker::addInterview($a, [
+                'scheduled_at' => $this->interview_at, 'kind' => $this->interview_kind,
+                'where' => $this->interview_where, 'interviewer' => $this->interview_interviewer,
+                'notes' => $this->interview_notes,
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->addError('interview', $e->validator->errors()->first());
+
+            return;
+        }
+        $this->reset('interview_at', 'interview_where', 'interview_interviewer', 'interview_notes');
+        $this->message = __('Interview recorded.');
+    }
+
+    public function deleteInterview(int $id): void
+    {
+        $a = $this->mine((int) $this->openId);
+        $i = \App\Models\ApplicationInterview::where('application_id', $a->id)->findOrFail($id);
+        $i->delete();
+        $this->message = __('Interview removed.');
     }
 
     public function saveDetails(): void
     {
-        ApplicationTracker::update($this->mine((int) $this->openId), ['notes' => $this->notes, 'next_action' => $this->next_action, 'next_action_at' => $this->next_action_at]);
+        ApplicationTracker::update($this->mine((int) $this->openId), ['notes' => $this->notes, 'next_action' => $this->next_action, 'next_action_at' => $this->next_action_at, 'cv_id' => $this->cvId]);
         $this->message = 'Saved.';
     }
 
@@ -69,8 +103,9 @@ class Applications extends Component
         $q = Application::where('user_id', Auth::id())->with('job:id,status');
         $q = $this->showArchived ? $q->whereNotNull('archived_at') : $q->whereNull('archived_at');
         $all = $q->orderByRaw('next_action_at IS NULL, next_action_at')->orderByDesc('id')->get();
-        $open = $this->openId ? Application::where('user_id', Auth::id())->with('events')->find($this->openId) : null;
+        $open = $this->openId ? Application::where('user_id', Auth::id())->with(['events', 'interviews'])->find($this->openId) : null;
 
-        return view('livewire.candidate.applications', ['columns' => $all->groupBy('stage'), 'open' => $open, 'due' => $all->filter(fn ($a) => $a->next_action_at && $a->next_action_at->lte(today()) && ! in_array($a->stage, ['hired', 'rejected', 'withdrawn'], true))->count()]);
+        return view('livewire.candidate.applications', ['columns' => $all->groupBy('stage'), 'open' => $open,
+            'cvs' => \App\Models\Cv::where('user_id', Auth::id())->orderByDesc('version')->get(['id', 'label', 'version']), 'due' => $all->filter(fn ($a) => $a->next_action_at && $a->next_action_at->lte(today()) && ! in_array($a->stage, ['hired', 'rejected', 'withdrawn'], true))->count()]);
     }
 }

@@ -24,7 +24,7 @@ try {
     await Promise.all([page.waitForURL(/\/jobs\/\d+$/), page.locator('article h3 a').first().click()]);
     await page.click('[data-testid=track-app]');
     await page.waitForSelector('[data-testid=track-message]');
-    assert.match(await page.getByTestId('track-message').innerText(), /Wishlist/);
+    assert.match(await page.getByTestId('track-message').innerText(), /Saved/);   // the label the user asked for
   });
   await step('kanban shows the tracked job and moves it between stages', async () => {
     await page.goto(base + '/applications');

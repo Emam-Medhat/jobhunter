@@ -59,10 +59,46 @@ class ApplicationTracker
         return $a;
     }
 
+    /** Phase P1: record an interview for an application. The user's own record; no employer is contacted. */
+    public static function addInterview(Application $a, array $in): \App\Models\ApplicationInterview
+    {
+        $v = validator($in, [
+            'scheduled_at' => 'required|date',
+            'kind' => 'required|in:'.implode(',', array_keys(\App\Models\ApplicationInterview::KINDS)),
+            'where' => 'nullable|string|max:255',
+            'interviewer' => 'nullable|string|max:190',
+            'notes' => 'nullable|string|max:2000',
+        ])->validate();
+
+        $i = \App\Models\ApplicationInterview::create([
+            'application_id' => $a->id, 'user_id' => $a->user_id,
+            'scheduled_at' => $v['scheduled_at'], 'kind' => $v['kind'],
+            'where' => $v['where'] ?? null, 'interviewer' => $v['interviewer'] ?? null,
+            'notes' => $v['notes'] ?? null, 'outcome' => 'pending',
+        ]);
+        self::log($a, 'interview_added', null, null, $v['scheduled_at'].' '.$v['kind']);
+
+        return $i;
+    }
+
+    public static function setInterviewOutcome(\App\Models\ApplicationInterview $i, string $outcome): void
+    {
+        if (! isset(\App\Models\ApplicationInterview::OUTCOMES[$outcome])) {
+            throw ValidationException::withMessages(['outcome' => 'Unknown outcome.']);
+        }
+        $i->forceFill(['outcome' => $outcome])->save();
+        self::log($i->application, 'interview_outcome', null, null, $outcome);
+    }
+
     public static function update(Application $a, array $in): Application
     {
-        $v = validator($in, ['notes' => 'nullable|string|max:5000', 'next_action' => 'nullable|string|max:255', 'next_action_at' => 'nullable|date', 'applied_at' => 'nullable|date'])->validate();
-        $a->fill(array_map(fn ($x) => $x === '' ? null : $x, array_intersect_key($v, array_flip(['notes', 'next_action', 'next_action_at', 'applied_at']))))->save();
+        $v = validator($in, ['notes' => 'nullable|string|max:5000', 'next_action' => 'nullable|string|max:255', 'next_action_at' => 'nullable|date', 'applied_at' => 'nullable|date', 'cv_id' => 'nullable|integer'])->validate();
+        // a CV id is only accepted when it belongs to the same user
+        if (! empty($v['cv_id'])) {
+            $owned = \App\Models\Cv::where('user_id', $a->user_id)->whereKey($v['cv_id'])->exists();
+            if (! $owned) { throw ValidationException::withMessages(['cv_id' => 'That CV is not yours.']); }
+        }
+        $a->fill(array_map(fn ($x) => $x === '' ? null : $x, array_intersect_key($v, array_flip(['notes', 'next_action', 'next_action_at', 'applied_at', 'cv_id']))))->save();
         self::log($a, 'updated');
 
         return $a;

@@ -36,9 +36,48 @@
         <label>Next step <input type="text" wire:model="next_action" maxlength="255" aria-label="Next step"></label>
         <label>Due date <input type="date" wire:model="next_action_at" aria-label="Due date"></label>
         <label>Notes <textarea wire:model="notes" rows="4" maxlength="5000" aria-label="Notes"></textarea></label>
+        <label>{{ __('CV version sent with this application') }}
+            <select wire:model="cvId" data-testid="app-cv" aria-label="{{ __('CV version') }}">
+                <option value="">{{ __('No CV chosen') }}</option>
+                @foreach($cvs as $cv)
+                    <option value="{{ $cv->id }}">{{ $cv->label ?: __('CV v:version', ['version' => $cv->version]) }}</option>
+                @endforeach
+            </select>
+        </label>
+        <p class="muted" data-testid="app-honesty">{{ __('This tracker records what you did. It never submits an application to an employer for you.') }}</p>
         <button type="button" wire:click="suggestFollowUp" data-testid="suggest-follow-up">{{ __('Suggest') }}</button>
         <button type="button" wire:click="saveDetails" data-testid="save-details">Save</button>
         <button type="button" wire:click="archive({{ $open->id }}, {{ $open->archived_at ? 'false' : 'true' }})">{{ $open->archived_at ? 'Restore' : 'Archive' }}</button>
+        <h3>{{ __('Interviews') }}</h3>
+        <div data-testid="app-interviews">
+            @forelse($open->interviews as $i)
+                <p wire:key="iv-{{ $i->id }}" data-testid="interview-{{ $i->id }}">
+                    <strong>{{ $i->scheduled_at->toDayDateTimeString() }}</strong>
+                    &middot; {{ \App\Models\ApplicationInterview::KINDS[$i->kind] ?? $i->kind }}
+                    @if($i->where) &middot; {{ $i->where }}@endif
+                    @if($i->interviewer) &middot; {{ $i->interviewer }}@endif
+                    &middot; <span class="muted">{{ \App\Models\ApplicationInterview::OUTCOMES[$i->outcome] ?? __('pending') }}</span>
+                    <button type="button" class="link" wire:click="deleteInterview({{ $i->id }})" data-testid="interview-delete-{{ $i->id }}">{{ __('Remove') }}</button>
+                    @if($i->notes)<br><span class="muted">{{ $i->notes }}</span>@endif
+                </p>
+            @empty
+                <p class="muted" data-testid="interviews-empty">{{ __('No interviews recorded yet.') }}</p>
+            @endforelse
+        </div>
+        <div class="grid">
+            <label>{{ __('When') }} <input type="datetime-local" wire:model="interview_at" data-testid="interview-at"></label>
+            <label>{{ __('Type') }}
+                <select wire:model="interview_kind" data-testid="interview-kind">
+                    @foreach(\App\Models\ApplicationInterview::KINDS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach
+                </select>
+            </label>
+            <label>{{ __('Where or link') }} <input type="text" wire:model="interview_where" maxlength="255" data-testid="interview-where"></label>
+            <label>{{ __('Interviewer') }} <input type="text" wire:model="interview_interviewer" maxlength="190" data-testid="interview-interviewer"></label>
+        </div>
+        <label>{{ __('Interview notes') }} <textarea wire:model="interview_notes" rows="2" maxlength="2000" data-testid="interview-notes"></textarea></label>
+        @error('interview')<p class="err" data-testid="interview-error">{{ $message }}</p>@enderror
+        <button type="button" wire:click="addInterview" data-testid="interview-add">{{ __('Record interview') }}</button>
+
         <h3>History</h3>
         @foreach($open->events as $e)<p class="muted">{{ $e->created_at->toDayDateTimeString() }}: {{ $e->type === 'stage_changed' ? 'moved from '.$e->from_stage.' to '.$e->to_stage : $e->type }}@if($e->note) ({{ $e->note }})@endif</p>@endforeach
     </section>

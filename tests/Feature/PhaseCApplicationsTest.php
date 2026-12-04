@@ -42,7 +42,7 @@ it('kanban page: add manually, move between stages, save notes and a due date, s
     $u = makeUser('candidate');
     $c = Livewire::actingAs($u)->test(Applications::class)->set('title', 'Backend Dev')->set('company_name', 'Acme')->set('url', 'https://acme.test/job')->call('add')->assertSee('Added "Backend Dev"');
     $a = Application::first();
-    $c->call('move', $a->id, 'screening')->assertSee('Screening');
+    $c->call('move', $a->id, 'screening')->assertSee('Reviewing');   // the stage label the user asked for
     expect($a->fresh()->stage)->toBe('screening');
     $c->call('open', $a->id)->set('notes', 'Call on Monday')->set('next_action', 'Send thanks')->set('next_action_at', now()->subDay()->toDateString())->call('saveDetails')->assertSee('1 follow-up due');
     expect($a->fresh()->notes)->toBe('Call on Monday')->and($a->fresh()->next_action_at->toDateString())->toBe(now()->subDay()->toDateString());
@@ -65,7 +65,7 @@ it('users only see and change their own applications', function () {
 it('job page: track button and "mark as applied" feed the tracker; nothing is submitted anywhere', function () {
     \Illuminate\Support\Facades\Http::fake();
     $u = makeUser('candidate'); $j = cJob();
-    $c = Livewire::actingAs($u)->test(JobDetail::class, ['job' => $j])->call('track')->assertSee('In your applications as Wishlist');
+    $c = Livewire::actingAs($u)->test(JobDetail::class, ['job' => $j])->call('track')->assertSee('In your applications as Saved');
     expect(Application::where('user_id', $u->id)->count())->toBe(1);
     $c->call('toggle', 'applied');
     expect(Application::where('user_id', $u->id)->first()->stage)->toBe('applied');

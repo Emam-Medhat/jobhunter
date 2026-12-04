@@ -760,3 +760,21 @@ Honest limits of this phase:
 - Hidden content is hidden everywhere it is rendered by the queries above; there is no separate "shadow" mode and no way for the author to see their own hidden row.
 - No automated detection, no keyword filter, no rate limit on reporting beyond the duplicate check.
 - Moderators see the content inline in the queue; there is no full-content view with media for a reported post, only the text excerpt.
+
+## Phase P1: application pipeline to the user's spec (Dec 4, 2026)
+
+What already existed before this phase: a per-user application tracker with a kanban board, stage moves with a logged history, notes, a next step and due date, follow-up suggestions, snooze, archive, an automatic `applied_at` stamp, a follow-up reminder notification, and one application per user per job. It never submits anything.
+
+What this phase added or changed:
+- Stage names now read the way the user asked: Saved, Applied, Reviewing, Interview, Offer, Hired, Rejected, plus Withdrawn (kept because the tracker already let someone withdraw). The stored keys are unchanged (`wishlist`, `screening`), so no data migration was needed and no existing row moved.
+- New `application_interviews` table (additive): scheduled time, type (phone, video call, on site, take-home task), where or link, interviewer, notes, outcome. Interviews are listed on the application in time order, can be removed, and each add or outcome change is written to the application history.
+- Each application can record which CV version went with it, chosen from the user's own CVs. A CV id belonging to another user is refused.
+- The details panel states plainly that the tracker records what the user did and never submits an application to an employer for them.
+- Tests: PipelineTest 9 passed (27 assertions) - stage names and order, interview recorded with all fields and listed, missing date and unknown type refused, interview removed, another user gets a 404, CV version saved and ownership enforced, the honesty line rendered, five stage moves logged. Full Pest 482 passed (2309 assertions). The older PhaseC tests and the phasec browser script asserted the old labels; both were updated to the new ones, which is a label change, not a behaviour change.
+- Browser: phasec E2E re-run green (6 steps) - track a job, move it between stages, notes and due date, manual add, archive, phone layout.
+
+Honest limits of this phase:
+- Interview reminders are not scheduled: an interview date is recorded and shown, but nothing notifies the user before it. The existing reminder covers the application's next step and due date, not interviews.
+- No calendar integration, no ICS export, no email parsing of invitations.
+- Interview outcome is recorded but does not move the stage automatically.
+- Nothing checks whether a CV was really sent to an employer; the CV field is the user's own record.
