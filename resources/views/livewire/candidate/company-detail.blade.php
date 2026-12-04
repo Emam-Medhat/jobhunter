@@ -174,14 +174,14 @@
                         <h2>{{ __('Reviews of :name', ['name' => $company->name]) }}</h2>
                         @if($reviewCount > 0)
                             <p data-testid="review-summary">
-                                <strong>{{ number_format($reviewAverage, 1) }} / 5</strong>
+                                <strong dir="ltr">{{ number_format($reviewAverage, 1) }} / 5</strong>
                                 <span class="muted">{{ trans_choice(':count review|:count reviews', $reviewCount, ['count' => $reviewCount]) }}</span>
                             </p>
                         @endif
                         @forelse($reviews as $r)
                             <article class="card" wire:key="review-{{ $r->id }}" data-testid="review-{{ $r->id }}">
                                 <strong>{{ $r->title ?: __('Review') }}</strong>
-                                <span class="muted">{{ $r->rating }} / 5</span>
+                                <span class="muted" dir="ltr">{{ $r->rating }} / 5</span>
                                 <p>{!! nl2br(e($r->body)) !!}</p>
                                 <p class="muted">{{ $r->user?->candidateProfile?->full_name ?: ($r->user?->name ?? __('Someone')) }} &middot; {{ $r->created_at?->format('Y-m-d') }}</p>
                             </article>

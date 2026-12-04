@@ -28,7 +28,8 @@ class E2eSeed extends Command
         Artisan::call('migrate:fresh', ['--force' => true]);
         app(\Database\Seeders\RolesAndPermissionsSeeder::class)->run();
         $this->call('db:seed', ['--class' => \Database\Seeders\SourceSeeder::class, '--force' => true]);
-        $u = User::factory()->create(['email' => 'e2e-candidate@example.test', 'password' => bcrypt('E2e-fixture-pass-1')]);
+        // A readable fixture name, so screenshots of the real UI do not show factory-generated names.
+        $u = User::factory()->create(['name' => 'Omar Hassan', 'email' => 'e2e-candidate@example.test', 'password' => bcrypt('E2e-fixture-pass-1')]);
         $u->assignRole('candidate');
         $u->profile()->create([]);
         \App\Models\CandidateProfile::factory()->create(['user_id' => $u->id]);
@@ -130,7 +131,7 @@ class E2eSeed extends Command
         // Phase P3 fixtures: one published profile with every section filled, one private profile (test DB only).
         $cp = $u->candidateProfile;
         $cp->update([
-            'full_name' => 'E2E Candidate', 'headline' => 'Backend engineer, Laravel and MySQL',
+            'full_name' => 'Omar Hassan', 'headline' => 'Backend engineer, Laravel and MySQL',
             'current_city' => 'Mansoura', 'current_country' => 'Egypt', 'years_of_experience' => 4,
             'portfolio_url' => 'https://example.test/portfolio', 'github_url' => 'https://github.com/example',
             'linkedin_url' => 'https://linkedin.com/in/example',

@@ -569,5 +569,6 @@
   "Save review": "احفظ التقييم",
   "Review saved.": "تم حفظ التقييم.",
   "Follow this company or apply to one of its jobs to write a review.": "تابع هذه الشركة أو قدّم على إحدى وظائفها لتكتب تقييماً.",
-  "Review": "تقييم"
+  "Review": "تقييم",
+  ":count follower|:count followers": ":count متابع|:count متابعون"
 }
