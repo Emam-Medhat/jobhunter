@@ -846,3 +846,9 @@ Honest limits:
 - Fixed a crash found while testing this: the dashboard's recent-applications list built a job link even when the application had no job attached, which threw for manually added applications. It now links only when there is a job.
 - Tests: InterviewReminderTest 4 passed (18 assertions); full Pest 506 passed (2395 assertions). A browser check (`e2e/interview-card.e2e.mjs`) logs in as the seeded candidate and confirms the card renders with the interview it was given.
 
+## Phase A3: query budgets for the two newest heavy screens (Dec 4, 2026)
+
+- Measured query counts with a listener, not by reading code: the admin analytics page runs 20 queries and the candidate dashboard 19 on a seeded fixture (five applications, one company). Both are now guarded at 24 in QueryBudgetTest, so a future N+1 shows up as a failing test rather than a slow page.
+- Full Pest 508 passed (2401 assertions).
+- Limit: a query count is not a timing test. It catches N+1 growth, not a slow query, and the numbers were measured on the test database with small fixtures, not on a large catalogue.
+

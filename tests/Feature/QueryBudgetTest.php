@@ -49,3 +49,26 @@ it('reports the query count for each social screen', function () {
     expect($companyQ)->toBeLessThan(60);
     expect($inbox)->toBeLessThan(40);
 });
+
+it('keeps the admin analytics page inside a query budget', function () {
+    $admin = makeUser('admin');
+    \Illuminate\Support\Facades\Cache::flush();
+
+    $n = countQueries(fn () => $this->actingAs($admin)->get('/admin/analytics')->assertOk());
+    fwrite(STDERR, "\nanalytics queries: {$n}\n");
+
+    expect($n)->toBeLessThanOrEqual(24);
+});
+
+it('keeps the candidate dashboard inside a query budget', function () {
+    $me = makeUser('candidate');
+    $company = Company::create(['name' => 'Budget Co', 'normalized_name' => 'budget co']);
+    foreach (range(1, 5) as $i) {
+        \App\Models\Application::create(['user_id' => $me->id, 'title' => "Role {$i}", 'company_name' => $company->name, 'stage' => 'applied']);
+    }
+
+    $n = countQueries(fn () => $this->actingAs($me)->get('/dashboard')->assertOk());
+    fwrite(STDERR, "\ndashboard queries: {$n}\n");
+
+    expect($n)->toBeLessThanOrEqual(24);
+});
