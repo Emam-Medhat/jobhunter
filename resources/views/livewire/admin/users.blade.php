@@ -36,7 +36,7 @@
             @foreach($users as $u)
                 <tr wire:key="u-{{ $u->id }}" data-testid="user-row-{{ $u->id }}">
                     <td><a href="{{ route('admin.user', $u) }}" data-testid="user-link-{{ $u->id }}">{{ $u->name }}</a></td>
-                    <td>{{ $u->email }}</td>
+                    <td data-testid="user-email-{{ $u->id }}"><bdi dir="ltr">{{ \App\Services\Admin\StaffDataAccess::maskEmail($u->email) }}</bdi></td>
                     <td>@can('assignRoles', $u)
                         <select wire:change="setRole({{ $u->id }}, $event.target.value)" aria-label="{{ __('Role for :name', ['name' => $u->name]) }}">
                             @foreach(['candidate','admin','super_admin'] as $r)<option value="{{ $r }}" @selected($u->hasRole($r))>{{ __($r) }}</option>@endforeach

@@ -1,0 +1,99 @@
+<?php
+
+use App\Livewire\Admin\UserDetail;
+use App\Livewire\Admin\Users;
+use App\Models\Application;
+use App\Models\AuditLog;
+use App\Models\CandidateProfile;
+use App\Models\Post;
+use App\Services\Admin\StaffDataAccess;
+use Illuminate\Support\Facades\RateLimiter;
+use Livewire\Livewire;
+
+/** Staff see a candidate's personal data only with a written reason, one account at a time, and every view writes an audit row. */
+
+function sda_target(): \App\Models\User
+{
+    $t = makeUser('candidate', ['name' => 'Dina Saleh', 'email' => 'dina.saleh@example.test']);
+    CandidateProfile::updateOrCreate(['user_id' => $t->id], ['headline' => 'Quality engineer in Cairo']);
+    Post::create(['user_id' => $t->id, 'body' => 'My private thoughts on hiring']);
+
+    return $t->fresh();
+}
+
+it('hides email, profile, applications and posts until a reason is given', function () {
+    $staff = makeUser('admin'); $t = sda_target();
+    $this->actingAs($staff)->get(route('admin.user', $t))->assertOk()
+        ->assertSee('Dina Saleh')
+        ->assertDontSee('dina.saleh@example.test')->assertDontSee('Quality engineer in Cairo')->assertDontSee('My private thoughts on hiring');
+});
+
+it('needs a real reason, and a refused unlock writes nothing and shows nothing', function () {
+    $staff = makeUser('admin'); $t = sda_target();
+    $before = AuditLog::count();
+    $c = Livewire::actingAs($staff)->test(UserDetail::class, ['user' => $t]);
+    $c->set('accessReason', '')->call('unlock')->assertHasErrors('accessReason');
+    $c->set('accessReason', 'short')->call('unlock')->assertHasErrors('accessReason');
+    $c->assertDontSee('dina.saleh@example.test');
+    expect(AuditLog::count())->toBe($before);
+});
+
+it('an unlock writes who, what and why, and then shows the data', function () {
+    $staff = makeUser('admin'); $t = sda_target();
+    Livewire::actingAs($staff)->test(UserDetail::class, ['user' => $t])
+        ->set('accessReason', 'Candidate wrote in: cannot upload CV, ticket 4411')->call('unlock')->assertHasNoErrors()
+        ->assertSee('dina.saleh@example.test')->assertSee('Quality engineer in Cairo')->assertSee('My private thoughts on hiring');
+    $row = AuditLog::where('action', 'admin.user_data_viewed')->latest('id')->first();
+    expect($row->actor_id)->toBe($staff->id)->and($row->subject_type)->toBe('User')->and($row->subject_id)->toBe($t->id)
+        ->and($row->metadata['reason'])->toBe('Candidate wrote in: cannot upload CV, ticket 4411')
+        ->and($row->metadata['sections'])->toBe(['contact', 'profile', 'applications', 'posts'])
+        ->and($row->ip_address)->not->toBeNull();
+    // the audit page shows the reason to staff who can read it
+    $owner = makeUser('super_admin');
+    $this->actingAs($owner)->get(route('admin.audit'))->assertOk()->assertSee('ticket 4411');
+});
+
+it('hiding and looking again needs a new reason and writes a new row', function () {
+    $staff = makeUser('admin'); $t = sda_target();
+    $c = Livewire::actingAs($staff)->test(UserDetail::class, ['user' => $t])->set('accessReason', 'First look: support ticket 1')->call('unlock')->call('lock')->assertDontSee('dina.saleh@example.test');
+    $c->call('unlock')->assertHasErrors('accessReason');
+    expect(AuditLog::where('action', 'admin.user_data_viewed')->count())->toBe(1);
+    $c->set('accessReason', 'Second look: support ticket 1')->call('unlock')->assertSee('dina.saleh@example.test');
+    expect(AuditLog::where('action', 'admin.user_data_viewed')->count())->toBe(2);
+});
+
+it('the browser cannot flip the unlocked flag itself', function () {
+    $staff = makeUser('admin'); $t = sda_target();
+    expect(fn () => Livewire::actingAs($staff)->test(UserDetail::class, ['user' => $t])->set('unlocked', true))->toThrow(\Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException::class);
+});
+
+it('candidates cannot open the page or the unlock, and a different account is a different view', function () {
+    $cand = makeUser('candidate'); $t = sda_target();
+    $this->actingAs($cand)->get(route('admin.user', $t))->assertForbidden();
+    Livewire::actingAs($cand)->test(UserDetail::class, ['user' => $t])->assertForbidden();
+    $staff = makeUser('admin'); $other = makeUser('candidate', ['email' => 'other.person@example.test']);
+    Livewire::actingAs($staff)->test(UserDetail::class, ['user' => $t])->set('accessReason', 'Support ticket for Dina')->call('unlock');
+    // opening another person starts locked again
+    $this->actingAs($staff)->get(route('admin.user', $other))->assertOk()->assertDontSee('other.person@example.test');
+});
+
+it('is rate limited per staff member, so accounts cannot be walked through', function () {
+    $staff = makeUser('admin'); $t = sda_target();
+    RateLimiter::clear('staff-data:'.$staff->id);
+    for ($i = 0; $i < StaffDataAccess::MAX_PER_HOUR; $i++) { StaffDataAccess::unlock($staff, $t, "Support ticket number $i"); }
+    Livewire::actingAs($staff)->test(UserDetail::class, ['user' => $t])->set('accessReason', 'One more look please, ticket 99')->call('unlock')->assertHasErrors('accessReason')->assertDontSee('dina.saleh@example.test');
+    expect(AuditLog::where('action', 'admin.user_data_viewed')->count())->toBe(StaffDataAccess::MAX_PER_HOUR);
+});
+
+it('the user list shows masked emails only, and still finds a person by the email they give', function () {
+    $staff = makeUser('admin'); sda_target();
+    $html = Livewire::actingAs($staff)->test(Users::class)->assertSee('d*****@example.test')->assertDontSee('dina.saleh@example.test')->html();
+    expect($html)->not->toContain('dina.saleh@example.test');
+    Livewire::actingAs($staff)->test(Users::class)->set('search', 'dina.saleh@example.test')->assertSee('Dina Saleh')->assertDontSee('dina.saleh@example.test');
+    expect(StaffDataAccess::maskEmail('ab@x.test'))->toBe('a*@x.test')->and(StaffDataAccess::maskEmail(null))->toBe('—');
+});
+
+it('every new admin string has an Arabic translation', function () {
+    $ar = json_decode(file_get_contents(base_path('lang/ar.json')), true);
+    foreach (["Personal data", "Show personal data", "Hide personal data", "Personal data viewed", "Why do you need to see this person's data?", "The reason needs at least 10 characters.", "Too many data views this hour. Try again later."] as $k) { expect($ar)->toHaveKey($k); }
+});

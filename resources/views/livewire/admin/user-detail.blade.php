@@ -13,11 +13,12 @@
             <span class="badge">{{ $user->getRoleNames()->map(fn ($r) => match ($r) { 'candidate' => __('Candidate'), 'admin' => __('Admin'), 'super_admin' => __('Super admin'), default => $r })->implode(', ') ?: __('No role') }}</span>
             @if($user->email_verified_at)<span class="badge ok">{{ __('Email verified') }}</span>@else<span class="badge">{{ __('Email not verified') }}</span>@endif
         </div>
-        <p data-testid="user-email">{{ $user->email }}</p>
+        <p data-testid="user-email">{{ $unlocked ? $user->email : \App\Services\Admin\StaffDataAccess::maskEmail($user->email) }}</p>
         <p class="muted">
             {{ __('Joined :date', ['date' => $user->created_at?->format('Y-m-d')]) }} &middot;
             {{ __('Last login: :when', ['when' => $user->last_login_at?->format('Y-m-d H:i') ?? __('never')]) }}
         </p>
+        @if($unlocked)
         @if($user->candidateProfile)
             <p class="muted" data-testid="user-headline">
                 {{ $user->candidateProfile->headline ?: $user->candidateProfile->current_position }}
@@ -27,6 +28,7 @@
                 @if($user->candidateProfile->years_of_experience) &middot; {{ trans_choice(':count year of experience|:count years of experience', (int) $user->candidateProfile->years_of_experience, ['count' => $user->candidateProfile->years_of_experience]) }}@endif
             </p>
         @endif
+        @endif
         @can('assignRoles', $user)
             <label>{{ __('Role') }}
                 <select wire:change="setRole($event.target.value)" data-testid="user-role-select">
@@ -34,6 +36,21 @@
                 </select>
             </label>
         @endcan
+    </section>
+
+    <section class="card" data-testid="user-data-access" style="margin-top:16px">
+        <h2>{{ __('Personal data') }}</h2>
+        @if($unlocked)
+            <p class="muted" data-testid="data-access-open">{{ __('You are viewing this person\'s email, profile, applications and posts. This view was written to the audit log with your name and reason.') }}</p>
+            <button type="button" class="btn secondary" wire:click="lock" data-testid="lock-data">{{ __('Hide personal data') }}</button>
+        @else
+            <p class="muted">{{ __('Email, profile, applications and posts are hidden. To see them for support, say why. Your name, the reason and what you saw are written to the audit log. One person at a time.') }}</p>
+            <label>{{ __('Why do you need to see this person\'s data?') }}
+                <textarea rows="2" maxlength="500" wire:model="accessReason" data-testid="access-reason-input"></textarea>
+            </label>
+            @error('accessReason')<p class="err" data-testid="access-reason-error">{{ $message }}</p>@enderror
+            <button type="button" class="btn" wire:click="unlock" data-testid="unlock-data">{{ __('Show personal data') }}</button>
+        @endif
     </section>
 
     <section class="card" data-testid="user-suspension" style="margin-top:16px">
@@ -98,8 +115,9 @@
         <h2>{{ __('Staff actions on this account') }}</h2>
         @forelse($decisions as $d)
             <p wire:key="decision-{{ $d->id }}">
-                <strong>{{ match ($d->action) { 'admin.user_suspended' => __('Suspended'), 'admin.user_reinstated' => __('Reinstated'), 'admin.role_changed' => __('Role changed'), default => $d->action } }}</strong>
+                <strong>{{ match ($d->action) { 'admin.user_suspended' => __('Suspended'), 'admin.user_reinstated' => __('Reinstated'), 'admin.role_changed' => __('Role changed'), 'admin.user_data_viewed' => __('Personal data viewed'), default => $d->action } }}</strong>
                 <span class="muted">{{ $d->created_at?->format('Y-m-d H:i') }}</span>
+                @if($d->actor) <span class="muted">{{ __('by :name', ['name' => $d->actor->name]) }}</span>@endif
                 @if(! empty($d->metadata['reason'])) &ldquo;{{ $d->metadata['reason'] }}&rdquo;@endif
             </p>
         @empty

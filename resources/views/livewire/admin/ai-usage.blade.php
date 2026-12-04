@@ -19,5 +19,5 @@
         @if($message)<p role="status" class="ok">{{ $message }}</p>@endif
         <form wire:submit="grant"><label>{{ __('User email') }} <input type="email" wire:model="grantEmail" aria-label="{{ __('User email') }}"></label> <label>{{ __('Credits') }} <input type="number" wire:model="grantAmount" aria-label="{{ __('Credits') }}"></label> <button type="submit">{{ __('Apply') }}</button>
         @error('grantEmail')<p class="error">{{ $message }}</p>@enderror @error('grantAmount')<p class="error">{{ $message }}</p>@enderror</form>
-        @foreach($credits as $c)<p>{{ $c->created_at }} · {{ $c->email }} · {{ $c->delta > 0 ? '+' : '' }}{{ $c->delta }} <span class="arrow" aria-hidden="true">&rarr;</span> {{ $c->balance_after }} · {{ $c->reason }}</p>@endforeach</div>
+        @foreach($credits as $c)<p>{{ $c->created_at }} · {{ \App\Services\Admin\StaffDataAccess::maskEmail($c->email) }} · {{ $c->delta > 0 ? '+' : '' }}{{ $c->delta }} <span class="arrow" aria-hidden="true">&rarr;</span> {{ $c->balance_after }} · {{ $c->reason }}</p>@endforeach</div>
 </div>

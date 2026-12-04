@@ -1461,5 +1461,16 @@
   "Recovery code": "رمز الاسترداد",
   "Use the code from my authenticator app": "استخدم الرمز من تطبيق المصادقة",
   "I lost my device: use a recovery code": "فقدت جهازي: استخدم رمز استرداد",
-  "The password is incorrect.": "كلمة المرور غير صحيحة."
+  "The password is incorrect.": "كلمة المرور غير صحيحة.",
+  "Write why you need to see this person's data.": "اكتب سبب حاجتك إلى الاطلاع على بيانات هذا الشخص.",
+  "The reason needs at least 10 characters.": "يجب ألا يقل السبب عن 10 أحرف.",
+  "Too many data views this hour. Try again later.": "عدد مرات الاطلاع على البيانات هذه الساعة كبير جداً. حاول لاحقاً.",
+  "Personal data": "البيانات الشخصية",
+  "You are viewing this person's email, profile, applications and posts. This view was written to the audit log with your name and reason.": "أنت تعرض البريد والملف والطلبات والمنشورات لهذا الشخص. سُجّل هذا الاطلاع في سجل التدقيق باسمك وسببك.",
+  "Hide personal data": "إخفاء البيانات الشخصية",
+  "Email, profile, applications and posts are hidden. To see them for support, say why. Your name, the reason and what you saw are written to the audit log. One person at a time.": "البريد والملف والطلبات والمنشورات مخفية. للاطلاع عليها لأغراض الدعم، اذكر السبب. يُسجَّل اسمك والسبب وما اطّلعت عليه في سجل التدقيق. شخص واحد في كل مرة.",
+  "Why do you need to see this person's data?": "لماذا تحتاج إلى الاطلاع على بيانات هذا الشخص؟",
+  "Show personal data": "عرض البيانات الشخصية",
+  "Personal data viewed": "اطُّلع على البيانات الشخصية",
+  "Reason": "السبب"
 }

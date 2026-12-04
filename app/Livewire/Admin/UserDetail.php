@@ -5,7 +5,9 @@ namespace App\Livewire\Admin;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\Admin\StaffDataAccess;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
@@ -17,10 +19,38 @@ class UserDetail extends Component
 
     public string $reason = '';
 
+    /** Personal data stays hidden until a reason is given and logged. Locked: the browser cannot flip it. */
+    #[Locked]
+    public bool $unlocked = false;
+
+    public string $accessReason = '';
+
     public function mount(User $user): void
     {
         $this->authorize('viewAny', User::class);
-        $this->user = $user->load(['roles', 'candidateProfile', 'profile', 'suspendedBy']);
+        $this->user = $user->load(['roles', 'suspendedBy']);
+    }
+
+    public function unlock(): void
+    {
+        $this->authorize('viewAny', User::class);
+        $this->validate(['accessReason' => 'required|string|min:10|max:500'], [
+            'accessReason.required' => __('Write why you need to see this person\'s data.'),
+            'accessReason.min' => __('The reason needs at least 10 characters.'),
+        ]);
+        if (StaffDataAccess::tooMany(auth()->user())) {
+            $this->addError('accessReason', __('Too many data views this hour. Try again later.'));
+
+            return;
+        }
+        StaffDataAccess::unlock(auth()->user(), $this->user, $this->accessReason);   // audit row first, data after
+        $this->unlocked = true;
+        $this->accessReason = '';
+    }
+
+    public function lock(): void
+    {
+        $this->unlocked = false;
     }
 
     public function startSuspend(): void
@@ -83,14 +113,14 @@ class UserDetail extends Component
         $this->authorize('viewAny', User::class);
 
         return view('livewire.admin.user-detail', [
-            'applications' => $this->user->applications()->with('job:id,title')->limit(5)->get(),
+            'applications' => $this->unlocked ? $this->user->applications()->with('job:id,title')->limit(5)->get() : collect(),
             'applicationCount' => $this->user->applications()->count(),
-            'posts' => $this->user->posts()->limit(5)->get(),
+            'posts' => $this->unlocked ? $this->user->posts()->limit(5)->get() : collect(),
             'postCount' => $this->user->posts()->count(),
             'decisions' => AuditLog::query()
                 ->where('subject_type', 'User')->where('subject_id', $this->user->id)
-                ->whereIn('action', ['admin.user_suspended', 'admin.user_reinstated', 'admin.role_changed'])
-                ->orderByDesc('id')->limit(10)->get(),
+                ->whereIn('action', ['admin.user_suspended', 'admin.user_reinstated', 'admin.role_changed', 'admin.user_data_viewed'])
+                ->with('actor:id,name')->orderByDesc('id')->limit(10)->get(),
         ]);
     }
 }
