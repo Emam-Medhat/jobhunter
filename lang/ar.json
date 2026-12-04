@@ -1,5 +1,6 @@
 {
   "(tailored from v:version)": "(مخصص من النسخة :version)",
+  ":count active|:count active": ":count نشط|:count نشط|:count نشط|:count نشط|:count نشط|:count نشط",
   "AI career tools": "أدوات مهنية بالذكاء الاصطناعي",
   "AI estimate, not a verdict. Level: :level.": "تقدير بالذكاء الاصطناعي وليس حكماً نهائياً. المستوى: :level.",
   "AI usage": "استخدام الذكاء الاصطناعي",
@@ -273,9 +274,12 @@
   "Your profile is used to score jobs and to fill in eligibility checks. It stays private unless you turn on the public profile further down.": "يُستخدم ملفك لحساب توافق الوظائف وفحوص الأهلية. يبقى خاصاً ما لم تشغّل الملف العام أدناه.",
   "Your workspace": "مساحة عملك",
   "about": "عن",
+  "admin": "مدير",
+  "candidate": "مرشح",
   "complete": "مكتمل",
   "default": "افتراضي",
   "employees": "موظف",
+  "employer": "صاحب عمل",
   "followers here": "متابع هنا",
   "from your profile": "من ملفك الشخصي",
   "never": "لم يُرسل بعد",
@@ -287,6 +291,8 @@
   "people list this company": "شخص يذكر هذه الشركة",
   "published by": "نُشر بواسطة",
   "read": "مقروءة",
+  "staff": "فريق الدعم",
+  "super-admin": "مدير عام",
   "unknown": "غير معروف",
   "waiting for a look": "في انتظار المراجعة"
 }

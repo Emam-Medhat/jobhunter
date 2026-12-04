@@ -61,7 +61,7 @@
             </span>
         <div class="sidebar-user">
             <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
-            <div><strong>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->getRoleNames()->first() }}</small></div>
+            <div><strong>{{ auth()->user()->name }}</strong><small>{{ __(auth()->user()->getRoleNames()->first() ?? '') }}</small></div>
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="link" type="submit" title="Log out"><x-icon name="logout"/><span>{{ __('Log out') }}</span></button></form>
         </div>
         </div>

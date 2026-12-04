@@ -70,6 +70,9 @@ it('has an Arabic string for every key in the language file', function () {
 
     $missing = [];
     foreach ($ar as $key => $value) {
+        if (str_contains($key, '|')) {
+            continue;   // plural forms are looked up through trans_choice, not __()
+        }
         if ($value === '' || $value === $key) {
             $missing[] = $key;
         }

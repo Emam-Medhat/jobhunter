@@ -616,3 +616,10 @@ body.landing-body{background:radial-gradient(90% 60% at 8% -10%,#EFEAFF 0,transp
 [dir=rtl] article[data-optimization],[dir=rtl] article[data-analysis]{border-left:0;border-inline-start:3px solid var(--accent)}
 [dir=rtl] .pf-tip{text-align:right}
 [dir=rtl] .nav-label,[dir=rtl] .sidebar-user div{text-align:right}
+
+/* Sidebar: the navigation scrolls, the plan/user footer never sits on top of it */
+.sidebar{display:flex;flex-direction:column;overflow:hidden}
+.sidebar nav{overflow-y:auto;overflow-x:hidden;min-height:0;flex:1 1 auto;scrollbar-width:thin}
+.sidebar-foot{position:static;margin-top:0;flex:none}
+.lang-switch{justify-content:flex-end;gap:.3rem;margin:0 0 .5rem;padding:0 .1rem}
+

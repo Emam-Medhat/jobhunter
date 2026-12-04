@@ -40,8 +40,22 @@ try {
     await page.screenshot({ path: shots + '/i18n-ar-dashboard.png' });
   });
 
+  await step('the sidebar footer never covers the navigation at 900px height', async () => {
+    await page.setViewportSize({ width: 1213, height: 900 });
+    await page.goto(base + '/dashboard');
+    const foot = await page.locator('.sidebar-foot').boundingBox();
+    const nav = await page.locator('.sidebar nav').boundingBox();
+    assert.ok(nav.y + nav.height <= foot.y + 1, `nav bottom ${nav.y + nav.height} must sit above the footer top ${foot.y}`);
+    const lastLink = await page.locator('.sidebar nav a').last();
+    await lastLink.scrollIntoViewIfNeeded();
+    const link = await lastLink.boundingBox();
+    assert.ok(link.y + link.height <= foot.y + 1, 'the last navigation item must be reachable above the footer');
+    await page.screenshot({ path: shots + '/i18n-ar-sidebar-900.png' });
+    await page.setViewportSize({ width: 1280, height: 1000 });
+  });
+
   await step('main screens render Arabic with RTL', async () => {
-    for (const [url, text] of [['/jobs', 'عرض الإعلان الأصلي'], ['/applications', 'طلبات التقديم'], ['/messages', 'لا محادثات بعد'], ['/feed', 'اكتب منشوراً'], ['/profile', 'حفظ الملف الشخصي']]) {
+    for (const [url, text] of [['/jobs', 'عرض الإعلان الأصلي'], ['/applications', 'طلبات التقديم'], ['/messages', 'الرسائل'], ['/feed', 'اكتب منشوراً'], ['/profile', 'حفظ الملف الشخصي']]) {
       await page.goto(base + url);
       assert.equal(await page.getAttribute('html', 'dir'), 'rtl');
       assert.ok((await page.content()).includes(text), `${url} should render ${text}`);
