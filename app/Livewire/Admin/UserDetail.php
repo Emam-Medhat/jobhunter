@@ -25,6 +25,8 @@ class UserDetail extends Component
 
     public string $accessReason = '';
 
+    public string $accessTicket = '';   // optional reference, e.g. a support ticket number
+
     public function mount(User $user): void
     {
         $this->authorize('viewAny', User::class);
@@ -34,7 +36,8 @@ class UserDetail extends Component
     public function unlock(): void
     {
         $this->authorize('viewAny', User::class);
-        $this->validate(['accessReason' => 'required|string|min:10|max:500'], [
+        $this->validate(['accessReason' => 'required|string|min:10|max:500', 'accessTicket' => ['nullable', 'string', 'max:60', 'regex:/^[A-Za-z0-9#_\-\/. ]+$/']], [
+            'accessTicket.regex' => __('The ticket reference can use letters, numbers and - _ # / . only.'),
             'accessReason.required' => __('Write why you need to see this person\'s data.'),
             'accessReason.min' => __('The reason needs at least 10 characters.'),
         ]);
@@ -43,9 +46,10 @@ class UserDetail extends Component
 
             return;
         }
-        StaffDataAccess::unlock(auth()->user(), $this->user, $this->accessReason);   // audit row first, data after
+        StaffDataAccess::unlock(auth()->user(), $this->user, $this->accessReason, $this->accessTicket);   // audit row first, data after
         $this->unlocked = true;
         $this->accessReason = '';
+        $this->accessTicket = '';
     }
 
     public function lock(): void

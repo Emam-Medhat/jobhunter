@@ -144,3 +144,23 @@ it('always writes the in-app notice, and only the email follows the email toggle
     \App\Models\NotificationPreference::for($t)->forceFill(['channel_email' => true])->save();
     expect($n->via($t->fresh()))->toBe(['database', 'mail']);
 });
+
+it('keeps the reason required, takes an optional ticket reference, stores it in the audit row and shows it in the staff-actions list', function () {
+    $staff = makeUser('admin'); $t = sda_target();
+    // the reason stays required, a ticket alone is not enough
+    Livewire::actingAs($staff)->test(UserDetail::class, ['user' => $t])->set('accessTicket', 'SUP-4411')->call('unlock')->assertHasErrors(['accessReason']);
+    expect(AuditLog::where('action', 'admin.user_data_viewed')->count())->toBe(0);
+    // an unlock without a ticket still works and stores none
+    Livewire::actingAs($staff)->test(UserDetail::class, ['user' => $t])->set('accessReason', 'Support request, no ticket yet')->call('unlock')->assertHasNoErrors();
+    expect(AuditLog::where('action', 'admin.user_data_viewed')->latest('id')->first()->metadata)->not->toHaveKey('ticket');
+    // with a ticket
+    $c = Livewire::actingAs($staff)->test(UserDetail::class, ['user' => $t])->set('accessReason', 'Candidate wrote in about a CV upload')->set('accessTicket', ' SUP-4411 ')->call('unlock')->assertHasNoErrors();
+    expect(AuditLog::where('action', 'admin.user_data_viewed')->latest('id')->first()->metadata['ticket'])->toBe('SUP-4411');
+    Livewire::actingAs($staff)->test(UserDetail::class, ['user' => $t])->assertSee('SUP-4411');
+    $this->actingAs(makeUser('super_admin'))->get(route('admin.audit'))->assertOk()->assertSee('SUP-4411');
+    // junk is refused and writes nothing
+    $before = AuditLog::where('action', 'admin.user_data_viewed')->count();
+    Livewire::actingAs($staff)->test(UserDetail::class, ['user' => $t])->set('accessReason', 'Another valid reason here')->set('accessTicket', '<script>alert(1)</script>')->call('unlock')->assertHasErrors(['accessTicket']);
+    Livewire::actingAs($staff)->test(UserDetail::class, ['user' => $t])->set('accessReason', 'Another valid reason here')->set('accessTicket', str_repeat('A', 61))->call('unlock')->assertHasErrors(['accessTicket']);
+    expect(AuditLog::where('action', 'admin.user_data_viewed')->count())->toBe($before);
+});

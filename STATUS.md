@@ -1286,3 +1286,9 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - Toggles (user decision): the in-app notice is a security record and is always written, it ignores `channel_database`. The email follows `channel_email`. A user can turn off the mail but cannot hide the notice.
 - Arabic and English tested. The reason text is shown to the owner as the staff member typed it.
 - Not done: no login-time popup (the unread badge and list are the in-app signal); no notice for staff views that happen before this commit.
+
+## SEC-TICKET: optional ticket reference on staff data views (item 4)
+- The unlock form keeps the required reason (10 to 500 characters) and adds an optional "Ticket reference" (max 60 characters; letters, numbers and - _ # / . and spaces; anything else is refused and writes nothing).
+- It is stored in the audit row metadata (`ticket`) only when given, and shown in the "Staff actions on this account" list and on the audit page. A ticket alone does not unlock.
+- It is not included in the notice to the candidate (not asked for).
+- Tests added for: reason still required, no ticket stored when empty, trimmed ticket stored, shown in both lists, junk and over-length refused with no audit row. Arabic keys added.

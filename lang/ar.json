@@ -1542,5 +1542,8 @@
   "Sections viewed: :sections": "الأقسام التي تم الاطلاع عليها: :sections",
   "Reason given: :reason": "السبب المذكور: :reason",
   "If this does not match something you asked for, contact support.": "إذا لم يكن هذا مرتبطًا بشيء طلبته، تواصل مع الدعم.",
-  ", ": "، "
+  ", ": "، ",
+  "Ticket reference (optional)": "رقم التذكرة (اختياري)",
+  "Ticket:": "التذكرة:",
+  "The ticket reference can use letters, numbers and - _ # / . only.": "يمكن أن يحتوي رقم التذكرة على حروف وأرقام والرموز - _ # / . فقط."
 }

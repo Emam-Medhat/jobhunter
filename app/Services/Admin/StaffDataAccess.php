@@ -21,13 +21,14 @@ class StaffDataAccess
         return RateLimiter::tooManyAttempts('staff-data:'.$actor->id, self::MAX_PER_HOUR);
     }
 
-    public static function unlock(User $actor, User $target, string $reason): AuditLog
+    public static function unlock(User $actor, User $target, string $reason, ?string $ticket = null): AuditLog
     {
         abort_unless($actor->can('viewAny', User::class), 403);
         RateLimiter::hit('staff-data:'.$actor->id, 3600);
 
         $reason = trim($reason);
-        $row = AuditLogger::log('admin.user_data_viewed', $target, ['reason' => $reason, 'sections' => self::SECTIONS, 'target_user_id' => $target->id]);
+        $ticket = trim((string) $ticket);
+        $row = AuditLogger::log('admin.user_data_viewed', $target, ['reason' => $reason, 'sections' => self::SECTIONS, 'target_user_id' => $target->id] + ($ticket !== '' ? ['ticket' => $ticket] : []));
         $target->notify(new \App\Notifications\StaffViewedYourData(self::SECTIONS, $reason));   // the owner is told what was opened and why, never by whom
 
         return $row;

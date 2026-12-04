@@ -48,6 +48,10 @@
             <label>{{ __('Why do you need to see this person\'s data?') }}
                 <textarea rows="2" maxlength="500" wire:model="accessReason" data-testid="access-reason-input"></textarea>
             </label>
+            <label>{{ __('Ticket reference (optional)') }}
+                <input type="text" maxlength="60" wire:model="accessTicket" data-testid="access-ticket-input">
+            </label>
+            @error('accessTicket')<p class="err" data-testid="access-ticket-error">{{ $message }}</p>@enderror
             @error('accessReason')<p class="err" data-testid="access-reason-error">{{ $message }}</p>@enderror
             <button type="button" class="btn" wire:click="unlock" data-testid="unlock-data">{{ __('Show personal data') }}</button>
         @endif
@@ -119,6 +123,7 @@
                 <span class="muted"><bdi dir="ltr">{{ $d->created_at?->format('Y-m-d H:i') }}</bdi></span>
                 @if($d->actor) <span class="muted">{{ __('by :name', ['name' => $d->actor->name]) }}</span>@endif
                 @if(! empty($d->metadata['reason'])) &ldquo;<bdi>{{ $d->metadata['reason'] }}</bdi>&rdquo;@endif
+                @if(! empty($d->metadata['ticket'])) <span class="muted" data-testid="decision-ticket">{{ __('Ticket:') }} <bdi dir="ltr">{{ $d->metadata['ticket'] }}</bdi></span>@endif
             </p>
         @empty
             <p class="muted">{{ __('No staff action yet.') }}</p>
