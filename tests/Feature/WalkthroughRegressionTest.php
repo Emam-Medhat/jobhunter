@@ -139,3 +139,20 @@ it('keeps the report box open when the report is rejected, so the error is visib
     $t->call('reportMessage', $m->id)->assertHasErrors(['report.message-'.$m->id]);   // no reason given
     expect($t->html())->toMatch('/<details class="sf-report"[^>]*\sopen/');
 });
+
+it('shows a thread oldest first and keeps the newest messages when it is long', function () {
+    app(\Database\Seeders\RolesAndPermissionsSeeder::class)->run();
+    [$a, $b] = [\App\Models\User::factory()->create(['email_verified_at' => now()]), \App\Models\User::factory()->create(['email_verified_at' => now()])];
+    foreach ([$a, $b] as $u) { $u->assignRole(\App\Models\User::ROLE_CANDIDATE); }
+    $conv = \App\Models\Conversation::create(['candidate_id' => $a->id, 'employer_id' => $b->id, 'last_message_at' => now()]);
+    foreach (['Question first', 'Answer second', 'Thanks third'] as $i => $body) {
+        \App\Models\Message::create(['conversation_id' => $conv->id, 'sender_id' => $i % 2 ? $b->id : $a->id, 'body' => $body]);
+    }
+    Livewire\Livewire::actingAs($a)->test(App\Livewire\Messaging\Inbox::class)->call('open', $conv->id)->assertSeeInOrder(['Question first', 'Answer second', 'Thanks third']);
+
+    for ($i = 1; $i <= 205; $i++) {
+        \App\Models\Message::create(['conversation_id' => $conv->id, 'sender_id' => $a->id, 'body' => "bulk-$i-end"]);
+    }
+    $t = Livewire\Livewire::actingAs($a)->test(App\Livewire\Messaging\Inbox::class)->call('open', $conv->id);
+    $t->assertSee('bulk-205-end')->assertDontSee('Question first')->assertSeeInOrder(['bulk-6-end', 'bulk-7-end', 'bulk-205-end']);
+});

@@ -117,7 +117,7 @@ class Inbox extends Component
             'open' => $open,
             'blocked' => $other ? UserBlock::between($me, (int) $other->id) : false,
             'iBlocked' => $other ? in_array((int) $other->id, UserBlock::blockedIds($me), true) : false,
-            'messages' => $open ? $open->messages()->whereNull('hidden_at')->with('sender.candidateProfile')->latest('id')->limit(200)->get()->reverse()->values() : collect(),
+            'messages' => $open ? $open->messages()->whereNull('hidden_at')->with('sender.candidateProfile')->reorder()->latest('id')->limit(200)->get()->reverse()->values() : collect(),
             'unread' => Messaging::unreadCount(Auth::user()),
         ]);
     }

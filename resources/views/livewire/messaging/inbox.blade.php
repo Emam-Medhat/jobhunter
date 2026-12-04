@@ -25,7 +25,7 @@
                     @endunless
                     <div data-testid="message-list">
                         @forelse($messages as $m)
-                            <article @class(['msg-bubble', 'mine' => (int) $m->sender_id === (int) auth()->id()]) wire:key="msg-{{ $m->id }}" data-testid="message-{{ $m->id }}">
+                            <article @class(['msg-bubble', 'mine' => (int) $m->sender_id === (int) auth()->id()]) wire:key="msg-{{ $m->id }}" data-testid="message-{{ $m->id }}" @if($loop->last) x-data x-init="$el.scrollIntoView({block: 'nearest'})" @endif>
                                 <p>{!! nl2br(e($m->body)) !!}</p>
                                 <p class="muted">{{ $m->sender?->displayName() }} &middot; {{ \App\Support\Dates::format($m->created_at) }}@if($m->read_at) &middot; {{ __('read') }}@endif</p>
                                 @if((int) $m->sender_id !== (int) auth()->id())

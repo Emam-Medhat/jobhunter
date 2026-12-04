@@ -1402,3 +1402,9 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - Walked and working: empty report rejected, valid report confirmed, repeat report on the same message does not create a second open report, admin sees the report with the message text, Hide closes it and the message disappears for both people, Hidden filter lists it, Delete and Dismiss work, a candidate gets 403 on /admin/moderation, 390px no overflow.
 - Full suite: 755 passed, 5087 assertions.
 - Not done: company pages walk; realistic seed names.
+
+## MSG2 - thread order
+- Defect: threads read newest first, and a long thread kept the OLDEST 200 messages. Cause: the relation already orders by id ascending, so the extra `latest('id')` was ignored. Now `reorder()` first: the newest 200, shown oldest to newest.
+- The newest message scrolls into view on open and after sending.
+- Test: 3 messages in order, then 205 more: newest shown, oldest dropped, order kept.
+- Full suite: 756 passed, 5091 assertions (first run had one failure in Phase4MatchingTest via HotQueryBudgetTest, score 33 vs <30; it passed alone and on the rerun; not diagnosed).
