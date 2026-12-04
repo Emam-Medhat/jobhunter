@@ -20,7 +20,12 @@ it('session cookies are httpOnly, SameSite and secure by default in production',
 
 it('.env is gitignored and not tracked, and no real APP_KEY is in tracked files', function () {
     $tracked = shell_exec('cd '.escapeshellarg(base_path()).' && git ls-files') ?: '';
-    expect(preg_grep('/^\.env($|\.(?!example))/m', explode("\n", $tracked)))->toBeEmpty();
+    // Only the two placeholder templates may be tracked; any other .env file is a leak.
+    expect(array_values(array_diff(preg_grep('/^\.env($|\.)/m', explode("\n", $tracked)), ['.env.example', '.env.production.example'])))->toBeEmpty();
+    $prod = file_get_contents(base_path('.env.production.example'));
+    foreach (['APP_KEY', 'DB_PASSWORD', 'SUPER_ADMIN_PASSWORD', 'MAIL_PASSWORD', 'GEMINI_API_KEY', 'OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'USAJOBS_API_KEY', 'JOOBLE_API_KEY', 'COMPANIES_HOUSE_KEY'] as $key) {
+        expect($prod)->toMatch('/^'.$key.'=\s*(#.*)?$/m');
+    }
     expect(file_get_contents(base_path('.gitignore')))->toContain('.env');
     expect(file_get_contents(base_path('.env.example')))->toMatch('/^APP_KEY=\s*$/m');
     expect(shell_exec('cd '.escapeshellarg(base_path()).' && git log --all --oneline -- .env'))->toBeEmpty();
