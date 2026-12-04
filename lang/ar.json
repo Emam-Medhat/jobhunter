@@ -1339,7 +1339,7 @@
   "The job reads as :job level; you are :you (:basis).": "مستوى الوظيفة :job، ومستواك :you (:basis).",
   "The job title does not state a seniority level.": "مسمى الوظيفة لا يحدد المستوى الوظيفي.",
   "Your seniority is not known. Set a target level.": "مستواك الوظيفي غير معروف. حدّد مستوى مستهدفاً.",
-  ":have of :total skills the job mentions are in your profile.": ":have من :total مهارات تذكرها الوظيفة موجودة في ملفك.",
+  ":have of :total the job mentions are in your profile.": ":have من :total تذكرها الوظيفة موجودة في ملفك.",
   "The posting does not state years of experience.": "الإعلان لا يذكر سنوات الخبرة.",
   "Your years of experience are not known.": "سنوات خبرتك غير معروفة.",
   "The job is in :city, one of your cities.": "الوظيفة في :city، وهي إحدى مدنك.",
@@ -1412,7 +1412,7 @@
   "See recommended jobs": "عرض الوظائف المقترحة",
   "Capped at :cap: neither the title nor the skills could be compared, so we cannot tell whether the role fits (it would have been :raw).": "الحد الأقصى :cap: لم يمكن مقارنة المسمى ولا المهارات، فلا نعرف إن كانت الوظيفة مناسبة (كانت ستصبح :raw).",
   "Capped at :cap: the title and skills do not fit (fit :rel/100), however well place, pay and remote match (it would have been :raw).": "الحد الأقصى :cap: المسمى والمهارات لا يناسبان (الملاءمة :rel/100) مهما توافق المكان والأجر والعمل عن بُعد (كانت ستصبح :raw).",
-  ":have of :total skills the job mentions are in your profile. The job names few skills, so it is scored out of :min.": ":have من :total مهارات تذكرها الوظيفة موجودة في ملفك. الوظيفة تذكر مهارات قليلة، لذا تُحسب من :min.",
+  ":have of :total the job mentions are in your profile. The job names few skills, so it is scored out of :min.": ":have من :total تذكرها الوظيفة موجودة في ملفك. الوظيفة تذكر مهارات قليلة، لذا تُحسب من :min.",
   "Below 30": "أقل من 30",
   "The job pays from :max, which already reaches your floor of :floor (:est).": "الوظيفة تدفع بدءًا من :max، وهذا يبلغ حدك الأدنى :floor (:est).",
   "The job states only a starting salary, below your floor, so the real pay is unknown.": "الوظيفة تذكر راتب بداية فقط، وهو أقل من حدك الأدنى، لذا الراتب الفعلي غير معروف.",
@@ -1445,5 +1445,6 @@
   "period:hour": "ساعة",
   "period:day": "يوم",
   "period:week": "أسبوع",
-  "The job asks for about :req; you have :you.": "الوظيفة تطلب نحو :req؛ ولديك :you."
+  "The job asks for about :req; you have :you.": "الوظيفة تطلب نحو :req؛ ولديك :you.",
+  ":count skill|:count skills": "لا مهارات|مهارة واحدة|مهارتان|:count مهارات|:count مهارة|:count مهارة"
 }

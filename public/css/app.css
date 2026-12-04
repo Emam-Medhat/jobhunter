@@ -695,3 +695,5 @@ h1,h2,h3{overflow-wrap:anywhere}
 .sidebar-user .link .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .sidebar-user .link{flex-shrink:0}
 .topbar-user{unicode-bidi:plaintext;text-align:start}
+/* MATCH2: the top bar brand stays on one line on phones; the account name gives way first */
+@media (max-width:900px){.topbar .brand{white-space:nowrap;font-size:.9rem;gap:.45rem}.topbar-user{max-width:32%}}

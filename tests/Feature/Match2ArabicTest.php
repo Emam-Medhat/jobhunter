@@ -56,3 +56,14 @@ it('the sidebar plan chip is translated and the log-out button keeps an accessib
         ->and(in_array(trim($m[1]), ['مجانية', 'احترافية', 'مميزة'], true))->toBeTrue()
         ->and($html)->toContain('aria-label="تسجيل الخروج"');
 });
+
+it('the skills sentence puts the real total through the Arabic plural selector', function () {
+    app()->setLocale('ar');
+    $n = fn (int $t) => MatchNotes::render(['skills_cmp', ['have' => 1, 'total' => $t, 'min' => 3]]);
+    expect($n(1))->toContain('1 من مهارة واحدة')->and($n(2))->toContain('مهارتان')->and($n(3))->toContain('3 مهارات')->and($n(11))->toContain('11 مهارة')->and($n(17))->toContain('17 مهارة')
+        ->and($n(17))->not->toContain('مهارات')->and($n(100))->toContain('100 مهارة');
+    expect(MatchNotes::render(['skills_cmp_few', ['have' => 0, 'total' => 2, 'min' => 3]]))->toContain('مهارتان')->toContain('تُحسب من 3');
+    app()->setLocale('en');
+    expect(MatchNotes::render(['skills_cmp', ['have' => 1, 'total' => 1, 'min' => 3]]))->toBe('1 of 1 skill the job mentions are in your profile.')
+        ->and(MatchNotes::render(['skills_cmp', ['have' => 2, 'total' => 5, 'min' => 3]]))->toBe('2 of 5 skills the job mentions are in your profile.');
+});

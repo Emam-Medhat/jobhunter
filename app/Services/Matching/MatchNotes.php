@@ -19,7 +19,10 @@ class MatchNotes
             $p['req'] = trans_choice(':count year|:count years', is_numeric($p['req']) ? (float) $p['req'] : 0, ['count' => self::num($p['req'])]);
             $p['you'] = trans_choice(':count year|:count years', is_numeric($p['you']) ? (float) $p['you'] : 0, ['count' => self::num($p['you'])]);
         }
-        $fixed = $money || $code === 'experience_cmp';   // these were already built for the current language
+        if (in_array($code, ['skills_cmp', 'skills_cmp_few'], true)) {
+            $p['total'] = trans_choice(':count skill|:count skills', (int) $p['total'], ['count' => (int) $p['total']]);
+        }
+        $fixed = $money || $code === 'experience_cmp' || isset($p['total']) && str_contains((string) $p['total'], ' ');   // these were already built for the current language
         $p = array_map(fn ($v) => is_string($v) && (! $fixed || in_array($v, ['estimated with a fixed rate table', 'same currency and period'], true)) ? __($v) : $v, $p);
         $p = array_map(fn ($v) => is_float($v) && ! $money ? rtrim(rtrim(number_format($v, 1, '.', ''), '0'), '.') : $v, $p);
 
@@ -30,8 +33,8 @@ class MatchNotes
             'seniority_cmp' => __('The job reads as :job level; you are :you (:basis).', $p),
             'seniority_job_unknown' => __('The job title does not state a seniority level.'),
             'seniority_cand_unknown' => __('Your seniority is not known. Set a target level.'),
-            'skills_cmp' => __(':have of :total skills the job mentions are in your profile.', $p),
-            'skills_cmp_few' => __(':have of :total skills the job mentions are in your profile. The job names few skills, so it is scored out of :min.', $p),
+            'skills_cmp' => __(':have of :total the job mentions are in your profile.', $p),
+            'skills_cmp_few' => __(':have of :total the job mentions are in your profile. The job names few skills, so it is scored out of :min.', $p),
             'skills_none_named' => __('The posting names no skills we recognise, so skills did not affect the score.'),
             'experience_cmp' => __('The job asks for about :req; you have :you.', $p),
             'experience_job_unknown' => __('The posting does not state years of experience.'),
