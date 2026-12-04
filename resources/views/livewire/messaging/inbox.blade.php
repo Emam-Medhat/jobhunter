@@ -20,6 +20,9 @@
                 @if($open)
                     <h2>{{ $open->otherParty(auth()->user())?->displayName() ?? __('Conversation') }}</h2>
                     <p class="muted">{{ $open->company?->name }}@if($open->job) &middot; {{ __('about') }} {{ $open->job->title }}@endif</p>
+                    @unless($blocked)
+                        <button type="button" class="link" wire:click="blockCounterparty" wire:confirm="{{ __('Block this person? Neither of you will be able to message the other.') }}" data-testid="block-from-thread">{{ __('Block this person') }}</button>
+                    @endunless
                     <div data-testid="message-list">
                         @forelse($messages as $m)
                             <article @class(['msg-bubble', 'mine' => (int) $m->sender_id === (int) auth()->id()]) wire:key="msg-{{ $m->id }}" data-testid="message-{{ $m->id }}">
@@ -40,11 +43,18 @@
                             <p class="muted" data-testid="thread-empty">{{ __('No messages in this conversation yet.') }}</p>
                         @endforelse
                     </div>
-                    <form wire:submit="send">
-                        <textarea wire:model="body" rows="3" maxlength="4000" data-testid="msg-input" aria-label="{{ __('Message') }}" placeholder="{{ __('Write a message') }}"></textarea>
-                        @error('body')<p class="err">{{ $message }}</p>@enderror
-                        <button type="submit" class="btn" data-testid="msg-send">{{ __('Send') }}</button>
-                    </form>
+                    @if($blocked)
+                        <p class="muted" data-testid="thread-blocked">{{ __('Messaging is unavailable with this person.') }}</p>
+                        @if($iBlocked)
+                            <button type="button" class="btn secondary" wire:click="unblockCounterparty" data-testid="unblock-from-thread">{{ __('Unblock') }}</button>
+                        @endif
+                    @else
+                        <form wire:submit="send">
+                            <textarea wire:model="body" rows="3" maxlength="4000" data-testid="msg-input" aria-label="{{ __('Message') }}" placeholder="{{ __('Write a message') }}"></textarea>
+                            @error('body')<p class="err">{{ $message }}</p>@enderror
+                            <button type="submit" class="btn" data-testid="msg-send">{{ __('Send') }}</button>
+                        </form>
+                    @endif
                 @endif
             </section>
         </div>

@@ -198,6 +198,23 @@
         @endif
 
         @if($canInteract)
+            <section class="pp-section" id="block">
+                @if($blockedByMe)
+                    <form method="POST" action="{{ route('profile.unblock', ['slug' => $user->profile_slug]) }}">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="link" data-testid="unblock-profile">{{ __('Unblock this person') }}</button>
+                    </form>
+                @else
+                    <form method="POST" action="{{ route('profile.block', ['slug' => $user->profile_slug]) }}">
+                        @csrf
+                        <button type="submit" class="link" data-testid="block-profile">{{ __('Block this person') }}</button>
+                    </form>
+                    <p class="muted">{{ __('Blocking works both ways: neither of you can message the other, and neither of you sees the other\'s posts.') }}</p>
+                @endif
+            </section>
+        @endif
+
+        @if($canInteract)
             <section class="pp-section" id="recommend">
                 <h2>{{ __('Write a recommendation') }}</h2>
                 <p class="muted">{{ __('It goes to the owner first. Nothing is shown until they accept it.') }}</p>

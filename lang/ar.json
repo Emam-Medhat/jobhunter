@@ -530,5 +530,19 @@
   "Review it on your profile": "راجعها في ملفك الشخصي",
   "Add publication": "أضف منشوراً",
   "Add award": "أضف جائزة",
-  "Add volunteer experience": "أضف خبرة تطوعية"
+  "Add volunteer experience": "أضف خبرة تطوعية",
+  "Blocked. You will not see each other's posts, and neither of you can send the other a message.": "تم الحجب. لن يرى أي منكما منشورات الآخر، ولا يمكن لأي منكما مراسلة الآخر.",
+  "Unblocked.": "تم إلغاء الحجب.",
+  "Block this person": "احجب هذا الشخص",
+  "Block this person? Neither of you will be able to message the other.": "هل تحجب هذا الشخص؟ لن يتمكن أي منكما من مراسلة الآخر.",
+  "Blocked. Neither of you can message the other now.": "تم الحجب. لا يمكن لأي منكما مراسلة الآخر الآن.",
+  "Unblocked. You can message each other again.": "تم إلغاء الحجب. يمكنكما مراسلة بعضكما مرة أخرى.",
+  "Messaging is unavailable with this person.": "المراسلة غير متاحة مع هذا الشخص.",
+  "Unblock": "إلغاء الحجب",
+  "Unblock this person": "ألغِ حجب هذا الشخص",
+  "Blocking works both ways: neither of you can message the other, and neither of you sees the other's posts.": "الحجب يعمل في الاتجاهين: لا يمكن لأي منكما مراسلة الآخر، ولا يرى أي منكما منشورات الآخر.",
+  "Blocked people": "الأشخاص المحجوبون",
+  "See who you blocked and unblock them.": "اعرض من حجبتهم وألغِ حجبهم.",
+  "Manage blocked people": "إدارة المحجوبين",
+  "You have not blocked anyone.": "لم تحجب أحداً."
 }

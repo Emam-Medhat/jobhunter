@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ProfileRecommendation;
 use App\Models\SkillEndorsement;
 use App\Models\User;
+use App\Models\UserBlock;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -70,6 +71,8 @@ class PublicProfileController extends Controller
                 ? $profile->recommendations()->with('author')->where('status', ProfileRecommendation::ACCEPTED)->latest()->get()
                 : collect(),
             'canInteract' => auth()->check() && auth()->id() !== $user->id,
+            'blockedByMe' => auth()->check() && UserBlock::where('blocker_id', auth()->id())
+                ->where('blocked_id', $user->id)->exists(),
             'languages' => $languages,
             'experiences' => $profile?->experiences ?? collect(),
             'educations' => $profile?->educations ?? collect(),

@@ -922,3 +922,21 @@ Visual check: public profile with all three new sections, a recommendation and r
 Tests: ProfileSectionsTest 6 passed (35 assertions) and RecommendationEndorsementTest 8 passed (43 assertions) - saving and reloading each new section, validation (title required, `javascript:` URL refused, end date before start refused), public vs private rendering, another user's recommendation id refused with 404, self-recommendation and self-endorsement refused, duplicate endorsement not counted twice, and the completion percentage staying honest. Full Pest **534 passed (2522 assertions)**.
 
 Known limits: a MySQL index name longer than 64 characters had to be shortened by hand (`skill_endorsements_unique`); the recommendation body is plain text with newlines kept; there is no recommendation report or block path yet - blocking is the next phase.
+
+## Phase BLK1: blocking a person (Dec 4, 2026)
+
+`user_blocks` stores one row per direction (`blocker_id`, `blocked_id`, unique pair). The row records who blocked whom; the effect is mutual, and every check goes through `UserBlock::between()`, so it does not matter which side pressed the button.
+
+Where it bites:
+- **Messages**: `Messaging::send()` and `Messaging::start()` refuse a blocked pair in either direction. In the inbox the composer is replaced with "Messaging is unavailable with this person." for both sides; the person who set the block gets an Unblock button there, the other side gets nothing (so a block is never announced to the person who was blocked).
+- **Posts**: the feed excludes posts from people in either direction of a block, and their comments are filtered out of visible posts. `Post::visibleTo()` returns false for a blocked pair, so reacting, commenting or opening the post is a 404 rather than a silent no-op.
+- **Notifications**: a like or comment from a blocked pair never notifies the other side.
+- Nothing is deleted: block rows, threads, messages and posts all stay in the database, so unblocking puts everything back.
+
+Where you can block: from a public profile (`POST /p/{slug}/block`, `DELETE` to unblock, both 404 on a private profile and 403 on your own) and from an open message thread. `GET /settings/blocked` lists who you blocked with an Unblock button per row; the privacy page links to it. Blocking twice does not create a second row, and unblocking someone else's block id is a 404.
+
+Arabic: 15 new keys. Tests: BlockingTest 8 passed (42 assertions) - block from profile and from a thread, self-block and private-profile refusal, messages refused in both directions and a new thread refused, composer state on both sides, feed hiding in both directions, comments 404, settings list and unblock, another user's block id refused. Full Pest **542 passed (2564 assertions)**.
+
+Visual check: `e2e/block.e2e.mjs` blocks from the thread as one user, confirms the other side has no composer and no unblock button, then unblocks from settings and confirms messaging returns; screenshots `blk1-thread-blocked.png` and `blk1-blocked-settings.png`, inspected.
+
+Known limits: a block does not hide a public profile page itself, only posts and messages; and blocking does not touch an existing connection, follow or application - those are separate actions the user still controls.

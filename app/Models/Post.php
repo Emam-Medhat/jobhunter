@@ -32,6 +32,10 @@ class Post extends Model
         if ((int) $viewer->id === (int) $this->user_id) {
             return true;
         }
+        // A block hides both people from each other, whichever direction it was set.
+        if (UserBlock::between((int) $viewer->id, (int) $this->user_id)) {
+            return false;
+        }
         if ($this->visibility === self::PUBLIC) {
             return true;
         }

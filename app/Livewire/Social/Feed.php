@@ -5,6 +5,7 @@ namespace App\Livewire\Social;
 use App\Models\Connection;
 use App\Models\Post;
 use App\Models\User;
+use App\Models\UserBlock;
 use App\Notifications\PostActivity;
 use App\Models\PostComment;
 use App\Models\PostReaction;
@@ -101,6 +102,9 @@ class Feed extends Component
         if ((int) $post->user_id === (int) Auth::id()) {
             return;
         }
+        if (UserBlock::between((int) Auth::id(), (int) $post->user_id)) {
+            return;   // a blocked pair does not notify each other.
+        }
         $author = User::find($post->user_id);
         $author?->notify(new PostActivity(Auth::user()->displayName(), $action, mb_substr($post->body, 0, 120), url('/feed')));
     }
@@ -133,14 +137,17 @@ class Feed extends Component
     {
         $me = (int) Auth::id();
         $connectionIds = Connection::idsFor($me);
+        // Phase BLK1: posts and comments from people who blocked you, or whom you blocked, leave the feed.
+        $hidden = UserBlock::relatedIds($me);
 
         // Same rule as Post::visibleTo(): your own posts, your connections' posts, and public posts.
         return view('livewire.social.feed', [
             'posts' => Post::with(['user.candidateProfile', 'reactions', 'media',
-                    'comments' => fn ($q) => $q->whereNull('hidden_at'),
+                    'comments' => fn ($q) => $q->whereNull('hidden_at')->whereNotIn('user_id', $hidden),
                     'comments.user.candidateProfile'])
                 ->whereNull('company_id')   // company posts live on the company page
                 ->whereNull('hidden_at')    // a hidden post leaves the feed, it is not deleted
+                ->whereNotIn('user_id', $hidden)
                 ->where(function ($q) use ($me, $connectionIds) {
                     $q->where('user_id', $me)
                         ->orWhereIn('user_id', $connectionIds)

@@ -109,6 +109,10 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     });
     Route::get('/profile', ProfileForm::class)->name('profile');
     // Interactions on someone else's public profile. Both refuse your own profile and private profiles.
+    Route::post('/p/{slug}/block', [\App\Http\Controllers\ProfileBlockController::class, 'store'])
+        ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->middleware('throttle:20,1')->name('profile.block');
+    Route::delete('/p/{slug}/block', [\App\Http\Controllers\ProfileBlockController::class, 'destroy'])
+        ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->middleware('throttle:20,1')->name('profile.unblock');
     Route::post('/p/{slug}/recommend', [\App\Http\Controllers\ProfileInteractionController::class, 'recommend'])
         ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->middleware('throttle:20,1')->name('profile.recommend');
     Route::post('/p/{slug}/endorse/{skill}', [\App\Http\Controllers\ProfileInteractionController::class, 'endorse'])
@@ -131,6 +135,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/settings/notifications', \App\Livewire\Candidate\NotificationSettings::class)->name('settings.notifications');
     Route::get('/notifications', \App\Livewire\Candidate\Notifications::class)->name('notifications');
     Route::get('/settings/privacy', Privacy::class)->name('settings.privacy');
+    Route::get('/settings/blocked', \App\Livewire\Settings\BlockedUsers::class)->name('settings.blocked');
     Route::get('/plan', \App\Livewire\Candidate\MyPlan::class)->name('my-plan');
     Route::get('/settings/appearance', \App\Livewire\Candidate\UxPrefs::class)->name('settings.appearance');
     Route::get('/saved-searches', \App\Livewire\Candidate\SavedSearches::class)->name('saved-searches');

@@ -6,6 +6,7 @@ use App\Models\Conversation;
 use App\Models\EmployerMember;
 use App\Models\Message;
 use App\Models\User;
+use App\Models\UserBlock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -39,6 +40,9 @@ class Messaging
         if ((int) $candidate->id === (int) $employer->id) {
             throw ValidationException::withMessages(['message' => 'You cannot message yourself.']);
         }
+        if (UserBlock::between((int) $candidate->id, (int) $employer->id)) {
+            throw ValidationException::withMessages(['message' => 'You cannot message this person.']);
+        }
 
         $existing = Conversation::where('candidate_id', $candidate->id)->where('employer_id', $employer->id)
             ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
@@ -56,6 +60,12 @@ class Messaging
     {
         if (! $c->involves($sender)) {
             throw ValidationException::withMessages(['message' => 'You are not part of this conversation.']);
+        }
+
+        $other = $c->otherParty($sender);
+        if ($other && UserBlock::between((int) $sender->id, (int) $other->id)) {
+            // Either direction: the block stops messages from both sides, whatever the row says.
+            throw ValidationException::withMessages(['body' => 'You cannot message this person.']);
         }
 
         $body = trim($body);
