@@ -18,8 +18,8 @@ try {
 
   await step('the registry-imported fixture company shows the official Bronnoysund link', async () => {
     await page.goto(base + '/companies?view=all&q=Nordic');
-    await page.waitForSelector('a:has-text("Nordic Fixture ASA")');
-    await Promise.all([page.waitForNavigation(), page.click('a:has-text("Nordic Fixture ASA")')]);
+    await page.waitForSelector('a:has-text("Fjordline Shipping ASA")');
+    await Promise.all([page.waitForNavigation(), page.click('a:has-text("Fjordline Shipping ASA")')]);
     await page.waitForSelector('text=Brønnøysund 123456785');
     const href = await page.getAttribute('a:has-text("Brønnøysund 123456785")', 'href');
     assert.equal(href, 'https://virksomhet.brreg.no/nb/oppslag/enheter/123456785');
@@ -30,8 +30,8 @@ try {
 
   await step('the older EDGAR fixture link still renders (regression)', async () => {
     await page.goto(base + '/companies?view=all&q=Registry');
-    await page.waitForSelector('a:has-text("Registry Fixture Corp")');
-    await Promise.all([page.waitForNavigation(), page.click('a:has-text("Registry Fixture Corp")')]);
+    await page.waitForSelector('a:has-text("Capitol Data Corp")');
+    await Promise.all([page.waitForNavigation(), page.click('a:has-text("Capitol Data Corp")')]);
     await page.waitForSelector('text=SEC EDGAR CIK 7777777');
   });
 

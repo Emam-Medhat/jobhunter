@@ -1418,3 +1418,9 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - A company created by its employer, with no description, said it was in the directory "because it has jobs or a public registry record". Now it says "No description yet. This company was added by its employer on this site." Imported companies keep the old sentence.
 - Arabic string added to design/arabic-unreviewed.md. Test covers both.
 - Full suite: 757 passed, 5095 assertions.
+
+## SEED1 - realistic names in the e2e seed
+- Names only. Companies: Marsa Payments, Delta Maritime, Brightwell Software, Harbor Studio, Najd Analytics, Lantern Support, Fjordline Shipping ASA, Capitol Data Corp, Oasis Holding Group, Falcon Cloud Systems. People: Nadia Khalil (admin), Karim Adel, Salma Farouk (Omar Hassan unchanged). Seeded people no longer come from faker names.
+- e2e/*.mjs specs updated to the new names (not re-run in this pass; only the seed and the PHP suite were).
+- Postings, titles, salaries and company facts untouched. Names invented, none is a real company that I checked; they are placeholders for demo screens.
+- Full suite: 757 passed, 5095 assertions.

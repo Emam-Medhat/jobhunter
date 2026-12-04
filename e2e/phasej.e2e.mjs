@@ -25,33 +25,33 @@ try {
     assert.match(await page.getByTestId('coverage-note').innerText(), /not complete/);
     assert.match(await page.getByTestId('coverage-counts').innerText(), /1 via SEC EDGAR/);
     await page.getByTestId('tab-all').click();
-    await page.waitForSelector('text=Registry Fixture Corp');
+    await page.waitForSelector('text=Capitol Data Corp');
   });
 
   await step('the registry company is listed in all with its source badge and not-hiring marker, hidden from hiring', async () => {
     const list = await page.getByTestId('company-list').innerText();
-    assert.match(list, /Registry Fixture Corp/);
+    assert.match(list, /Capitol Data Corp/);
     assert.match(list, /SEC EDGAR/);
     assert.match(list, /not currently hiring/);
     await page.getByTestId('tab-hiring').click();
-    await page.waitForFunction(() => !/Registry Fixture Corp/.test(document.querySelector('[data-testid=company-list]')?.innerText || ''));
+    await page.waitForFunction(() => !/Capitol Data Corp/.test(document.querySelector('[data-testid=company-list]')?.innerText || ''));
   });
 
   await step('name and country filters narrow the directory', async () => {
     await page.goto(base + '/companies?view=all&q=Registry');
     await page.waitForSelector('article');
     const list = await page.getByTestId('company-list').innerText();
-    assert.match(list, /Registry Fixture Corp/);
-    assert.doesNotMatch(list, /Nile Fixture/);
+    assert.match(list, /Capitol Data Corp/);
+    assert.doesNotMatch(list, /Delta Maritime/);
     await page.goto(base + '/companies?view=all&country=United+States');
     await page.waitForSelector('article');
-    assert.match(await page.getByTestId('company-list').innerText(), /Registry Fixture Corp/);
+    assert.match(await page.getByTestId('company-list').innerText(), /Capitol Data Corp/);
   });
 
   await step('company page shows the registry link, last-verified and the honesty line', async () => {
     await page.goto(base + '/companies?view=all&q=Registry');
     await page.waitForSelector('article');
-    await page.getByRole('link', { name: 'Registry Fixture Corp' }).click();
+    await page.getByRole('link', { name: 'Capitol Data Corp' }).click();
     await page.waitForSelector('[data-testid=company-page]');
     await page.click('[data-testid=tab-about]');
     await page.waitForSelector('[data-testid=panel-about]');

@@ -33,16 +33,16 @@ class E2eSeed extends Command
         $u->profile()->create([]);
         \App\Models\CandidateProfile::factory()->create(['user_id' => $u->id]);
 
-        $a = User::factory()->create(['email' => 'e2e-admin@example.test', 'password' => bcrypt('E2e-fixture-pass-1')]);
+        $a = User::factory()->create(['name' => 'Nadia Khalil', 'email' => 'e2e-admin@example.test', 'password' => bcrypt('E2e-fixture-pass-1')]);
         $a->assignRole('super_admin');
         $a->profile()->create([]);
 
         Http::fake([
             'remotive.com/*' => Http::response(['jobs' => [
-                ['id' => 5, 'url' => 'https://remotive.com/remote-jobs/e2e-5', 'title' => 'Fixture PHP Developer', 'company_name' => 'Fixture Co', 'candidate_required_location' => 'Worldwide', 'publication_date' => '2026-11-30T10:00:00', 'salary' => '', 'description' => 'fixture'],
-                ['id' => 6, 'url' => 'https://remotive.com/remote-jobs/e2e-6', 'title' => 'Fixture Designer', 'company_name' => 'Other Fixture', 'candidate_required_location' => 'Europe', 'publication_date' => '2026-11-30T11:00:00', 'salary' => '', 'description' => 'fixture'],
+                ['id' => 5, 'url' => 'https://remotive.com/remote-jobs/e2e-5', 'title' => 'Fixture PHP Developer', 'company_name' => 'Brightwell Software', 'candidate_required_location' => 'Worldwide', 'publication_date' => '2026-11-30T10:00:00', 'salary' => '', 'description' => 'fixture'],
+                ['id' => 6, 'url' => 'https://remotive.com/remote-jobs/e2e-6', 'title' => 'Fixture Designer', 'company_name' => 'Harbor Studio', 'candidate_required_location' => 'Europe', 'publication_date' => '2026-11-30T11:00:00', 'salary' => '', 'description' => 'fixture'],
             ]]),
-            'remoteok.com/*' => Http::response([['legal' => 'x'], ['id' => '9', 'url' => 'https://remoteok.com/remote-jobs/e2e-9', 'position' => 'Fixture PHP Developer', 'company' => 'Fixture Co', 'location' => 'Worldwide', 'epoch' => 1796037642, 'description' => 'fixture']]),
+            'remoteok.com/*' => Http::response([['legal' => 'x'], ['id' => '9', 'url' => 'https://remoteok.com/remote-jobs/e2e-9', 'position' => 'Fixture PHP Developer', 'company' => 'Brightwell Software', 'location' => 'Worldwide', 'epoch' => 1796037642, 'description' => 'fixture']]),
         ]);
         foreach (['remotive' => new RemotiveAdapter(), 'remoteok' => new RemoteOkAdapter()] as $k => $a) {
             $s = Source::where('key', $k)->first();
@@ -56,12 +56,12 @@ class E2eSeed extends Command
         $base = fn (int $i, array $o) => array_merge(['external_id' => 'fx'.$i, 'title' => 'Filler Role '.$i, 'company_name' => 'Filler Co', 'location' => 'Cairo, Egypt', 'workplace_type' => 'onsite',
             'employment_type' => 'full_time', 'description' => '<p>Filler description</p>', 'application_url' => 'https://boards.example.test/fx'.$i, 'original_url' => 'https://boards.example.test/fx'.$i,
             'published_at' => now()->subDays(2)->subMinutes($i)], $o);
-        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(101, ['title' => 'Fixture Senior Laravel Engineer', 'company_name' => 'Gulf Fixture Tech', 'location' => 'Dubai, UAE', 'workplace_type' => 'remote', 'employment_type' => 'contract',
+        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(101, ['title' => 'Fixture Senior Laravel Engineer', 'company_name' => 'Marsa Payments', 'location' => 'Dubai, UAE', 'workplace_type' => 'remote', 'employment_type' => 'contract',
             'salary_min' => 8000, 'salary_max' => 12000, 'salary_currency' => 'USD', 'published_at' => now()->subHours(3),
             'description' => '<p onclick="window.__xss=1">Build <b>great</b> APIs.</p><script>window.__xss=1</script><img src=x onerror="window.__xss=1">']));
-        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(102, ['title' => 'Fixture Junior Support Agent', 'company_name' => 'Nile Fixture', 'published_at' => now()->subHours(5)]));
-        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(103, ['title' => 'Fixture Remote Saudi Analyst', 'company_name' => 'Riyadh Fixture', 'location' => 'Remote - Saudi Arabia', 'workplace_type' => 'remote', 'description' => '<p>Analyse data for our team. This role is remote within Saudi Arabia only.</p>', 'published_at' => now()->subHours(6)]));
-        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(104, ['title' => 'Fixture Unknown Location Clerk', 'company_name' => 'Nowhere Fixture', 'location' => '', 'workplace_type' => 'onsite', 'published_at' => now()->subHours(7)]));
+        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(102, ['title' => 'Fixture Junior Support Agent', 'company_name' => 'Delta Maritime', 'published_at' => now()->subHours(5)]));
+        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(103, ['title' => 'Fixture Remote Saudi Analyst', 'company_name' => 'Najd Analytics', 'location' => 'Remote - Saudi Arabia', 'workplace_type' => 'remote', 'description' => '<p>Analyse data for our team. This role is remote within Saudi Arabia only.</p>', 'published_at' => now()->subHours(6)]));
+        if (empty($skipNamedFixtures)) $ing->ingest($gh, $base(104, ['title' => 'Fixture Unknown Location Clerk', 'company_name' => 'Lantern Support', 'location' => '', 'workplace_type' => 'onsite', 'published_at' => now()->subHours(7)]));
         if (! $this->option('real')) {
             foreach (range(1, 24) as $i) { $ing->ingest($gh, $base($i, [])); }
         } else {
@@ -69,15 +69,15 @@ class E2eSeed extends Command
         }
 
         // Phase D fixture: a pre-enriched company profile (fixture values, test DB only; no real API call is made in E2E).
-        \App\Models\Company::where('normalized_name', 'gulf fixture tech')->first()?->forceFill([
-            'country' => 'United Arab Emirates', 'city' => 'Dubai', 'industry' => 'software industry', 'website' => 'https://gulf-fixture.example',
+        \App\Models\Company::where('normalized_name', 'marsa payments')->first()?->forceFill([
+            'country' => 'United Arab Emirates', 'city' => 'Dubai', 'industry' => 'software industry', 'website' => 'https://marsa-payments.example',
             'description' => 'fixture software company', 'employee_count' => 250, 'founded_year' => 2018,
-            'legal_name' => 'Gulf Fixture Tech LLC', 'entity_status' => 'ISSUED',
+            'legal_name' => 'Marsa Payments LLC', 'entity_status' => 'ISSUED',
             'wikidata_qid' => 'Q100', 'wikidata_enriched_at' => now(), 'lei' => '529900T8BM49AURSDO55', 'gleif_enriched_at' => now(),
         ])->save();
 
         // Phase C2 fixture: one published company post, so the Posts tab shows a real row (test DB only).
-        $gulfCompany = \App\Models\Company::where('normalized_name', 'gulf fixture tech')->first();
+        $gulfCompany = \App\Models\Company::where('normalized_name', 'marsa payments')->first();
         if ($gulfCompany && ! \App\Models\Post::companyPosts()->where('company_id', $gulfCompany->id)->exists()) {
             \App\Models\Post::create([
                 'user_id' => $u->id, 'company_id' => $gulfCompany->id, 'visibility' => \App\Models\Post::PUBLIC,
@@ -86,7 +86,7 @@ class E2eSeed extends Command
         }
 
         // Phase MS1 fixture: one thread between the candidate and the Gulf company's employer (test DB only).
-        $gulf = \App\Models\Company::where('normalized_name', 'gulf fixture tech')->first();
+        $gulf = \App\Models\Company::where('normalized_name', 'marsa payments')->first();
         if ($gulf && ! \App\Models\Conversation::where('candidate_id', $u->id)->exists()) {
             $employerUser = User::where('email', 'e2e-admin@example.test')->first();
             $gulf->forceFill(['owner_user_id' => $employerUser->id])->save();
@@ -97,14 +97,14 @@ class E2eSeed extends Command
 
         // Phase D2 fixtures: a discovered company with no jobs (independent company discovery) and a pending enrichment review.
         \App\Models\Company::create([
-            'name' => 'Fixture Discovered Holding', 'normalized_name' => \App\Services\Sources\Normalizer::company('Fixture Discovered Holding'),
+            'name' => 'Oasis Holding Group', 'normalized_name' => \App\Services\Sources\Normalizer::company('Oasis Holding Group'),
             'country' => 'Egypt', 'wikidata_qid' => 'Q999', 'wikidata_enriched_at' => now(),
             'discovery_source' => 'wikidata', 'discovered_at' => now(),
         ]);
         \App\Models\CompanyEnrichmentReview::create([
-            'company_id' => \App\Models\Company::where('normalized_name', 'nile fixture')->first()?->id ?? \App\Models\Company::value('id'),
+            'company_id' => \App\Models\Company::where('normalized_name', 'delta maritime')->first()?->id ?? \App\Models\Company::value('id'),
             'source' => 'wikidata', 'status' => 'pending', 'reason' => 'Several entities share this name and nothing distinguishes them (no website, no country).',
-            'candidates' => [['qid' => 'Q111', 'label' => 'Nile Fixture (ship company)', 'country' => 'United Kingdom'], ['qid' => 'Q222', 'label' => 'Nile Fixture', 'country' => 'Egypt']],
+            'candidates' => [['qid' => 'Q111', 'label' => 'Delta Maritime (ship company)', 'country' => 'United Kingdom'], ['qid' => 'Q222', 'label' => 'Delta Maritime', 'country' => 'Egypt']],
         ]);
 
         // Phase I fixtures: plans catalogue, one pro subscription + one open invoice for the candidate (test DB only).
@@ -113,8 +113,8 @@ class E2eSeed extends Command
         \App\Services\Billing\Billing::issueInvoice($proSub, 'E2E fixture invoice');
 
         // Phase J fixtures: one registry-imported company (no HTTP - direct importer call, test DB only).
-        \App\Services\Companies\CompanyImporter::import(['legal_name' => 'Registry Fixture Corp', 'entity_status' => 'active', 'country' => 'United States', 'city' => 'Austin', 'industry' => 'Software'], 'sec_edgar', 'sec_cik', '7777777');
-        \App\Services\Companies\CompanyImporter::import(['legal_name' => 'Nordic Fixture ASA', 'entity_status' => 'Active', 'country' => 'Norway', 'city' => 'Bergen', 'industry' => 'Shipping'], 'no_brreg', 'no_orgnr', '123456785');
+        \App\Services\Companies\CompanyImporter::import(['legal_name' => 'Capitol Data Corp', 'entity_status' => 'active', 'country' => 'United States', 'city' => 'Austin', 'industry' => 'Software'], 'sec_edgar', 'sec_cik', '7777777');
+        \App\Services\Companies\CompanyImporter::import(['legal_name' => 'Fjordline Shipping ASA', 'entity_status' => 'Active', 'country' => 'Norway', 'city' => 'Bergen', 'industry' => 'Shipping'], 'no_brreg', 'no_orgnr', '123456785');
 
         // Phase G fixtures: one pending queue job, one failed job, scheduler run history, AI usage, source health metrics (test DB only).
         \Illuminate\Support\Facades\DB::table('jobs_queue')->insert(['queue' => 'default', 'payload' => json_encode(['displayName' => 'App\\Jobs\\FixtureQueuedJob']), 'attempts' => 0, 'created_at' => time() - 600, 'available_at' => time() + 3600]);   // future available_at: the E2E queue worker must not consume this fixture
@@ -130,7 +130,7 @@ class E2eSeed extends Command
         }
 
         // Phase E fixture: one unread database notification for the candidate (mail goes to the log mailer in testing).
-        $u->notify(new \App\Notifications\FollowUpDue([['title' => 'Fixture Senior Laravel Engineer', 'company' => 'Gulf Fixture Tech', 'next_action' => 'Send thank-you email', 'due' => '2026-12-01']]));
+        $u->notify(new \App\Notifications\FollowUpDue([['title' => 'Fixture Senior Laravel Engineer', 'company' => 'Marsa Payments', 'next_action' => 'Send thank-you email', 'due' => '2026-12-01']]));
 
         // Phase F fixture: a real snapshot computed from the fixture jobs (no external calls).
         \App\Services\Market\MarketStats::snapshot();
@@ -161,14 +161,14 @@ class E2eSeed extends Command
         $u->forceFill(['profile_slug' => 'e2e-candidate', 'profile_public' => true,
             'profile_about' => 'I build backend systems in Laravel. Currently looking for remote work.'])->save();
 
-        $private = User::factory()->create(['email' => 'e2e-private@example.test', 'password' => bcrypt('E2e-fixture-pass-1')]);
+        $private = User::factory()->create(['name' => 'Karim Adel', 'email' => 'e2e-private@example.test', 'password' => bcrypt('E2e-fixture-pass-1')]);
         $private->assignRole('candidate');
         $private->profile()->create([]);
-        \App\Models\CandidateProfile::factory()->create(['user_id' => $private->id]);
+        \App\Models\CandidateProfile::factory()->create(['user_id' => $private->id, 'full_name' => 'Karim Adel', 'email' => 'e2e-private@example.test', 'headline' => 'Data analyst']);
         $private->forceFill(['profile_slug' => 'e2e-private', 'profile_public' => false])->save();
 
         // Phase C1 fixtures: a filled company page and a second person for the social tests (test DB only).
-        \App\Models\Company::where('normalized_name', 'gulf fixture tech')->first()?->forceFill([
+        \App\Models\Company::where('normalized_name', 'marsa payments')->first()?->forceFill([
             'tagline' => 'Payments infrastructure for the Gulf',
             'about' => 'We build payment rails for merchants across the Gulf.',
             'specialties' => ['Payments', 'APIs', 'Settlements'],
@@ -176,8 +176,8 @@ class E2eSeed extends Command
         ])->save();
 
         \App\Models\Company::firstOrCreate(
-            ['normalized_name' => \App\Services\Sources\Normalizer::company('Falcon Fixture Tech')],
-            ['name' => 'Falcon Fixture Tech', 'industry' => 'software industry', 'country' => 'United Arab Emirates', 'city' => 'Dubai']
+            ['normalized_name' => \App\Services\Sources\Normalizer::company('Falcon Cloud Systems')],
+            ['name' => 'Falcon Cloud Systems', 'industry' => 'software industry', 'country' => 'United Arab Emirates', 'city' => 'Dubai']
         );
 
         // Two tracked applications so the staff user page has real rows to show.
@@ -190,7 +190,7 @@ class E2eSeed extends Command
                 );
             }
         } else {
-            foreach ([['Backend Engineer', 'Gulf Fixture Tech', 'applied'], ['Data Analyst', 'Nile Systems', 'interview']] as $i => [$title, $company, $stage]) {
+            foreach ([['Backend Engineer', 'Marsa Payments', 'applied'], ['Data Analyst', 'Nile Systems', 'interview']] as $i => [$title, $company, $stage]) {
                 \App\Models\Application::firstOrCreate(
                     ['user_id' => $u->id, 'job_id' => null, 'title' => $title],
                     ['company_name' => $company, 'stage' => $stage, 'applied_at' => now()->subDays(10 - $i), 'next_action_at' => now()->addDays(3)]
@@ -198,10 +198,10 @@ class E2eSeed extends Command
             }
         }
 
-        $second = User::factory()->create(['email' => 'e2e-second@example.test', 'password' => bcrypt('E2e-fixture-pass-1')]);
+        $second = User::factory()->create(['name' => 'Salma Farouk', 'email' => 'e2e-second@example.test', 'password' => bcrypt('E2e-fixture-pass-1')]);
         $second->assignRole('candidate');
         $second->profile()->create([]);
-        \App\Models\CandidateProfile::factory()->create(['user_id' => $second->id, 'full_name' => 'Second Fixture', 'headline' => 'Product designer']);
+        \App\Models\CandidateProfile::factory()->create(['user_id' => $second->id, 'full_name' => 'Salma Farouk', 'headline' => 'Product designer']);
         // Phase PF2 fixtures: one accepted recommendation and two endorsements, so the counts are real (test DB only).
         \App\Models\ProfileRecommendation::create([
             'candidate_profile_id' => $cp->id, 'author_id' => $second->id,

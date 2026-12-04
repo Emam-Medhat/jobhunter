@@ -12,7 +12,7 @@ try {
   await Promise.all([page.waitForURL(u => !u.pathname.includes('login')), page.click('button[type=submit]')]);
 
   await page.goto(base + '/companies');
-  await page.getByRole('link', { name: 'Gulf Fixture Tech' }).first().click();
+  await page.getByRole('link', { name: 'Marsa Payments' }).first().click();
   await page.getByTestId('tab-reviews').click();
   await page.getByTestId('review-summary').waitFor();
   assert.ok(await page.getByText('Clear process, real engineering').isVisible(), 'the real review renders');

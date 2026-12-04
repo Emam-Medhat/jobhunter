@@ -19,7 +19,7 @@ try {
   await page.screenshot({ path: shots + '/ar-dashboard-1213.png' });
 
   await page.goto(base + '/companies');
-  await page.getByRole('link', { name: 'Gulf Fixture Tech' }).first().click();
+  await page.getByRole('link', { name: 'Marsa Payments' }).first().click();
   await page.getByTestId('tab-reviews').click();
   await page.getByTestId('review-summary').waitFor();
   await page.waitForTimeout(500);

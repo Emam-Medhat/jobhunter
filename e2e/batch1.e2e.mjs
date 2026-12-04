@@ -24,8 +24,8 @@ try {
 
   await step('company page: header, tabs and real facts', async () => {
     await page.goto(base + '/companies?view=all&q=Gulf');
-    await page.waitForSelector('article:has-text("Gulf Fixture Tech") h3 a');
-    await page.click('article:has-text("Gulf Fixture Tech") h3 a');
+    await page.waitForSelector('article:has-text("Marsa Payments") h3 a');
+    await page.click('article:has-text("Marsa Payments") h3 a');
     await page.waitForSelector('[data-testid=company-page]');
     const head = await page.textContent('.cp-identity');
     assert.ok(head.includes('Payments infrastructure for the Gulf'), 'tagline missing: ' + head);
@@ -70,7 +70,7 @@ try {
   await step('company page is responsive and dark mode uses our tokens', async () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(base + '/companies?view=all&q=Gulf');
-    await page.click('article:has-text("Gulf Fixture Tech") h3 a');
+    await page.click('article:has-text("Marsa Payments") h3 a');
     await page.waitForSelector('[data-testid=company-page]');
     const ov = await overflow(page);
     assert.ok(ov <= 1, 'company mobile overflow ' + ov);
@@ -81,7 +81,7 @@ try {
     const d = await dark.newPage();
     await login(d, 'e2e-candidate@example.test');
     await d.goto(base + '/companies?view=all&q=Gulf');
-    await d.click('article:has-text("Gulf Fixture Tech") h3 a');
+    await d.click('article:has-text("Marsa Payments") h3 a');
     await d.waitForSelector('[data-testid=company-page]');
     const bg = await d.evaluate(() => getComputedStyle(document.body).backgroundColor);
     assert.equal(bg, 'rgb(12, 12, 26)');
@@ -151,7 +151,7 @@ try {
     await page.locator('[data-testid^=accept-]').first().click();
     await page.waitForSelector('[data-testid=connections-message]');
     const conn = await page.textContent('[data-testid=my-connections]');
-    assert.ok(conn.includes('Second Fixture'), 'connection not listed: ' + conn);
+    assert.ok(conn.includes('Salma Farouk'), 'connection not listed: ' + conn);
 
     const other2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const o2 = await other2.newPage();

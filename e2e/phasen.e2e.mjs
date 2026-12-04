@@ -20,8 +20,8 @@ try {
 
   await step('watch a company from its page', async () => {
     await page.goto(base + '/companies?view=all');
-    await page.waitForSelector('article:has-text("Nile Fixture") a');
-    await page.click('article:has-text("Nile Fixture") h3 a');
+    await page.waitForSelector('article:has-text("Delta Maritime") a');
+    await page.click('article:has-text("Delta Maritime") h3 a');
     await page.waitForSelector('[data-testid="follow-toggle"]');
     await page.click('[data-testid="follow-toggle"]');
     await page.waitForFunction(() => document.querySelector('[data-testid="follow-toggle"]').getAttribute('aria-pressed') === 'true');
@@ -31,14 +31,14 @@ try {
   await step('the Watching tab lists it', async () => {
     await page.goto(base + '/companies');
     await page.click('[data-testid="tab-watching"]');
-    await page.waitForSelector('article:has-text("Nile Fixture")');
+    await page.waitForSelector('article:has-text("Delta Maritime")');
     const list = await page.textContent('[data-testid="company-tabs"] + * , main');
-    assert.ok(list.includes('Nile Fixture'));
+    assert.ok(list.includes('Delta Maritime'));
   });
 
   await step('a new job at the watched company triggers one alert, rendered on the notifications page', async () => {
     await page.waitForTimeout(1500);   // second-precision timestamps: the job must be strictly newer than the watch
-    artisan('e2e:new-job "Fresh Watch Fixture" "Cairo, Egypt" "Nile Fixture"');
+    artisan('e2e:new-job "Fresh Watch Fixture" "Cairo, Egypt" "Delta Maritime"');
     const out = artisan('notifications:send --kind=watch-alerts');
     assert.ok(out.includes('1 users alerted'), 'watch alert reported 1: ' + out);
     let list = '';
@@ -58,8 +58,8 @@ try {
     const out = artisan('notifications:send --kind=watch-alerts');
     assert.ok(out.includes('0 users alerted'), 'watermark prevents re-send: ' + out);
     await page.goto(base + '/companies?view=all');
-    await page.waitForSelector('article:has-text("Nile Fixture") a');
-    await page.click('article:has-text("Nile Fixture") h3 a');
+    await page.waitForSelector('article:has-text("Delta Maritime") a');
+    await page.click('article:has-text("Delta Maritime") h3 a');
     await page.waitForSelector('[data-testid="follow-toggle"]');
     await page.click('[data-testid="follow-toggle"]');
     await page.waitForFunction(() => document.querySelector('[data-testid="follow-toggle"]').getAttribute('aria-pressed') === 'false');

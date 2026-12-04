@@ -23,14 +23,14 @@ try {
   await step('hiring tab is the default and hides discovered companies with no jobs', async () => {
     await page.goto(base + '/companies');
     await page.waitForSelector('[data-testid=company-list]');
-    assert.ok(await page.locator('article:has-text("Gulf Fixture Tech")').count() > 0);
-    assert.equal(await page.locator('text=Fixture Discovered Holding').count(), 0);
+    assert.ok(await page.locator('article:has-text("Marsa Payments")').count() > 0);
+    assert.equal(await page.locator('text=Oasis Holding Group').count(), 0);
   });
 
   await step('All companies tab shows the discovered company with provenance and no-jobs badges', async () => {
     await page.click('[data-testid=tab-all]');
-    await page.waitForSelector('article:has-text("Fixture Discovered Holding")');
-    const row = page.locator('article:has-text("Fixture Discovered Holding")');
+    await page.waitForSelector('article:has-text("Oasis Holding Group")');
+    const row = page.locator('article:has-text("Oasis Holding Group")');
     assert.ok(await row.locator('text=not currently hiring').count() > 0, 'no-jobs badge');
     assert.ok(await row.locator('text=discovered via Wikidata').count() > 0, 'provenance badge');
     await page.screenshot({ path: shots + '/pD2-companies-all-tab.png', fullPage: true });
@@ -46,7 +46,7 @@ try {
   await step('admin sees the pending review with both candidate entities', async () => {
     await page.goto(base + '/admin/company-reviews');
     await page.waitForSelector('[data-testid=review-list]');
-    assert.ok(await page.locator('text=Nile Fixture').count() > 0);
+    assert.ok(await page.locator('text=Delta Maritime').count() > 0);
     assert.ok(await page.locator('[data-testid=use-Q111]').count() === 1);
     assert.ok(await page.locator('[data-testid=use-Q222]').count() === 1);
     await page.screenshot({ path: shots + '/pD2-admin-review-queue.png', fullPage: true });

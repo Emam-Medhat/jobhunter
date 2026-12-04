@@ -38,7 +38,7 @@ try {
   await step('notifications list shows the seeded follow-up and mark-all-read works', async () => {
     await page.goto(base + '/notifications');
     await page.waitForSelector('[data-testid=notification-list]');
-    assert.match(await page.getByTestId('notification-list').innerText(), /Gulf Fixture Tech/);
+    assert.match(await page.getByTestId('notification-list').innerText(), /Marsa Payments/);
     assert.match(await page.getByTestId('notification-list').innerText(), /unread/);
     await page.click('[data-testid=mark-all-read]');
     await page.waitForSelector('text=· read');

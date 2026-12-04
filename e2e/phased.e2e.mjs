@@ -22,7 +22,7 @@ try {
   await step('directory lists companies with job counts, country and enrichment badges', async () => {
     await page.goto(base + '/companies');
     await page.waitForSelector('[data-testid=company-list]');
-    const row = page.locator('article:has-text("Gulf Fixture Tech")');
+    const row = page.locator('article:has-text("Marsa Payments")');
     await row.waitFor();
     assert.match(await row.innerText(), /United Arab Emirates/);
     assert.match(await row.innerText(), /Wikidata/);
@@ -33,15 +33,15 @@ try {
     await page.fill('input[aria-label="Search companies"]', 'nothing-matches');
     await page.waitForSelector('text=No companies found');
     await page.fill('input[aria-label="Search companies"]', 'Gulf');
-    await page.waitForSelector('article:has-text("Gulf Fixture Tech")');
+    await page.waitForSelector('article:has-text("Marsa Payments")');
   });
   await step('detail page shows the profile with source attribution and open jobs; no admin buttons for a candidate', async () => {
-    await page.locator('article:has-text("Gulf Fixture Tech") h3 a').click();
+    await page.locator('article:has-text("Marsa Payments") h3 a').click();
     await page.waitForSelector('[data-testid=company-page]');
     await page.click('[data-testid=tab-about]');
     await page.waitForSelector('[data-testid=panel-about]');
     assert.match(await page.getByTestId('panel-about').innerText(), /Dubai/);
-    assert.match(await page.getByTestId('panel-about').innerText(), /Gulf Fixture Tech LLC/);
+    assert.match(await page.getByTestId('panel-about').innerText(), /Marsa Payments LLC/);
     assert.ok(await page.locator('a[href="https://www.wikidata.org/wiki/Q100"]').count());
     assert.ok(await page.locator('a[href^="https://search.gleif.org/"]').count());
     await page.click('[data-testid=tab-jobs]');
@@ -54,8 +54,8 @@ try {
   await login(page, 'e2e-admin@example.test');
   await step('admin sees the lookup buttons on the detail page', async () => {
     await page.goto(base + '/companies');
-    await page.waitForSelector('article:has-text("Gulf Fixture Tech")');
-    await page.locator('article:has-text("Gulf Fixture Tech") h3 a').click();
+    await page.waitForSelector('article:has-text("Marsa Payments")');
+    await page.locator('article:has-text("Marsa Payments") h3 a').click();
     await page.waitForSelector('[data-testid=admin-lookup]');
   });
   await step('directory fits a phone screen', async () => {

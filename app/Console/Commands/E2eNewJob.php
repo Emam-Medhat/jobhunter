@@ -13,7 +13,7 @@ class E2eNewJob extends Command
 {
     use TestDatabaseOnly;
 
-    protected $signature = 'e2e:new-job {title=Fresh Alert Fixture Engineer} {location=Cairo, Egypt} {company=Alert Fixture Co}';
+    protected $signature = 'e2e:new-job {title=Fresh Alert Fixture Engineer} {location=Cairo, Egypt} {company=Alert Brightwell Software}';
     protected $description = 'Ingest one fresh fixture job through the real ingestor (testing only)';
 
     public function handle(): int
