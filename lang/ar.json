@@ -544,5 +544,16 @@
   "Blocked people": "الأشخاص المحجوبون",
   "See who you blocked and unblock them.": "اعرض من حجبتهم وألغِ حجبهم.",
   "Manage blocked people": "إدارة المحجوبين",
-  "You have not blocked anyone.": "لم تحجب أحداً."
+  "You have not blocked anyone.": "لم تحجب أحداً.",
+  "Search the profiles people made public. Private profiles are never listed here.": "ابحث في الملفات التي جعلها أصحابها عامة. الملفات الخاصة لا تظهر هنا أبداً.",
+  "Name": "الاسم",
+  "Company": "الشركة",
+  "Skill": "المهارة",
+  "Omar": "عمر",
+  "Nile Robotics": "نايل روبوتكس",
+  "Clear": "مسح",
+  ":count person found|:count people found": ":count شخص موجود|:count أشخاص موجودون",
+  "Open profile": "افتح الملف",
+  "No public profiles match these filters. Try a shorter name, another company, or a wider location.": "لا توجد ملفات عامة تطابق هذه المرشحات. جرّب اسماً أقصر أو شركة أخرى أو موقعاً أوسع.",
+  "Type a name, a company, a skill or a location to search.": "اكتب اسماً أو شركة أو مهارة أو موقعاً للبحث."
 }

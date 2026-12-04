@@ -940,3 +940,19 @@ Arabic: 15 new keys. Tests: BlockingTest 8 passed (42 assertions) - block from p
 Visual check: `e2e/block.e2e.mjs` blocks from the thread as one user, confirms the other side has no composer and no unblock button, then unblocks from settings and confirms messaging returns; screenshots `blk1-thread-blocked.png` and `blk1-blocked-settings.png`, inspected.
 
 Known limits: a block does not hide a public profile page itself, only posts and messages; and blocking does not touch an existing connection, follow or application - those are separate actions the user still controls.
+
+## Phase SRCH1: professional people search (Dec 4, 2026)
+
+`GET /people` (signed in) searches by name, company, skill and location, in any combination.
+
+- **Only public profiles are searchable.** The query joins `users` and requires `profile_public = true`, so a private profile can never appear in a result, a count or a page. The page says so above the form instead of pretending to search everyone.
+- **Blocked people are excluded in both directions**, using the same helper the feed uses.
+- **Real queries, no mocks**: name and location are prefix matches (`full_name LIKE 'x%'`, city or country) which is what the indexes can serve; company and skill match anywhere in the value through `candidate_experiences.company` and `skills.name`. New indexes: `candidate_profiles.full_name`, `candidate_profiles.current_city`, `users.profile_public`. A test asserts those indexes exist.
+- **Honest states**: before you search it says to type something; when nothing matches it says "No public profiles match these filters", and the count reads `0 people found` rather than hiding the row.
+- Results show name, headline, city/country, current company, up to six skills and a link to the public profile.
+
+Arabic: 11 new keys. Tests: PeopleSearchTest 6 passed (24 assertions) - each of the four filters, private profiles never listed, blocks in both directions, the prompt and empty state, sign-in required, and the index check. Full Pest **548 passed (2588 assertions)**.
+
+Visual check: `e2e/people-search.e2e.mjs` searches as a real user, reads a real count and then the empty state; screenshots `srch1-people.png` and `srch1-empty.png`, inspected.
+
+Known limits: prefix matching means "mar" finds "Mariam" but "ari" does not, which is deliberate so the index is used; search covers candidate profiles only, not companies (those have their own pages); and there is no ranking beyond alphabetical order.

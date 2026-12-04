@@ -119,6 +119,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')->whereNumber('skill')->middleware('throttle:60,1')->name('profile.endorse');
     Route::get('/feed', \App\Livewire\Social\Feed::class)->name('feed');
     Route::get('/connections', \App\Livewire\Social\Connections::class)->name('connections');
+    Route::get('/people', \App\Livewire\Social\PeopleSearch::class)->name('people');
     Route::get('/matches', \App\Livewire\Candidate\Matches::class)->name('matches');
     Route::get('/cvs', \App\Livewire\Candidate\Cvs::class)->name('cvs');
     Route::get('/cvs/{cv}', \App\Livewire\Candidate\CvReview::class)->whereNumber('cv')->name('cvs.review');
