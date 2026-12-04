@@ -81,6 +81,16 @@ class E2eSeed extends Command
             ]);
         }
 
+        // Phase MS1 fixture: one thread between the candidate and the Gulf company's employer (test DB only).
+        $gulf = \App\Models\Company::where('normalized_name', 'gulf fixture tech')->first();
+        if ($gulf && ! \App\Models\Conversation::where('candidate_id', $u->id)->exists()) {
+            $employerUser = User::where('email', 'e2e-admin@example.test')->first();
+            $gulf->forceFill(['owner_user_id' => $employerUser->id])->save();
+            $conv = \App\Services\Messaging\Messaging::start($u, $employerUser, $gulf->id);
+            \App\Services\Messaging\Messaging::send($conv, $u, 'I applied for the backend role and would like to know the next step.');
+            \App\Services\Messaging\Messaging::send($conv, $employerUser, 'Thanks - the hiring team reviews applications on Sundays.');
+        }
+
         // Phase D2 fixtures: a discovered company with no jobs (independent company discovery) and a pending enrichment review.
         \App\Models\Company::create([
             'name' => 'Fixture Discovered Holding', 'normalized_name' => \App\Services\Sources\Normalizer::company('Fixture Discovered Holding'),

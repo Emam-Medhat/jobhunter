@@ -29,10 +29,11 @@ try {
     const head = await page.textContent('.cp-identity');
     assert.ok(head.includes('Payments infrastructure for the Gulf'), 'tagline missing: ' + head);
     assert.ok(head.includes('software industry'), 'industry missing');
-    for (const tab of ['home', 'about', 'jobs', 'people']) {
+    for (const tab of ['home', 'about', 'posts', 'jobs', 'people']) {
       assert.equal(await page.locator(`[data-testid=tab-${tab}]`).count(), 1, 'missing tab ' + tab);
     }
     assert.equal(await page.locator('[data-testid=verified-badge]').count(), 0, 'unverified company must not show a badge');
+    assert.equal(await page.locator('[data-testid=message-employer]').count(), 1, 'message the employer button missing for a signed-in candidate');
   });
 
   await step('company tabs switch and show real sections', async () => {
@@ -160,6 +161,18 @@ try {
     assert.ok((await p2.content()).includes('6-digit code'), 'code page copy missing');
     await p2.screenshot({ path: shots + '/b1-otp-light.png', fullPage: false });
     await ctx.close();
+  });
+
+  await step('messages: the thread renders and a reply is sent', async () => {
+    await page.goto(base + '/messages');
+    await page.waitForSelector('[data-testid=inbox]');
+    const thread = await page.textContent('[data-testid=thread]');
+    assert.ok(thread.includes('I applied for the backend role'), 'first message missing');
+    assert.ok(thread.includes('reviews applications on Sundays'), 'reply missing');
+    await page.fill('[data-testid=msg-input]', 'Thank you, I will wait for Sunday.');
+    await page.click('[data-testid=msg-send]');
+    await page.waitForFunction(() => document.body.innerText.includes('Thank you, I will wait for Sunday.'));
+    await page.screenshot({ path: shots + '/b1-messages.png', fullPage: false });
   });
 
   await step('no uncaught page errors', async () => {
