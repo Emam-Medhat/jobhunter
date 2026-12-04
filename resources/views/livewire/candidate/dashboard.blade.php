@@ -33,6 +33,22 @@
             <small>{{ __('not opened yet') }}</small>
         </a>
     </section>
+    @if($interviews->isNotEmpty())
+        <section class="card" data-testid="dash-interviews">
+            <h2>{{ __('Upcoming interviews') }}</h2>
+            <ul>
+                @foreach($interviews as $iv)
+                    <li data-testid="dash-interview-{{ $iv->id }}">
+                        <strong>{{ $iv->application?->title ?? __('Interview') }}</strong>@if($iv->application?->company_name) &middot; {{ $iv->application->company_name }}@endif
+                        &middot; {{ \App\Support\Dates::format($iv->scheduled_at) }}
+                        &middot; {{ \App\Models\ApplicationInterview::KINDS[$iv->kind] ?? $iv->kind }}
+                    </li>
+                @endforeach
+            </ul>
+            <a class="btn secondary" href="{{ route('applications') }}">{{ __('Open pipeline') }}</a>
+        </section>
+    @endif
+
 
     <section class="cards">
         <div class="card" data-testid="dash-profile"><span class="muted">{{ __('Profile completion') }}</span><strong class="big">{{ $completion }}%</strong>
@@ -55,7 +71,7 @@
         @forelse($applications as $app)
             <div class="dash-app">
                 <div>
-                    <a href="{{ route('jobs.show', $app->job_id) }}">{{ $app->title ?: $app->job?->title }}</a>
+                    @if($app->job_id)<a href="{{ route('jobs.show', $app->job_id) }}">{{ $app->title ?: $app->job?->title }}</a>@else{{ $app->title }}@endif
                     <small class="muted">{{ $app->company_name ?: $app->job?->company_name }}</small>
                 </div>
                 <span class="chip">{{ \App\Models\Application::STAGES[$app->stage] ?? $app->stage }}</span>

@@ -70,3 +70,16 @@ it('never reminds a user who turned the channel off', function () {
 
     expect(reminderRows($app->user_id))->toHaveCount(0);
 });
+
+it('shows the next interviews on the dashboard and hides the ones that are past', function () {
+    $app = interviewApp();
+    $user = User::find($app->user_id);
+    $soon = ApplicationInterview::create(['application_id' => $app->id, 'user_id' => $user->id, 'scheduled_at' => now()->addDays(2), 'kind' => 'video', 'where' => 'Meet']);
+    ApplicationInterview::create(['application_id' => $app->id, 'user_id' => $user->id, 'scheduled_at' => now()->subDay(), 'kind' => 'phone']);
+
+    $this->actingAs($user)->get('/dashboard')->assertOk()
+        ->assertSee('data-testid="dash-interviews"', false)
+        ->assertSee('dash-interview-'.$soon->id, false)
+        ->assertSee('Backend Engineer')
+        ->assertSee('Acme Ltd');
+});

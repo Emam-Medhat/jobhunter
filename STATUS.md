@@ -840,3 +840,9 @@ Honest limits:
 - The date range only affects the signup table; the other cards keep their fixed 7 and 30 day windows.
 - Per-source counts read the source records, so a job imported without a source record is not counted there.
 
+## Phase P1c: upcoming interviews on the dashboard (Dec 4, 2026)
+
+- The candidate dashboard now shows the next three interviews the user recorded (title, company, date and type) with a link into the pipeline, and stays quiet when there are none.
+- Fixed a crash found while testing this: the dashboard's recent-applications list built a job link even when the application had no job attached, which threw for manually added applications. It now links only when there is a job.
+- Tests: InterviewReminderTest 4 passed (18 assertions); full Pest 506 passed (2395 assertions). A browser check (`e2e/interview-card.e2e.mjs`) logs in as the seeded candidate and confirms the card renders with the interview it was given.
+

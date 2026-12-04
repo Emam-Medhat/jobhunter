@@ -3,6 +3,7 @@
 namespace App\Livewire\Candidate;
 
 use App\Models\Application;
+use App\Models\ApplicationInterview;
 use App\Models\Cv;
 use App\Models\CvAnalysis;
 use App\Models\JobMatch;
@@ -27,6 +28,11 @@ class Dashboard extends Component
         $missing = JobMatch::where('user_id', $uid)->where('score', '>=', 40)->orderByDesc('score')->limit(50)->pluck('missing_skills')
             ->flatten()->countBy()->sortDesc()->take(8);
 
+        $interviews = ApplicationInterview::where('user_id', $uid)
+            ->where('scheduled_at', '>=', now())
+            ->where(fn ($q) => $q->whereNull('outcome')->orWhere('outcome', 'pending'))
+            ->with('application')->orderBy('scheduled_at')->limit(3)->get();
+
         $applications = Application::where('user_id', $uid)->whereNull('archived_at')->orderByDesc('updated_at')->limit(4)->get();
         $counts = [
             'applications' => Application::where('user_id', $uid)->whereNull('archived_at')->count(),
@@ -37,7 +43,7 @@ class Dashboard extends Component
         ];
 
         return view('livewire.candidate.dashboard', [
-            'applications' => $applications, 'counts' => $counts,
+            'applications' => $applications, 'counts' => $counts, 'interviews' => $interviews,
             'profile' => $profile, 'completion' => $profile?->calculateCompletion() ?? 0,
             'cvs' => $cvs, 'default' => $default, 'history' => $history, 'latest' => $latest, 'matches' => $matches, 'missing' => $missing,
             'versions' => $cvs->count(),
