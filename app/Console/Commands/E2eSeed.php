@@ -72,6 +72,15 @@ class E2eSeed extends Command
             'wikidata_qid' => 'Q100', 'wikidata_enriched_at' => now(), 'lei' => '529900T8BM49AURSDO55', 'gleif_enriched_at' => now(),
         ])->save();
 
+        // Phase C2 fixture: one published company post, so the Posts tab shows a real row (test DB only).
+        $gulfCompany = \App\Models\Company::where('normalized_name', 'gulf fixture tech')->first();
+        if ($gulfCompany && ! \App\Models\Post::companyPosts()->where('company_id', $gulfCompany->id)->exists()) {
+            \App\Models\Post::create([
+                'user_id' => $u->id, 'company_id' => $gulfCompany->id, 'visibility' => \App\Models\Post::PUBLIC,
+                'body' => 'We are opening a second engineering hub in Cairo this spring.',
+            ]);
+        }
+
         // Phase D2 fixtures: a discovered company with no jobs (independent company discovery) and a pending enrichment review.
         \App\Models\Company::create([
             'name' => 'Fixture Discovered Holding', 'normalized_name' => \App\Services\Sources\Normalizer::company('Fixture Discovered Holding'),

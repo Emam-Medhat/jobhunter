@@ -27,6 +27,8 @@ class CompanyProfile extends Component
     public $logo = null;
     public $cover = null;
     public bool $saved = false;
+    public string $post_body = '';
+    public ?string $postMessage = null;
 
     private function company()
     {
@@ -114,6 +116,31 @@ class CompanyProfile extends Component
         $this->saved = true;
     }
 
+    /** Phase C2: publish a post as the company. Public, and shown on the company page's Posts tab. */
+    public function publishPost(): void
+    {
+        $company = $this->company();
+        $this->validate(['post_body' => ['required', 'string', 'max:3000']]);
+
+        \App\Models\Post::create([
+            'user_id' => Auth::id(),
+            'company_id' => $company->id,
+            'body' => trim($this->post_body),
+            'visibility' => \App\Models\Post::PUBLIC,
+        ]);
+
+        $this->reset('post_body');
+        $this->postMessage = __('Published. It is on your company page now.');
+    }
+
+    public function deletePost(int $postId): void
+    {
+        $company = $this->company();
+        $post = \App\Models\Post::companyPosts()->where('company_id', $company->id)->findOrFail($postId);
+        $post->delete();
+        $this->postMessage = __('Post deleted.');
+    }
+
     public function render()
     {
         $company = EmployerAccess::companyFor(Auth::user());
@@ -122,6 +149,9 @@ class CompanyProfile extends Component
             'company' => $company,
             'logoUrl' => $company?->logo_path ? Storage::disk('public')->url($company->logo_path) : null,
             'coverUrl' => $company?->cover_path ? Storage::disk('public')->url($company->cover_path) : null,
+            'companyPosts' => $company
+                ? \App\Models\Post::companyPosts()->where('company_id', $company->id)->latest()->limit(10)->get()
+                : collect(),
         ]);
     }
 }

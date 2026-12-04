@@ -104,6 +104,7 @@ class Feed extends Component
         // Same rule as Post::visibleTo(): your own posts, your connections' posts, and public posts.
         return view('livewire.social.feed', [
             'posts' => Post::with(['user.candidateProfile', 'comments.user.candidateProfile', 'reactions'])
+                ->whereNull('company_id')   // company posts live on the company page
                 ->where(function ($q) use ($me, $connectionIds) {
                     $q->where('user_id', $me)
                         ->orWhereIn('user_id', $connectionIds)

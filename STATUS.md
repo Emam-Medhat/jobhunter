@@ -685,3 +685,14 @@ Honest limits of this phase:
 - The Notifications page renders both kinds with the actor, the action and a link, and only shows the signed-in user's own rows. The notification settings page gains a "Likes, comments and connection requests" switch that saves with the rest of the preferences.
 - Nothing is emailed: the email channel is deliberately not used for social activity, so no claim is made about delivery that SMTP cannot support yet.
 - Tests: SocialNotificationsTest 7 passed (25 assertions) - like notifies once, unlike does not, comment notifies with an excerpt, own-post activity is silent, request notifies the addressee, accept notifies the requester, preference off sends nothing, preference saves, page renders for the right user only. Full Pest 428 passed (2116 assertions).
+
+## Phase C2: company posts (Dec 4, 2026)
+
+- Migration `2026_12_04_150000_phaseC2_company_posts` (additive only): posts +company_id (nullable, null on company delete) and an index on (company_id, created_at).
+- The employer company page gains a Posts card: write a post as the company (required, 3000 characters max), see the company's last 10 posts, delete one. Only the company's owner or members can publish; anyone else gets a 403, and another company's post id is not reachable from this employer area.
+- The company page now has a Posts tab, with the real post count on the tab, each post's body, date, who published it, and its like and comment counts. Before the first post the tab says so instead of showing placeholder cards.
+- Company posts are public and deliberately kept out of the personal feed, so the feed stays a people feed and the company page stays the company's own channel.
+- Tests: CompanyPostsTest 8 passed (24 assertions) - publish and render, honest empty state, feed exclusion, 403 for a non-manager, required body and the length cap, owner delete, cross-company refusal, per-company counts. Full Pest 436 passed (2140 assertions).
+- Browser E2E: batch1 step 2 now opens the Posts tab and asserts the real post, screenshot /downloads/b1-company-posts.png; all 9 steps green.
+
+Honest limits: a company post cannot carry an image or a job link yet, there is no scheduling, no per-post analytics beyond the like and comment counts, and comments on company posts are not enabled (the comment UI lives in the feed).

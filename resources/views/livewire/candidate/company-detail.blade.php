@@ -39,11 +39,11 @@
         @if($message)<p role="status" class="notice" data-testid="company-message">{{ $message }}</p>@endif
 
         <nav class="cp-tabs" role="tablist" aria-label="{{ __('Company sections') }}">
-            @foreach(['home' => __('Home'), 'about' => __('About'), 'jobs' => __('Jobs'), 'people' => __('People')] as $key => $label)
+            @foreach(['home' => __('Home'), 'about' => __('About'), 'posts' => __('Posts'), 'jobs' => __('Jobs'), 'people' => __('People')] as $key => $label)
                 <button type="button" role="tab" wire:click="setTab('{{ $key }}')"
                         @class(['active' => $tab === $key]) aria-selected="{{ $tab === $key ? 'true' : 'false' }}"
                         data-testid="tab-{{ $key }}">
-                    {{ $label }}@if($key === 'jobs' && $openJobsCount) <span class="cp-count">{{ $openJobsCount }}</span>@endif @if($key === 'people' && $peopleCount) <span class="cp-count">{{ $peopleCount }}</span>@endif
+                    {{ $label }}@if($key === 'jobs' && $openJobsCount) <span class="cp-count">{{ $openJobsCount }}</span>@endif @if($key === 'people' && $peopleCount) <span class="cp-count">{{ $peopleCount }}</span>@endif @if($key === 'posts' && $postCount) <span class="cp-count">{{ $postCount }}</span>@endif
                 </button>
             @endforeach
         </nav>
@@ -126,6 +126,22 @@
                                 <button type="button" class="btn secondary" wire:click="importRegistry('fi_prh')" data-testid="import-fi">{{ __('Finland (YTJ)') }}</button>
                             </p>
                         @endif
+                    </section>
+                @elseif($tab === 'posts')
+                    <section data-testid="panel-posts">
+                        <h2>{{ __('Posts from :name', ['name' => $company->name]) }}</h2>
+                        @forelse($posts as $post)
+                            <article class="cp-post" wire:key="company-post-{{ $post->id }}" data-testid="company-post">
+                                <p class="cp-text">{!! nl2br(e($post->body)) !!}</p>
+                                <p class="muted">{{ $post->created_at->toDayDateTimeString() }}
+                                    @if($post->user)<span> &middot; {{ __('published by') }} {{ $post->user->displayName() }}</span>@endif
+                                    &middot; {{ trans_choice(':count like|:count likes', (int) $post->reactions_count, ['count' => (int) $post->reactions_count]) }}
+                                    &middot; {{ trans_choice(':count comment|:count comments', (int) $post->comments_count, ['count' => (int) $post->comments_count]) }}
+                                </p>
+                            </article>
+                        @empty
+                            <p class="muted" data-testid="company-posts-empty">{{ __('This company has not posted anything yet. Posts appear here when the company owner publishes one from the employer area.') }}</p>
+                        @endforelse
                     </section>
                 @elseif($tab === 'jobs')
                     <section data-testid="panel-jobs">

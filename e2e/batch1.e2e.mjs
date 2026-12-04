@@ -44,6 +44,10 @@ try {
     await page.click('[data-testid=tab-jobs]');
     await page.waitForSelector('[data-testid=panel-jobs]');
     assert.ok((await page.textContent('[data-testid=panel-jobs]')).includes('Fixture Senior Laravel Engineer'));
+    await page.click('[data-testid=tab-posts]');
+    await page.waitForSelector('[data-testid=panel-posts]');
+    assert.ok((await page.textContent('[data-testid=panel-posts]')).includes('second engineering hub in Cairo'), 'company post missing');
+    await page.screenshot({ path: shots + '/b1-company-posts.png', fullPage: false });
     await page.click('[data-testid=tab-people]');
     await page.waitForSelector('[data-testid=panel-people]');
     await page.screenshot({ path: shots + '/b1-company-light.png', fullPage: false });

@@ -39,4 +39,24 @@
         <label>{{ __('Specialties (comma separated)') }} <input type="text" wire:model="specialties_text" placeholder="{{ __('Payments, Logistics, Cloud') }}" data-testid="specialties-input"></label>
         <button class="btn" type="submit">{{ __('Save company profile') }}</button>
     </form>
+    <section class="card" data-testid="employer-posts" style="margin-top:16px">
+        <h2>{{ __('Posts') }}</h2>
+        @if($postMessage)<p role="status" class="notice" data-testid="employer-post-message">{{ $postMessage }}</p>@endif
+        <label>{{ __('Write a post as this company') }}
+            <textarea wire:model="post_body" rows="4" maxlength="3000" data-testid="employer-post-input" aria-label="{{ __('Post body') }}"></textarea>
+        </label>
+        @error('post_body')<p class="err">{{ $message }}</p>@enderror
+        <p><button type="button" class="btn" wire:click="publishPost" data-testid="employer-post-submit">{{ __('Publish') }}</button></p>
+        <div data-testid="employer-post-list">
+            @forelse($companyPosts as $p)
+                <article wire:key="employer-post-{{ $p->id }}" style="border-top:1px solid var(--line,#e5e7eb);padding:8px 0">
+                    <p>{!! nl2br(e($p->body)) !!}</p>
+                    <p class="muted">{{ $p->created_at->toDayDateTimeString() }}</p>
+                    <button type="button" class="link" wire:click="deletePost({{ $p->id }})" data-testid="employer-post-delete-{{ $p->id }}">{{ __('Delete') }}</button>
+                </article>
+            @empty
+                <p class="muted">{{ __('No posts from this company yet.') }}</p>
+            @endforelse
+        </div>
+    </section>
 </div>

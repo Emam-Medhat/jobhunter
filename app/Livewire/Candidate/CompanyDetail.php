@@ -34,7 +34,7 @@ class CompanyDetail extends Component
     public ?string $message = null;
     public string $registryId = '';
 
-    private const TABS = ['home', 'about', 'jobs', 'people'];
+    private const TABS = ['home', 'about', 'posts', 'jobs', 'people'];
 
     public function mount(Company $company): void
     {
@@ -176,6 +176,10 @@ class CompanyDetail extends Component
             'jobs' => in_array($this->tab, ['home', 'jobs'], true)
                 ? $this->company->jobs()->where('status', 'active')->orderByDesc('published_at')->limit($this->tab === 'home' ? 3 : 50)->get()
                 : collect(),
+            'posts' => $this->tab === 'posts'
+                ? \App\Models\Post::companyPosts()->where('company_id', $this->company->id)->with('user.candidateProfile')->latest()->limit(30)->get()
+                : collect(),
+            'postCount' => \App\Models\Post::companyPosts()->where('company_id', $this->company->id)->count(),
             'isAdmin' => Auth::user()?->hasRole('super_admin') ?? false,
             'isOwner' => Auth::check() && (int) $this->company->owner_user_id === (int) Auth::id(),
             'logoUrl' => $this->company->logo_path ? Storage::disk('public')->url($this->company->logo_path) : null,

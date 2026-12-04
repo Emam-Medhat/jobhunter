@@ -11,9 +11,14 @@ class Post extends Model
     public const PUBLIC = 'public';
     public const CONNECTIONS = 'connections';
 
-    protected $fillable = ['user_id', 'body', 'visibility'];
+    protected $fillable = ['user_id', 'company_id', 'body', 'visibility'];
 
     public function user(): BelongsTo { return $this->belongsTo(User::class); }
+
+    public function company(): BelongsTo { return $this->belongsTo(Company::class); }
+
+    /** Company posts are public by definition and are read on the company page, not in the personal feed. */
+    public function scopeCompanyPosts($q) { return $q->whereNotNull('company_id'); }
     public function comments(): HasMany { return $this->hasMany(PostComment::class)->orderBy('created_at'); }
     public function reactions(): HasMany { return $this->hasMany(PostReaction::class); }
 
