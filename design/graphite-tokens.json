@@ -1,0 +1,393 @@
+{
+  "meta": {
+    "name": "Graphite v2",
+    "theme": "dark",
+    "grid": "8pt",
+    "note": "Names are semantic. Only dark theme exists; a light theme is not designed. Gradient (color.brand.gradient) is for rings, logo mark and avatars only, never buttons or cards."
+  },
+  "color": {
+    "surface": {
+      "page": "#0c0d11",
+      "sidebar": "#0a0b0e",
+      "card": "#13151b",
+      "card-hover": "#1a1d25",
+      "raised": "#222631",
+      "hover-overlay": "rgba(255,255,255,0.04)",
+      "skeleton-base": "#1a1d25",
+      "skeleton-shine": "#222631",
+      "topbar": "rgba(12,13,17,0.85)",
+      "tabbar": "rgba(10,11,14,0.92)",
+      "card-edge": "none"
+    },
+    "border": {
+      "subtle": "rgba(255,255,255,0.07)",
+      "strong": "rgba(255,255,255,0.14)",
+      "focus-ring": "rgba(123,123,255,0.28)"
+    },
+    "text": {
+      "primary": "#eceef4",
+      "secondary": "#a3a9b8",
+      "muted": "#8b91a3",
+      "on-accent": "#ffffff"
+    },
+    "accent-primary": {
+      "default": "#5b5bf0",
+      "hover": "#7b7bff",
+      "text": "#9a9aff",
+      "soft": "rgba(123,123,255,0.16)",
+      "glow": "rgba(91,91,240,0.4)"
+    },
+    "accent-secondary": {
+      "default": "#2fd4e8",
+      "soft": "rgba(47,212,232,0.14)"
+    },
+    "success": {
+      "default": "#37d69b",
+      "soft": "rgba(55,214,155,0.14)"
+    },
+    "warning": {
+      "default": "#f7b84a",
+      "soft": "rgba(247,184,74,0.14)"
+    },
+    "danger": {
+      "default": "#ff6f7d",
+      "soft": "rgba(255,111,125,0.14)"
+    },
+    "brand": {
+      "gradient": "linear-gradient(135deg,#7b7bff 0%,#2fd4e8 100%)"
+    },
+    "match": {
+      "strong": "url(#g-brand) (gradient stroke, score >= 90)",
+      "good": "#7b7bff (score 80-89)",
+      "fair": "#f7b84a (score < 80)",
+      "track": "#222631",
+      "fair-stroke": "#f7b84a",
+      "ring-from": "#7b7bff",
+      "ring-to": "#2fd4e8"
+    },
+    "company-mark": {
+      "rule": "background: hsl(H 70% 46%), H per company; letter colour = whichever of #ffffff or #0c0d11 has the higher contrast on that background (worst case 4.44:1, large text needs 3:1); inset 1px rgba(255,255,255,0.16). Same in both themes."
+    }
+  },
+  "spacing": {
+    "1": "4px",
+    "2": "8px",
+    "3": "16px",
+    "4": "24px",
+    "5": "32px",
+    "6": "48px",
+    "note": "component paddings: card 16px, panel 24px, page 32px; gap between cards 8px; nav item height 40px; control height 40px (sm 32px, chip 32px)"
+  },
+  "radius": {
+    "sm": "8px",
+    "md": "12px",
+    "lg": "16px",
+    "pill": "999px",
+    "tag": "6px"
+  },
+  "elevation": {
+    "none": "none",
+    "card-resting": "0 1px 2px rgba(0,0,0,0.35)",
+    "card-hover": "0 8px 24px rgba(0,0,0,0.35), 0 0 0 1px rgba(123,123,255,0.28)",
+    "button-hover": "0 4px 16px rgba(91,91,240,0.4)",
+    "note": "cards have no border at rest; separation is by surface tone",
+    "card-hover-light": "0 8px 24px rgba(20,22,40,0.12), 0 0 0 1px rgba(74,74,224,0.30)"
+  },
+  "typography": {
+    "family": {
+      "sans": "'Inter Variable','Inter','IBM Plex Sans Arabic','Noto Sans','Noto Sans Arabic',system-ui,sans-serif",
+      "note": "DECIDED: Latin = Inter (variable), Arabic = IBM Plex Sans Arabic (static 400/500/600/700). Inter has no Arabic glyphs so the stack falls through to Plex for Arabic text. Load with @fontsource-variable/inter and @fontsource/ibm-plex-sans-arabic (weights 400,500,600,700). Rejected: Cairo (wide, line box 1.87 of font-size, needs most vertical room), Tajawal (no 600 weight, small at 13px)."
+    },
+    "numeric": "font-variant-numeric: tabular-nums on everything",
+    "scale": {
+      "display": {
+        "size": "32px",
+        "line": "40px",
+        "weight": 650,
+        "tracking": "-0.02em"
+      },
+      "h1": {
+        "size": "24px",
+        "line": "32px",
+        "weight": 650,
+        "tracking": "-0.015em"
+      },
+      "h2": {
+        "size": "20px",
+        "line": "28px",
+        "weight": 600,
+        "tracking": "-0.01em"
+      },
+      "h3": {
+        "size": "16px",
+        "line": "24px",
+        "weight": 600,
+        "tracking": "0"
+      },
+      "body": {
+        "size": "14px",
+        "line": "22px",
+        "weight": 400,
+        "tracking": "0"
+      },
+      "small": {
+        "size": "13px",
+        "line": "20px",
+        "weight": 400,
+        "tracking": "0"
+      },
+      "caption": {
+        "size": "12px",
+        "line": "16px",
+        "weight": 500,
+        "tracking": "0.02em"
+      }
+    },
+    "rtl": "set tracking to 0 in RTL; body line-height 26px in Arabic",
+    "scale-arabic": {
+      "note": "Apply under [dir=rtl] / lang=ar. Plex Arabic reads smaller than Inter at the same px and Arabic marks need taller line boxes. Weights: Plex static, so 650 -> 700.",
+      "display": {
+        "size": "32px",
+        "line": "40px",
+        "weight": 700
+      },
+      "h1": {
+        "size": "24px",
+        "line": "32px",
+        "weight": 700
+      },
+      "h2": {
+        "size": "20px",
+        "line": "32px",
+        "weight": 600
+      },
+      "h3": {
+        "size": "16px",
+        "line": "28px",
+        "weight": 600
+      },
+      "body": {
+        "size": "15px",
+        "line": "26px",
+        "weight": 400
+      },
+      "small": {
+        "size": "14px",
+        "line": "22px",
+        "weight": 400
+      },
+      "caption": {
+        "size": "13px",
+        "line": "18px",
+        "weight": 500,
+        "tracking": "0"
+      },
+      "meta-row": "14px",
+      "chip": "14px",
+      "tag": "13px",
+      "salary": {
+        "size": "16px",
+        "weight": 700
+      },
+      "nav-item": "15px",
+      "stat-number": {
+        "size": "32px",
+        "weight": 700
+      }
+    },
+    "weights-note": "English keeps 650 for display/h1/salary (Inter variable). Arabic uses 700 for the same roles."
+  },
+  "icon": {
+    "library": "Lucide (lucide-static 24x24 viewBox)",
+    "stroke-width": "1.75 (viewBox units, same everywhere)",
+    "size": {
+      "inline": "16px (meta, chips, buttons, tags 12px)",
+      "nav": "24px",
+      "feature": "24px",
+      "empty-state": "48px (stroke 1.25)"
+    },
+    "linecap": "round",
+    "linejoin": "round",
+    "rtl": "mirror directional icons only (arrow-up-right, arrow-left, arrow-right, chevron-right): transform: scaleX(-1)",
+    "map": {
+      "nav": [
+        "layout-dashboard",
+        "sparkles",
+        "bookmark",
+        "send",
+        "message-square",
+        "user"
+      ],
+      "chips": [
+        "layers",
+        "laptop",
+        "map-pin",
+        "briefcase",
+        "banknote"
+      ],
+      "sort": "arrow-down-up",
+      "meta": {
+        "company": "building-2",
+        "location": "map-pin",
+        "work-mode": "laptop | building | building-2",
+        "posted": "clock"
+      },
+      "match-tag": "zap",
+      "apply": "arrow-up-right",
+      "applied": "check",
+      "save": "bookmark",
+      "stats": [
+        "sparkles",
+        "send",
+        "calendar-check",
+        "eye"
+      ],
+      "empty-filter": "search-x",
+      "empty-saved": "bookmark"
+    }
+  },
+  "component": {
+    "job-card": {
+      "padding": "16px",
+      "radius": "16px",
+      "gap": "16px",
+      "mark": "48px, radius 12px",
+      "ring": "48px, stroke 4",
+      "bg": "surface.card",
+      "bg-hover": "surface.card-hover"
+    },
+    "ring": {
+      "sm": "32px",
+      "md": "48px",
+      "xl": "96px (stroke 5)"
+    },
+    "button": {
+      "height": "40px",
+      "sm": "32px",
+      "radius": "8px",
+      "bg": "accent-primary.default",
+      "press-scale": 0.96
+    },
+    "chip": {
+      "height": "32px",
+      "radius": "pill",
+      "padding-x": "16px"
+    },
+    "tag": {
+      "height": "24px",
+      "radius": "6px",
+      "padding-x": "8px"
+    },
+    "sidebar": {
+      "width": "248px",
+      "active-bar": "3px accent-primary.default on the start edge"
+    },
+    "topbar": {
+      "height": "64px"
+    },
+    "mobile": {
+      "width": "390px",
+      "tabbar-height": "80px"
+    }
+  },
+  "motion": {
+    "easing": {
+      "out": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      "in-out": "cubic-bezier(0.65, 0, 0.35, 1)",
+      "spring": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      "linear": "linear"
+    },
+    "duration": {
+      "press-down": "90ms",
+      "press-up": "160ms",
+      "hover": "160ms",
+      "chip-select": "200ms",
+      "chip-enter": "240ms",
+      "card-enter": "360ms",
+      "ring-draw": "700ms",
+      "ring-number": "240ms",
+      "filter-collapse": "240ms",
+      "skeleton-fade-out": "160ms",
+      "skeleton-shimmer": "1400ms (linear, infinite)",
+      "check-draw": "240ms",
+      "applied-label": "200ms"
+    },
+    "distance": {
+      "card-enter-y": "12px",
+      "chip-enter-y": "8px",
+      "card-hover-lift": "-2px",
+      "applied-label-y": "4px"
+    },
+    "stagger": {
+      "card": "60ms",
+      "chip": "30ms",
+      "filter-collapse": "40ms",
+      "list-base-delay": "700ms (after skeleton)"
+    },
+    "scale": {
+      "press": 0.96,
+      "ring-pulse-peak": 1.12,
+      "ring-number-from": 0.8
+    },
+    "reduced-motion": "under prefers-reduced-motion: reduce set all durations to 1ms and drop translate/scale; keep ring fill instant"
+  },
+  "color-light": {
+    "surface": {
+      "page": "#f4f5f9",
+      "sidebar": "#ffffff",
+      "card": "#ffffff",
+      "card-hover": "#f0f1f7",
+      "raised": "#e6e8f0",
+      "hover-overlay": "rgba(20,22,40,0.05)",
+      "skeleton-base": "#f0f1f7",
+      "skeleton-shine": "#e6e8f0",
+      "topbar": "rgba(244,245,249,0.85)",
+      "tabbar": "rgba(255,255,255,0.92)",
+      "card-edge": "0 1px 2px rgba(20,22,40,0.06), 0 0 0 1px rgba(20,22,40,0.05)"
+    },
+    "border": {
+      "subtle": "rgba(20,22,40,0.08)",
+      "strong": "rgba(20,22,40,0.16)",
+      "focus-ring": "rgba(74,74,224,0.30)"
+    },
+    "text": {
+      "primary": "#14161d",
+      "secondary": "#4a5061",
+      "muted": "#646a7c",
+      "on-accent": "#ffffff"
+    },
+    "accent-primary": {
+      "default": "#4a4ae0",
+      "hover": "#3d3dcc",
+      "text": "#3b3bc2",
+      "soft": "rgba(74,74,224,0.10)",
+      "glow": "rgba(74,74,224,0.30)"
+    },
+    "accent-secondary": {
+      "default": "#086b7e",
+      "soft": "rgba(8,107,126,0.10)"
+    },
+    "success": {
+      "default": "#09704c",
+      "soft": "rgba(9,112,76,0.10)"
+    },
+    "warning": {
+      "default": "#8f5400",
+      "soft": "rgba(143,84,0,0.12)"
+    },
+    "danger": {
+      "default": "#c0243a",
+      "soft": "rgba(192,36,58,0.10)"
+    },
+    "brand": {
+      "gradient": "linear-gradient(135deg,#7b7bff 0%,#2fd4e8 100%)"
+    },
+    "match": {
+      "fair-stroke": "#c27a00",
+      "ring-from": "#4a4ae0",
+      "ring-to": "#0a8fa8",
+      "track": "#e6e8f0"
+    },
+    "_note": "Light overrides, same key names as `color`. Apply with html[data-theme=\"light\"]. All text/surface pairs checked: contrast-report.md. In light, success/warning/danger/secondary `default` are text-safe dark shades; use match.fair-stroke for the amber ring."
+  }
+}

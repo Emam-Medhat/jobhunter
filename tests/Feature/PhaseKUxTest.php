@@ -45,12 +45,14 @@ it('renders the chosen theme attribute on the document', function () {
     expect($this->actingAs($light)->get('/dashboard')->getContent())->toContain('data-theme="light"');
 });
 
-it('ships a dark palette and system-follow rules in the stylesheet', function () {
+it('ships a dark default, an explicit and a system-follow light theme, and RTL rules', function () {
     $css = file_get_contents(public_path('css/app.css'));
-    expect($css)->toContain('[data-theme="dark"]')
-        ->toContain('prefers-color-scheme: dark')
-        ->toContain('[dir=rtl]')
-        ->toContain('--control-bg');   // buttons/tabs/pagination follow the theme, never hardcoded white
+    $tokens = file_get_contents(public_path('css/graphite-tokens.css'));
+    $light = file_get_contents(public_path('css/graphite-system-theme.css'));
+    expect($tokens)->toContain(':root {')->toContain('--color-surface-page')->toContain('html[data-theme="light"]')
+        ->and($light)->toContain('prefers-color-scheme: light')->toContain('html[data-theme="system"]')
+        ->and($css)->toContain('[dir=rtl]')->toContain('--control-bg')   // buttons/tabs/pagination follow the theme, never hardcoded white
+        ->not->toContain('data-theme');                                   // one set of tokens drives both themes; no per-theme copies in app.css
 });
 
 it('has accessibility basics: skip link, aria-current, focus-visible, reduced-motion', function () {

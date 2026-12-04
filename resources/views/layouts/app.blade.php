@@ -10,7 +10,7 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="{{ $title ?? config('app.name') }}">
     <meta property="og:url" content="{{ url()->current() }}">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    @include('partials.styles')
     @livewireStyles
 </head>
 <body>

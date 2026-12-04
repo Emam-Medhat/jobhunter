@@ -8,7 +8,7 @@
     {{-- Public but not for search engines: the profile owner opted into sharing a link, not into being indexed. --}}
     <meta name="robots" content="noindex, nofollow">
     <meta name="description" content="{{ $description ?? config('app.name') }}">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    @include('partials.styles')
 </head>
 <body class="pp-body">
     <header class="pp-nav">

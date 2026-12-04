@@ -11,7 +11,7 @@
     <meta property="og:title" content="{{ config('app.name') }}">
     <meta property="og:description" content="{{ __('Search real job postings collected from company career sites and job boards. Every posting links back to the original application page.') }}">
     <meta property="og:url" content="{{ url('/') }}">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    @include('partials.styles')
 </head>
 <body class="landing-body">
 <div class="landing">

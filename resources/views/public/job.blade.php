@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $job->title }} - {{ $job->company_name }}</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    @include('partials.styles')
     @if($jsonLd)<script type="application/ld+json">{!! $jsonLd !!}</script>@endif
 </head>
 <body class="guest">

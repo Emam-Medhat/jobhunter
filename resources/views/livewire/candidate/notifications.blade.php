@@ -3,7 +3,7 @@
     <p><button type="button" wire:click="markAllRead" data-testid="mark-all-read">{{ __('Mark all read') }}</button></p>
     <div data-testid="notification-list">
         @forelse($rows as $n)
-            <article class="card" style="margin-bottom:10px;{{ $n->read_at ? '' : 'border-left:3px solid var(--primary, #6c5ce7)' }}">
+            <article class="card" style="margin-bottom:10px;{{ $n->read_at ? '' : 'border-left:3px solid var(--accent)' }}">
                 @if(($n->data['kind'] ?? '') === 'matches_digest')
                     <strong>{{ __('New recommended jobs (') }}{{ $n->data['count'] ?? 0 }})</strong>
                     <ul style="margin:6px 0 0">@foreach($n->data['matches'] ?? [] as $m)<li>{{ $m['title'] }} {{ __('at') }} {{ $m['company'] }} {{ __('(match') }} {{ $m['score'] }}%)</li>@endforeach</ul>
