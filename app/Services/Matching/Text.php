@@ -18,6 +18,11 @@ class Text
                     foreach ($list as $a) { self::$alias[$a] = [$canon, $type]; }
                 }
             }
+            // German/French labels documented by ESCO (config/skills.php 'intl'); they inherit the type of their canonical skill. Apostrophes split tokens, so they split here too.
+            foreach (config('skills.intl', []) as $canon => $list) {
+                $type = self::$alias[$canon][1] ?? null;
+                foreach ($list as $a) { if ($type) { self::$alias[mb_strtolower(str_replace(["'", '’'], ' ', $a))] = [$canon, $type]; } }
+            }
         }
 
         return self::$alias;
@@ -32,11 +37,11 @@ class Text
     public static function skills(string $text): array
     {
         $alias = self::aliases();
-        preg_match_all('/[a-z0-9][a-z0-9+#.\-]*/', str_replace('ci/cd', 'cicd', mb_substr(self::clean($text), 0, 8000)), $m);
+        preg_match_all('/[\p{Latin}\p{N}][\p{Latin}\p{N}+#.\-]*/u', preg_replace('/[\p{Z}\p{C}]+/u', ' ', str_replace(['ci/cd', "'", '’'], ['cicd', ' ', ' '], mb_substr(self::clean($text), 0, 8000))), $m);
         $w = array_map(fn ($x) => rtrim($x, '.-'), $m[0]);
         $found = [];
         for ($i = 0, $n = count($w); $i < $n; $i++) {
-            foreach ([1, 2, 3] as $len) {
+            foreach ([1, 2, 3, 4, 5] as $len) {
                 if ($i + $len > $n) { break; }
                 $g = implode(' ', array_slice($w, $i, $len));
                 if (isset($alias[$g]) && ! in_array($g, ['c', 'r'], true)) { [$c, $t] = $alias[$g]; $found[$c] = $t; }

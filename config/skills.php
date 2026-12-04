@@ -31,4 +31,19 @@ return [
         'problem solving' => ['problem solving', 'problem-solving'], 'mentoring' => ['mentoring', 'coaching'], 'project management' => ['project management'], 'stakeholder management' => ['stakeholder management'],
         'time management' => ['time management'], 'adaptability' => ['adaptability', 'flexibility'], 'negotiation' => ['negotiation'], 'presentation' => ['presentation skills', 'public speaking'],
     ],
+    // German and French labels, ONLY where the EU's ESCO skills classification (ec.europa.eu/esco/api, queried 2026-12-04) gives the German/French
+    // label for the same skill. Canonical skill => aliases. Everything the ESCO lookup did not document (leadership, problem solving, negotiation,
+    // presentation, mentoring, machine learning, testing, web development) has NO German/French alias here: those stay unknown in de/fr texts.
+    // Technical names (PHP, Laravel, Docker, SQL ...) are written the same in German and French postings, so they already match.
+    'intl' => [
+        'communication' => ['kommunikation'],                                                   // ESCO: communication / Kommunikation / communication
+        'project management' => ['projektmanagement', 'projektleitung', 'gestion de projet', 'gestion de projets'], // ESCO: Projektleitung, agiles Projektmanagement / gestion de projets
+        'agile' => ['agiles projektmanagement', 'méthode agile', 'methode agile'],              // ESCO: Agile project management
+        'teamwork' => ['in teams arbeiten', 'travailler en équipe', 'travailler en equipe'],     // ESCO: work in teams
+        'adaptability' => ['sich an veränderungen anpassen', 's\'adapter au changement', 's\'adapter aux changements'], // ESCO: adapt to change
+        'time management' => ['zeit einteilen', 'zeit verwalten', 'gérer le temps', 'gerer le temps'], // ESCO: manage time
+        'stakeholder management' => ['verbindung zu interessengruppen aufrechterhalten', 'relations avec des parties prenantes'], // ESCO: maintain relationships with stakeholders
+        'data analysis' => ['datenanalyse', 'analyse de données', 'analyse de donnees'],         // ESCO: perform data analysis
+        'ai' => ['künstliche intelligenz', 'intelligence artificielle'],                         // ESCO: principles of artificial intelligence
+    ],
 ];

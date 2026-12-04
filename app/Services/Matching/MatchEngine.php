@@ -11,7 +11,7 @@ use App\Models\Job;
 class MatchEngine
 {
     /** Bump when scoring rules change, so every stored score is recomputed. */
-    public const VERSION = 6;
+    public const VERSION = 7;
     public const MIN_SKILLS = 3;
     public const GATE_BELOW = 30;
     public const CAP_MISS = 39;
