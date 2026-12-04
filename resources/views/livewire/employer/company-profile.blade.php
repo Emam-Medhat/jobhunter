@@ -46,11 +46,19 @@
             <textarea wire:model="post_body" rows="4" maxlength="3000" data-testid="employer-post-input" aria-label="{{ __('Post body') }}"></textarea>
         </label>
         @error('post_body')<p class="err">{{ $message }}</p>@enderror
+        <label class="btn secondary sf-media-btn">{{ __('Add photos or video (optional)') }}
+            <input type="file" class="sr-only" wire:model="post_media" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" data-testid="employer-post-media-input">
+        </label>
+        @error('media')<p class="err" data-testid="employer-post-media-error">{{ $message }}</p>@enderror
+        @error('post_media.*')<p class="err" data-testid="employer-post-media-error">{{ $message }}</p>@enderror
         <p><button type="button" class="btn" wire:click="publishPost" data-testid="employer-post-submit">{{ __('Publish') }}</button></p>
         <div data-testid="employer-post-list">
             @forelse($companyPosts as $p)
                 <article wire:key="employer-post-{{ $p->id }}" style="border-top:1px solid var(--line,#e5e7eb);padding:8px 0">
                     <p>{!! nl2br(e($p->body)) !!}</p>
+                    @if($p->media->isNotEmpty())
+                        <p class="muted">{{ trans_choice(':count attachment|:count attachments', $p->media->count(), ['count' => $p->media->count()]) }}</p>
+                    @endif
                     <p class="muted">{{ $p->created_at->toDayDateTimeString() }}</p>
                     <button type="button" class="link" wire:click="deletePost({{ $p->id }})" data-testid="employer-post-delete-{{ $p->id }}">{{ __('Delete') }}</button>
                 </article>

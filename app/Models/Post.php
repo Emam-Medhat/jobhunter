@@ -21,6 +21,7 @@ class Post extends Model
     public function scopeCompanyPosts($q) { return $q->whereNotNull('company_id'); }
     public function comments(): HasMany { return $this->hasMany(PostComment::class)->orderBy('created_at'); }
     public function reactions(): HasMany { return $this->hasMany(PostReaction::class); }
+    public function media(): HasMany { return $this->hasMany(PostMedia::class)->orderBy('position'); }
 
     /** A post is visible to its author, to any signed-in user when public, and to connections otherwise. */
     public function visibleTo(?User $viewer): bool

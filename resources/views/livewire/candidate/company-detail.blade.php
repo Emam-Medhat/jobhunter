@@ -136,6 +136,17 @@
                         @forelse($posts as $post)
                             <article class="cp-post" wire:key="company-post-{{ $post->id }}" data-testid="company-post">
                                 <p class="cp-text">{!! nl2br(e($post->body)) !!}</p>
+                                @if($post->media->isNotEmpty())
+                                    <div class="sf-media">
+                                        @foreach($post->media as $m)
+                                            @if($m->kind === 'video')
+                                                <video controls preload="metadata" src="{{ $m->url() }}" data-testid="company-post-video"></video>
+                                            @else
+                                                <img src="{{ $m->url() }}" alt="" loading="lazy" data-testid="company-post-image">
+                                            @endif
+                                        @endforeach
+                                    </div>
+                                @endif
                                 <p class="muted">{{ $post->created_at->toDayDateTimeString() }}
                                     @if($post->user)<span> &middot; {{ __('published by') }} {{ $post->user->displayName() }}</span>@endif
                                     &middot; {{ trans_choice(':count like|:count likes', (int) $post->reactions_count, ['count' => (int) $post->reactions_count]) }}

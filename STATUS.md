@@ -724,3 +724,21 @@ Honest limits of this phase:
 - The audit proves the gates that exist; it does not invent limits that were never specified. There is no per-plan limit on saved searches, applications, API tokens or exports because the user never set one, so nothing is gated there.
 - No real payment provider is connected, so "paid" plans are assigned by an admin by hand and no money moves.
 - Role permissions exist (8 permission rows) but the app gates on roles, not on individual permissions; that is consistent today because no screen needs finer granularity yet.
+
+## Phase M1: media on posts (Dec 4, 2026)
+
+- Migration `2026_12_04_170000_phaseM1_post_media` (additive only): new `post_media` (post, user, kind, path, mime, size_bytes, position) and plans +storage_mb.
+- Feed and company posts accept up to four images (JPEG, PNG, WebP, GIF, 5 MB each) or one video (MP4, WebM, MOV, 25 MB), never both. The type is decided by reading the file's real content with `finfo`, not its name, so a PHP file renamed `.jpg` is refused and nothing is stored.
+- Storage: the local `public` disk under `posts/{user_id}/{random}.{ext}`. Rendered URLs are root-relative (`/storage/...`), so a wrong APP_URL cannot break the images. Deleting a post deletes its files first, then the row; deleting the media never leaves an orphan file behind.
+- Per-plan allowance: `plans.storage_mb`, checked against the user's real stored bytes before anything is written. Over the allowance the post is refused and rolled back, with a message naming the limit. The allowance numbers are provisional (100 MB default) and are storage limits, not prices - the user still has to set real ones.
+- Company posts carry media too, through the employer company page, and the company page's Posts tab renders it.
+- Tests: PostMediaTest 9 passed (37 assertions) - image stored and rendered, video stored and rendered, content-vs-name spoof refused, four-image cap, image/video mix refused, plan allowance enforced, delete removes files and rows, company post media, per-user byte counting. Full Pest 463 passed (2240 assertions).
+- Browser E2E: batch1 gains a real upload step (a 900x500 PNG through the composer) and asserts the image actually loads from storage and lays out with a real box; 11 steps green, screenshot /downloads/b1-media-light.png. I inspected it: the composer button reads "Add photos or video", the post shows the picture in a 16:9 box, and the like/comment row sits under it.
+- Also added QueryBudgetTest as a regression guard: it counts the queries each social screen really runs and fails if the numbers climb (currently feed 7, connections 9, company page 9, inbox 17).
+
+Honest limits of this phase:
+- This is the local public disk, not a managed media service: no CDN, no transcoding, no resizing, no thumbnails. A 5 MB photo is served at full size, and a 25 MB video is streamed straight from the app server.
+- Video is accepted by container type only; duration and codec are not inspected (no ffprobe on this box), so a long, badly encoded video is allowed as long as it is under 25 MB.
+- Images render in a 16:9 box with `object-fit: cover`, so a portrait photo is cropped. There is no lightbox and no alt text editing.
+- Nothing re-encodes uploads, so EXIF metadata (including GPS) stays in the file as uploaded.
+- The storage allowance is enforced on upload only; lowering a plan does not delete existing files.

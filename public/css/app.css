@@ -585,3 +585,10 @@ body.landing-body{background:radial-gradient(90% 60% at 8% -10%,#EFEAFF 0,transp
 .msg-thread form { margin-top: 12px; }
 .msg-thread textarea { width: 100%; }
 @media (max-width: 760px) { .msg-layout { grid-template-columns: 1fr; } .msg-bubble { max-width: 100%; } }
+
+/* Phase M1: post media */
+.sf-media { display: grid; gap: 6px; margin: 8px 0; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.sf-media img, .sf-media video { width: 100%; max-height: 420px; object-fit: cover; border-radius: 10px; display: block; background: var(--soft, #f4f4fb); }
+.sf-media img { aspect-ratio: 16 / 9; }
+.sf-media-btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.sf-media video { grid-column: 1 / -1; }

@@ -28,6 +28,7 @@ class CompanyProfile extends Component
     public $cover = null;
     public bool $saved = false;
     public string $post_body = '';
+    public array $post_media = [];
     public ?string $postMessage = null;
 
     private function company()
@@ -120,23 +121,37 @@ class CompanyProfile extends Component
     public function publishPost(): void
     {
         $company = $this->company();
-        $this->validate(['post_body' => ['required', 'string', 'max:3000']]);
+        $this->validate([
+            'post_body' => ['required', 'string', 'max:3000'],
+            'post_media' => 'array|max:4',
+            'post_media.*' => 'file|max:25600',
+        ]);
 
-        \App\Models\Post::create([
+        $post = \App\Models\Post::create([
             'user_id' => Auth::id(),
             'company_id' => $company->id,
             'body' => trim($this->post_body),
             'visibility' => \App\Models\Post::PUBLIC,
         ]);
 
-        $this->reset('post_body');
-        $this->postMessage = __('Published. It is on your company page now.');
+        try {
+            $count = \App\Services\Media\PostMediaStore::attach($post, Auth::user(), $this->post_media);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $post->delete();
+            throw $e;
+        }
+
+        $this->reset('post_body', 'post_media');
+        $this->postMessage = $count > 0
+            ? __('Published with :count attachment. It is on your company page now.', ['count' => $count])
+            : __('Published. It is on your company page now.');
     }
 
     public function deletePost(int $postId): void
     {
         $company = $this->company();
         $post = \App\Models\Post::companyPosts()->where('company_id', $company->id)->findOrFail($postId);
+        \App\Services\Media\PostMediaStore::purge($post);
         $post->delete();
         $this->postMessage = __('Post deleted.');
     }
@@ -150,7 +165,7 @@ class CompanyProfile extends Component
             'logoUrl' => $company?->logo_path ? Storage::disk('public')->url($company->logo_path) : null,
             'coverUrl' => $company?->cover_path ? Storage::disk('public')->url($company->cover_path) : null,
             'companyPosts' => $company
-                ? \App\Models\Post::companyPosts()->where('company_id', $company->id)->latest()->limit(10)->get()
+                ? \App\Models\Post::companyPosts()->where('company_id', $company->id)->with('media')->latest()->limit(10)->get()
                 : collect(),
         ]);
     }

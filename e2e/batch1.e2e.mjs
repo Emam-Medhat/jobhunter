@@ -1,5 +1,6 @@
 // Batch E2E (Phase C1 company page, Phase S feed/connections, Phase O email OTP) - test DB only.
 import { chromium } from 'playwright-core';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
 const base = process.env.E2E_BASE || 'http://127.0.0.1:8765';
@@ -105,6 +106,21 @@ try {
     await commentInput.press('Enter');
     await page.waitForSelector('text=First comment');
     await page.screenshot({ path: shots + '/b1-feed-light.png', fullPage: false });
+  });
+
+  await step('feed: a post with an image renders the picture', async () => {
+    await page.goto(base + '/feed');
+    await page.waitForSelector('[data-testid=post-form]');
+    await page.fill('[data-testid=post-body]', 'E2E post with a picture attached.');
+    await page.setInputFiles('[data-testid=post-media-input]', fileURLToPath(new URL('./fixtures/media.png', import.meta.url)));
+    await page.waitForSelector('[data-testid=post-media-chosen]');
+    await page.click('[data-testid=post-submit]');
+    await page.waitForSelector('[data-testid=post-image]');
+    const box = await page.locator('[data-testid=post-image]').first().boundingBox();
+    assert.ok(box && box.width > 100 && box.height > 50, 'image did not lay out: ' + JSON.stringify(box));
+    const natural = await page.locator('[data-testid=post-image]').first().evaluate(img => ({ ok: img.complete && img.naturalWidth > 0 }));
+    assert.ok(natural.ok, 'image failed to load from storage');
+    await page.screenshot({ path: shots + '/b1-media-light.png', fullPage: false });
   });
 
   await step('a connections-only post is hidden from a stranger', async () => {

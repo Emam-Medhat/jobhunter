@@ -196,7 +196,7 @@ class CompanyDetail extends Component
                 ? $this->company->jobs()->where('status', 'active')->orderByDesc('published_at')->limit($this->tab === 'home' ? 3 : 50)->get()
                 : collect(),
             'posts' => $this->tab === 'posts'
-                ? \App\Models\Post::companyPosts()->where('company_id', $this->company->id)->with('user.candidateProfile')->latest()->limit(30)->get()
+                ? \App\Models\Post::companyPosts()->where('company_id', $this->company->id)->with(['user.candidateProfile', 'media'])->latest()->limit(30)->get()
                 : collect(),
             'postCount' => \App\Models\Post::companyPosts()->where('company_id', $this->company->id)->count(),
             'isAdmin' => Auth::user()?->hasRole('super_admin') ?? false,

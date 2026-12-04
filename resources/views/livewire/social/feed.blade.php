@@ -17,8 +17,14 @@
                 <option value="connections">{{ __('Connections only') }}</option>
                 <option value="public">{{ __('Anyone signed in') }}</option>
             </select></label>
+            <label class="btn secondary sf-media-btn">{{ __('Add photos or video') }}
+                <input type="file" class="sr-only" wire:model="media" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" data-testid="post-media-input">
+            </label>
             <button class="btn" type="submit" data-testid="post-submit">{{ __('Post') }}</button>
         </div>
+        @error('media')<p class="err" data-testid="post-media-error">{{ $message }}</p>@enderror
+        @error('media.*')<p class="err" data-testid="post-media-error">{{ $message }}</p>@enderror
+        @if($media)<p class="muted" data-testid="post-media-chosen">{{ trans_choice(':count file ready|:count files ready', count($media), ['count' => count($media)]) }}</p>@endif
     </form>
 
     @forelse($posts as $post)
@@ -37,6 +43,17 @@
                 </div>
             </header>
             <p class="sf-body">{!! nl2br(e($post->body)) !!}</p>
+            @if($post->media->isNotEmpty())
+                <div class="sf-media" data-testid="post-media-{{ $post->id }}">
+                    @foreach($post->media as $m)
+                        @if($m->kind === 'video')
+                            <video controls preload="metadata" src="{{ $m->url() }}" data-testid="post-video"></video>
+                        @else
+                            <img src="{{ $m->url() }}" alt="" loading="lazy" data-testid="post-image">
+                        @endif
+                    @endforeach
+                </div>
+            @endif
             <div class="sf-actions">
                 <button type="button" class="link" wire:click="toggleReaction({{ $post->id }})" data-testid="like-{{ $post->id }}">
                     {{ in_array($post->id, $myReactions) ? __('Liked') : __('Like') }} ({{ $post->reactions_count }})

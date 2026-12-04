@@ -12,14 +12,18 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 /** The feed: your posts, your connections' posts and the people you follow, plus public posts. */
 #[Layout('layouts.app')]
 class Feed extends Component
 {
+    use WithFileUploads;
+
     public string $body = '';
     public string $visibility = Post::CONNECTIONS;
     public array $comments = [];   // post id => draft text
+    public array $media = [];      // uploaded images or one video
     public ?string $message = null;
 
     public function post(): void
@@ -29,14 +33,26 @@ class Feed extends Component
             'visibility' => ['required', Rule::in([Post::PUBLIC, Post::CONNECTIONS])],
         ]);
 
-        Post::create([
+        $this->validate([
+            'media' => 'array|max:4',
+            'media.*' => 'file|max:25600',   // the real per-type limits are enforced in PostMediaStore
+        ]);
+
+        $post = Post::create([
             'user_id' => Auth::id(),
             'body' => trim($this->body),
             'visibility' => $this->visibility,
         ]);
 
-        $this->reset('body');
-        $this->message = __('Posted.');
+        try {
+            $count = \App\Services\Media\PostMediaStore::attach($post, Auth::user(), $this->media);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $post->delete();
+            throw $e;
+        }
+
+        $this->reset('body', 'media');
+        $this->message = $count > 0 ? __('Posted with :count attachment.', ['count' => $count]) : __('Posted.');
     }
 
     /** Resolves a post the current user is allowed to see; anything else is a plain 404. */
@@ -92,6 +108,7 @@ class Feed extends Component
     {
         $post = Post::findOrFail($postId);
         abort_unless((int) $post->user_id === (int) Auth::id(), 403);
+        \App\Services\Media\PostMediaStore::purge($post);   // files first, then the row
         $post->delete();
         $this->message = __('Post deleted.');
     }
@@ -103,7 +120,7 @@ class Feed extends Component
 
         // Same rule as Post::visibleTo(): your own posts, your connections' posts, and public posts.
         return view('livewire.social.feed', [
-            'posts' => Post::with(['user.candidateProfile', 'comments.user.candidateProfile', 'reactions'])
+            'posts' => Post::with(['user.candidateProfile', 'comments.user.candidateProfile', 'reactions', 'media'])
                 ->whereNull('company_id')   // company posts live on the company page
                 ->where(function ($q) use ($me, $connectionIds) {
                     $q->where('user_id', $me)
