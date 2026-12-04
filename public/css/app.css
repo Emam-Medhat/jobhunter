@@ -694,3 +694,4 @@ h1,h2,h3{overflow-wrap:anywhere}
 [dir=rtl] .sidebar-user div{text-align:start}
 .sidebar-user .link .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .sidebar-user .link{flex-shrink:0}
+.topbar-user{unicode-bidi:plaintext;text-align:start}
