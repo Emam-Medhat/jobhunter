@@ -15,15 +15,15 @@
         </div>
         <p data-testid="user-email">{{ $unlocked ? $user->email : \App\Services\Admin\StaffDataAccess::maskEmail($user->email) }}</p>
         <p class="muted">
-            {{ __('Joined :date', ['date' => $user->created_at?->format('Y-m-d')]) }} &middot;
-            {{ __('Last login: :when', ['when' => $user->last_login_at?->format('Y-m-d H:i') ?? __('never')]) }}
+            {!! __('Joined :date', ['date' => new \Illuminate\Support\HtmlString('<bdi dir="ltr">'.e($user->created_at?->format('Y-m-d')).'</bdi>')]) !!} &middot;
+            {!! __('Last login: :when', ['when' => new \Illuminate\Support\HtmlString($user->last_login_at ? '<bdi dir="ltr">'.e($user->last_login_at->format('Y-m-d H:i')).'</bdi>' : e(__('never')))]) !!}
         </p>
         @if($unlocked)
         @if($user->candidateProfile)
             <p class="muted" data-testid="user-headline">
                 {{ $user->candidateProfile->headline ?: $user->candidateProfile->current_position }}
                 @if($user->candidateProfile->current_city || $user->candidateProfile->current_country)
-                    &middot; {{ collect([$user->candidateProfile->current_city, $user->candidateProfile->current_country])->filter()->implode(', ') }}
+                    &middot; <bdi>{{ collect([$user->candidateProfile->current_city, $user->candidateProfile->current_country])->filter()->implode(', ') }}</bdi>
                 @endif
                 @if($user->candidateProfile->years_of_experience) &middot; {{ trans_choice(':count year of experience|:count years of experience', (int) $user->candidateProfile->years_of_experience, ['count' => $user->candidateProfile->years_of_experience]) }}@endif
             </p>
@@ -116,7 +116,7 @@
         @forelse($decisions as $d)
             <p wire:key="decision-{{ $d->id }}">
                 <strong>{{ match ($d->action) { 'admin.user_suspended' => __('Suspended'), 'admin.user_reinstated' => __('Reinstated'), 'admin.role_changed' => __('Role changed'), 'admin.user_data_viewed' => __('Personal data viewed'), default => $d->action } }}</strong>
-                <span class="muted">{{ $d->created_at?->format('Y-m-d H:i') }}</span>
+                <span class="muted"><bdi dir="ltr">{{ $d->created_at?->format('Y-m-d H:i') }}</bdi></span>
                 @if($d->actor) <span class="muted">{{ __('by :name', ['name' => $d->actor->name]) }}</span>@endif
                 @if(! empty($d->metadata['reason'])) &ldquo;{{ $d->metadata['reason'] }}&rdquo;@endif
             </p>

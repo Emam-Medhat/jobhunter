@@ -97,3 +97,11 @@ it('every new admin string has an Arabic translation', function () {
     $ar = json_decode(file_get_contents(base_path('lang/ar.json')), true);
     foreach (["Personal data", "Show personal data", "Hide personal data", "Personal data viewed", "Why do you need to see this person's data?", "The reason needs at least 10 characters.", "Too many data views this hour. Try again later."] as $k) { expect($ar)->toHaveKey($k); }
 });
+
+it('keeps dates and the place isolated left-to-right inside Arabic sentences on the admin user page', function () {
+    $staff = makeUser('admin'); $t = sda_target();
+    $t->forceFill(['last_login_at' => '2026-12-03 18:20:00'])->save();
+    $staff->forceFill(['locale' => 'ar'])->save();
+    $html = $this->actingAs($staff)->get(route('admin.user', $t))->assertOk()->getContent();
+    expect($html)->toContain('<bdi dir="ltr">2026-12-03 18:20</bdi>')->toContain('<bdi dir="ltr">'.$t->created_at->format('Y-m-d').'</bdi>');
+});
