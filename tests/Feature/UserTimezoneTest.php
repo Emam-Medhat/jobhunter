@@ -36,3 +36,10 @@ it('lets a person choose a zone on the appearance page and refuses an unknown on
     Livewire::actingAs($u)->test(UxPrefs::class)->set('timezone', 'Mars/Base')->call('save')->assertHasErrors('timezone');
     expect($u->fresh()->timezone)->toBe('Asia/Dubai');
 });
+
+it('follows a daylight-saving change: the same UTC clock time shifts by an hour across the boundary', function () {
+    $u = User::factory()->create(['timezone' => 'Europe/London']);
+    $this->actingAs($u);
+    expect(Dates::format(Carbon::parse('2026-03-28 12:00:00', 'UTC')))->toBe('28 Mar 2026, 12:00 PM')   // GMT
+        ->and(Dates::format(Carbon::parse('2026-03-29 12:00:00', 'UTC')))->toBe('29 Mar 2026, 1:00 PM'); // BST starts on 29 March 2026
+});
