@@ -15,20 +15,29 @@ use Carbon\Carbon;
  */
 class HimalayasAdapter implements SourceAdapter
 {
-    public function __construct(private int $pages = 10, private int $gapMs = 1000) {}
+    public int $pagesFetched = 0;
+    public int $expiredSkipped = 0;
+    public bool $finished = false;   // the feed ran out (no nextCursor)
+    /** @var null|callable(?string $nextCursor, int $pagesFetched, int $expiredSkipped): void */
+    private $onPage;
+
+    public function __construct(private int $pages = 10, private int $gapMs = 1000, private ?string $startCursor = null, ?callable $onPage = null)
+    {
+        $this->onPage = $onPage;
+    }
 
     public function key(): string { return 'himalayas'; }
 
     public function fetch(): iterable
     {
-        $cursor = null;
+        $cursor = $this->startCursor;
         for ($i = 0; $i < $this->pages; $i++) {
             $res = SourceHttp::get('https://himalayas.app/jobs/api', array_filter(['limit' => 20, 'cursor' => $cursor]));
             foreach ($res->json('jobs') ?? [] as $r) {
                 $link = $r['applicationLink'] ?? null;
                 $guid = $r['guid'] ?? $link;
                 if (empty($link) || empty($guid)) { continue; }
-                if (! empty($r['expiryDate']) && (int) $r['expiryDate'] < time()) { continue; }
+                if (! empty($r['expiryDate']) && (int) $r['expiryDate'] < time()) { $this->expiredSkipped++; continue; }
                 $annual = in_array(strtolower((string) ($r['salaryPeriod'] ?? 'annual')), ['annual', ''], true) && ! empty($r['currency']);
                 $min = $annual && ! empty($r['minSalary']) ? (int) $r['minSalary'] : null;
                 $max = $annual && ! empty($r['maxSalary']) ? (int) $r['maxSalary'] : null;
@@ -45,7 +54,9 @@ class HimalayasAdapter implements SourceAdapter
                 ];
             }
             $cursor = $res->json('nextCursor');
-            if (! $cursor) { return; }
+            $this->pagesFetched++;
+            if ($this->onPage) { ($this->onPage)($cursor ?: null, $this->pagesFetched, $this->expiredSkipped); }   // runs after every job of the page was ingested
+            if (! $cursor) { $this->finished = true; return; }
             if ($this->gapMs > 0) { usleep($this->gapMs * 1000); }
         }
     }

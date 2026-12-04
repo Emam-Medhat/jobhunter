@@ -23,6 +23,12 @@ function fakeKeylessProviders(array $boards = ['jobs' => []]): void
             'description' => '<p>Laravel</p>', 'publication_date' => '2026-12-01T09:00:00',
             'salary' => '$60,000 - $80,000', 'job_type' => 'full_time',
         ]]]),
+        'jobicy.com/api/jobs*' => Http::response(['success' => true, 'hasMore' => false, 'nextCursor' => null, 'jobs' => [[
+            'id' => 9201, 'url' => 'https://jobicy.com/jobs/9201-x', 'jobTitle' => 'Jobicy Engineer', 'companyName' => 'Jobicy Co', 'jobType' => ['Full-Time'], 'jobGeo' => 'Anywhere',
+            'jobDescription' => '<p>Go</p>', 'pubDate' => '2026-12-04T05:38:50+00:00']]]),
+        'himalayas.app/jobs/api*' => Http::response(['nextCursor' => null, 'jobs' => [[
+            'title' => 'Himalayas Engineer', 'companyName' => 'Him Co', 'employmentType' => 'Full Time', 'locationRestrictions' => [], 'description' => '<p>Rust</p>', 'pubDate' => 1796367006,
+            'expiryDate' => time() + 86400 * 10, 'applicationLink' => 'https://himalayas.app/companies/him/jobs/x', 'guid' => 'https://himalayas.app/companies/him/jobs/x']]]),
         'boards-api.greenhouse.io/*' => Http::response($boards),
         'api.lever.co/*' => Http::response([]),
     ]);
@@ -42,14 +48,15 @@ it('loads real jobs from the keyless sources with one command', function () {
 
     $this->artisan('jobs:first-import', ['--boards' => 0])->assertExitCode(0);
 
-    expect(Job::count())->toBe(2)
+    expect(Job::count())->toBe(4)
+        ->and(Job::where('title', 'Jobicy Engineer')->exists())->toBeTrue()->and(Job::where('title', 'Himalayas Engineer')->exists())->toBeTrue()
         ->and(Job::where('title', 'PHP Engineer')->exists())->toBeTrue()
         ->and(Job::where('title', 'Laravel Developer')->exists())->toBeTrue();
 
     $remoteok = Source::where('key', 'remoteok')->first();
     expect($remoteok->status)->toBe('working')
         ->and($remoteok->last_success_at)->not->toBeNull()
-        ->and(DB::table('source_scan_logs')->where('outcome', 'success')->count())->toBe(2);
+        ->and(DB::table('source_scan_logs')->where('outcome', 'success')->count())->toBe(4);
 });
 
 it('calls no provider on a dry run and writes nothing', function () {
@@ -70,7 +77,7 @@ it('does not duplicate jobs when the first import runs twice', function () {
     $first = Job::count();
     $this->artisan('jobs:first-import', ['--boards' => 0])->assertExitCode(0);
 
-    expect($first)->toBe(2)->and(Job::count())->toBe(2);
+    expect($first)->toBe(4)->and(Job::count())->toBe(4);
 });
 
 it('syncs an approved board and marks the board source working only after rows land', function () {

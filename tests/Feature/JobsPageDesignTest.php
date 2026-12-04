@@ -47,6 +47,8 @@ it('gives staff the real import button and refuses it to candidates', function (
     Http::fake([
         'remoteok.com/api*' => Http::response([['id' => 1, 'position' => 'PHP Engineer', 'company' => 'Acme Remote', 'location' => 'Worldwide', 'url' => 'https://remoteok.com/remote-jobs/1', 'description' => 'Build', 'epoch' => 1796000000]]),
         'remotive.com/api/remote-jobs*' => Http::response(['jobs' => []]),
+        'jobicy.com/*' => Http::response(['jobs' => []]),
+        'himalayas.app/*' => Http::response(['jobs' => [], 'nextCursor' => null]),
     ]);
     $admin = makeUser('super_admin');
     $candidate = makeUser();

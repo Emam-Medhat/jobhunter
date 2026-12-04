@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 /**
  * The fresh-install path to real jobs.
  *
- * Only keyless public sources run here: Remote OK, Remotive, and the user-approved
+ * Only keyless public sources run here: Remote OK, Remotive, Jobicy, Himalayas (first 200 jobs, use sources:backfill for the rest), and the user-approved
  * Greenhouse/Lever boards. Every job row comes from a real HTTP fetch that succeeded;
  * nothing is seeded, sampled or faked. The command is on demand only: it schedules
  * nothing, enables no source, and leaves scheduled discovery switched off.
@@ -42,7 +42,7 @@ class JobsFirstImport extends Command
 
         $boardLimit = max(0, (int) $this->option('boards'));
         $slugs = CompanyCareerPage::where('approved', true)->orderBy('id')->limit($boardLimit)->pluck('board_slug')->all();
-        $aggregators = $this->option('skip-aggregators') ? [] : ['remoteok', 'remotive'];
+        $aggregators = $this->option('skip-aggregators') ? [] : ['remoteok', 'remotive', 'jobicy', 'himalayas'];
 
         if ($this->option('dry-run')) {
             $this->table(['step', 'what would run'], [

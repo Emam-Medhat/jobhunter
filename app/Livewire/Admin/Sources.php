@@ -53,6 +53,19 @@ class Sources extends Component
             : __(':name run ended as :o: :e', ['name' => $source->name, 'o' => $log->outcome, 'e' => mb_substr((string) $log->error, 0, 160)]);
     }
 
+    /** Queues one capped backfill run (Himalayas). Progress is saved after every page, so the next run continues from there. */
+    public function backfill(int $id, bool $restart = false): void
+    {
+        abort_unless(auth()->user()->can('sources.manage'), 403);
+        $source = Source::findOrFail($id);
+        if ($source->key !== 'himalayas') { return; }
+        if ($restart) { $source->forceFill(['backfill_state' => null])->save(); }
+        if ($source->retry_after_until?->isFuture()) { $this->message = __(':name asked us to wait until :time.', ['name' => $source->name, 'time' => $source->retry_after_until->toDateTimeString()]); return; }
+        AuditLogger::log('source.backfill_started', $source, ['key' => $source->key, 'restart' => $restart]);
+        \App\Jobs\RunSourceBackfill::dispatch($source->id, 50);
+        $this->message = __('Backfill queued: up to 50 pages, one second apart. It continues from the saved position.');
+    }
+
     public function render()
     {
         abort_unless(auth()->user()->can('sources.manage'), 403);

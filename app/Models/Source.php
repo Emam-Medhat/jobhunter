@@ -10,7 +10,7 @@ class Source extends Model
 
     protected function casts(): array
     {
-        return ['enabled' => 'boolean', 'public_visible' => 'boolean', 'redistributable' => 'boolean', 'last_success_at' => 'datetime', 'last_attempt_at' => 'datetime', 'retry_after_until' => 'datetime'];
+        return ['enabled' => 'boolean', 'public_visible' => 'boolean', 'redistributable' => 'boolean', 'last_success_at' => 'datetime', 'last_attempt_at' => 'datetime', 'retry_after_until' => 'datetime', 'backfill_updated_at' => 'datetime', 'backfill_started_at' => 'datetime'];
     }
 
     public function careerPages(): \Illuminate\Database\Eloquent\Relations\HasMany { return $this->hasMany(CompanyCareerPage::class); }
