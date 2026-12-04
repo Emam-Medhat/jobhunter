@@ -3,6 +3,7 @@
 namespace App\Livewire\Settings;
 
 use App\Services\AuditLogger;
+use App\Services\RecoveryCodes;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -17,9 +18,12 @@ class Security extends Component
     public ?string $pendingSecret = null;
     public string $code = '';
     public string $current_password = '';
+    public string $regen_password = '';
     public string $new_password = '';
     public string $new_password_confirmation = '';
     public string $message = '';
+    /** @var array<int,string> shown once after they are generated, never stored in plain */
+    public array $newCodes = [];
 
     public function startTwoFactor()
     {
@@ -51,6 +55,8 @@ class Security extends Component
         }
         Auth::user()->forceFill(['two_factor_secret' => $this->pendingSecret, 'two_factor_confirmed_at' => now()])->save();
         AuditLogger::log('user.2fa_enabled', Auth::user());
+        $this->newCodes = RecoveryCodes::generate(Auth::user());
+        AuditLogger::log('auth.2fa_recovery_generated', Auth::user());
         $this->reset('pendingSecret', 'code');
         $this->message = 'Two-factor authentication is on.';
     }
@@ -63,9 +69,33 @@ class Security extends Component
             return;
         }
         Auth::user()->forceFill(['two_factor_secret' => null, 'two_factor_confirmed_at' => null])->save();
+        RecoveryCodes::clear(Auth::user());
+        $this->newCodes = [];
         AuditLogger::log('user.2fa_disabled', Auth::user());
         $this->reset('current_password');
         $this->message = 'Two-factor authentication is off.';
+    }
+
+    /** New set behind the password; the old set stops working at once. */
+    public function regenerateRecoveryCodes()
+    {
+        abort_unless(Auth::user()->hasTwoFactorEnabled(), 403);
+        $this->validate(['regen_password' => 'required']);
+        $key = '2fa-regen:'.Auth::id();
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            $this->addError('regen_password', __('Too many attempts. Try again later.'));
+            return;
+        }
+        if (! Hash::check($this->regen_password, Auth::user()->password)) {
+            RateLimiter::hit($key, 60);
+            $this->addError('regen_password', __('The password is incorrect.'));
+            return;
+        }
+        RateLimiter::clear($key);
+        $this->newCodes = RecoveryCodes::generate(Auth::user());
+        AuditLogger::log('auth.2fa_recovery_generated', Auth::user());
+        $this->reset('regen_password');
+        $this->message = __('New recovery codes created. The old ones no longer work.');
     }
 
     public function toggleLoginOtp(): void
@@ -96,6 +126,6 @@ class Security extends Component
 
     public function render()
     {
-        return view('livewire.settings.security', ['enabled' => Auth::user()->hasTwoFactorEnabled(), 'otpUri' => $this->otpUri()]);
+        return view('livewire.settings.security', ['enabled' => Auth::user()->hasTwoFactorEnabled(), 'codesLeft' => Auth::user()->hasTwoFactorEnabled() ? RecoveryCodes::remaining(Auth::user()) : 0, 'otpUri' => $this->otpUri()]);
     }
 }

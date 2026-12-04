@@ -1171,3 +1171,11 @@ Terms read on 2026-12-04 before adding anything:
 - Tests: Match2ArabicTest (5). Full suite 676 passed, 3753 assertions.
 - Not done: other `__()` strings that embed a count in a sentence without trans_choice (none found in match, jobs, companies or notifications views; I did not audit every admin view). Plan names other than Free, Pro, Premium would show in English until added to ar.json.
 - MATCH2 follow-up 2: the skills sentence ("1 of 17 skills ...") now passes the real total through the plural selector ("17 مهارة", "مهارتان", "3 مهارات"), tested in Match2ArabicTest. The top bar brand stays on one line on phones. The stored strengths/weaknesses text in MatchEngine::notes is English-only, built with a static word, and not shown in any view; left as is.
+
+## 2FA recovery codes
+
+- Ten single-use codes (`abcde-fghjk`) are made when 2FA is confirmed and shown once. Stored only as HMAC-SHA256 (APP_KEY) in `two_factor_recovery_codes`; a used code is marked in one atomic update, so it fails the second time. Regenerating needs the password, is rate limited, and replaces the whole set (the old set stops working). Turning 2FA off deletes the codes.
+- The login challenge has an "I lost my device" link that switches to a recovery code input. It uses the same rate limiter as the authenticator code. Use and generation write audit rows (`auth.2fa_recovery_used`, `auth.2fa_recovery_generated`). After use the dashboard says how many codes are left (translated, six Arabic plural forms; stronger warning at zero).
+- On phones the sign-in language switch now sits above the brand instead of covering it.
+- Tests: `TwoFactorRecoveryTest` (8): used code fails, regenerate kills the old set, wrong password, no 2FA gives 403, disable clears, rate limit, Arabic strings. Full suite 685 passed, 4082 assertions.
+- Not done: no email when a code is used; no download/print button for the codes; users who enabled 2FA before this change must generate their set themselves (the Security page tells them).

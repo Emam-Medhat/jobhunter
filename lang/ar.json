@@ -1446,5 +1446,20 @@
   "period:day": "يوم",
   "period:week": "أسبوع",
   "The job asks for about :req; you have :you.": "الوظيفة تطلب نحو :req؛ ولديك :you.",
-  ":count skill|:count skills": "لا مهارات|مهارة واحدة|مهارتان|:count مهارات|:count مهارة|:count مهارة"
+  ":count skill|:count skills": "لا مهارات|مهارة واحدة|مهارتان|:count مهارات|:count مهارة|:count مهارة",
+  "Invalid or already used recovery code.": "رمز الاسترداد غير صحيح أو سبق استخدامه.",
+  "You used your last recovery code. Generate a new set in Security settings now.": "استخدمت آخر رمز استرداد. أنشئ مجموعة جديدة من إعدادات الأمان الآن.",
+  ":count recovery code left. Generate a new set in Security settings if you lost your device.|:count recovery codes left. Generate a new set in Security settings if you lost your device.": "لا رموز استرداد متبقية. أنشئ مجموعة جديدة من إعدادات الأمان.|بقي رمز استرداد واحد. أنشئ مجموعة جديدة من إعدادات الأمان إن فقدت جهازك.|بقي رمزا استرداد. أنشئ مجموعة جديدة من إعدادات الأمان إن فقدت جهازك.|بقيت :count رموز استرداد. أنشئ مجموعة جديدة من إعدادات الأمان إن فقدت جهازك.|بقي :count رمز استرداد. أنشئ مجموعة جديدة من إعدادات الأمان إن فقدت جهازك.|بقي :count رمز استرداد. أنشئ مجموعة جديدة من إعدادات الأمان إن فقدت جهازك.",
+  ":count recovery code left|:count recovery codes left": "لا رموز استرداد متبقية|بقي رمز استرداد واحد|بقي رمزا استرداد|بقيت :count رموز استرداد|بقي :count رمز استرداد|بقي :count رمز استرداد",
+  "Save these recovery codes now. They are shown only once.": "احفظ رموز الاسترداد هذه الآن. تظهر مرة واحدة فقط.",
+  "Each code works one time if you lose your authenticator device.": "يعمل كل رمز مرة واحدة إذا فقدت جهاز المصادقة.",
+  "You have no recovery codes. Generate a set so you can get back in if you lose your device.": "ليست لديك رموز استرداد. أنشئ مجموعة لتتمكن من الدخول إذا فقدت جهازك.",
+  "Create new recovery codes (the old ones stop working)": "إنشاء رموز استرداد جديدة (تتوقف القديمة عن العمل)",
+  "Create recovery codes": "إنشاء رموز الاسترداد",
+  "New recovery codes created. The old ones no longer work.": "تم إنشاء رموز استرداد جديدة. لم تعد القديمة تعمل.",
+  "Enter one of your recovery codes. Each works only once.": "أدخل أحد رموز الاسترداد. كل رمز يعمل مرة واحدة فقط.",
+  "Recovery code": "رمز الاسترداد",
+  "Use the code from my authenticator app": "استخدم الرمز من تطبيق المصادقة",
+  "I lost my device: use a recovery code": "فقدت جهازي: استخدم رمز استرداد",
+  "The password is incorrect.": "كلمة المرور غير صحيحة."
 }

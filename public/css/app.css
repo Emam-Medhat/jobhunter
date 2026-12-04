@@ -697,3 +697,6 @@ h1,h2,h3{overflow-wrap:anywhere}
 .topbar-user{unicode-bidi:plaintext;text-align:start}
 /* MATCH2: the top bar brand stays on one line on phones; the account name gives way first */
 @media (max-width:900px){.topbar .brand{white-space:nowrap;font-size:.9rem;gap:.45rem}.topbar-user{max-width:32%}}
+
+/* 2FA follow-up: on phones the language switch sits above the brand on sign-in pages instead of covering it */
+@media (max-width:520px){.guest .auth-card{display:flex;flex-direction:column}.guest .auth-lang{position:static;order:-1;align-self:flex-end;margin-bottom:.5rem}}

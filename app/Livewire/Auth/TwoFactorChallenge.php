@@ -3,6 +3,8 @@
 namespace App\Livewire\Auth;
 
 use App\Models\User;
+use App\Services\AuditLogger;
+use App\Services\RecoveryCodes;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
@@ -13,6 +15,14 @@ use PragmaRX\Google2FA\Google2FA;
 class TwoFactorChallenge extends Component
 {
     public string $code = '';
+    public bool $useRecovery = false;
+
+    public function toggleRecovery(): void
+    {
+        $this->useRecovery = ! $this->useRecovery;
+        $this->reset('code');
+        $this->resetErrorBag();
+    }
 
     public function mount()
     {
@@ -24,7 +34,7 @@ class TwoFactorChallenge extends Component
 
     public function verify()
     {
-        $this->validate(['code' => 'required|digits:6']);
+        $this->validate(['code' => $this->useRecovery ? 'required|string|max:20' : 'required|digits:6']);
         $user = User::find(session('two_factor.user_id'));
         if (! $user || ! $user->hasTwoFactorEnabled()) {
             return redirect()->route('login');
@@ -43,9 +53,16 @@ class TwoFactorChallenge extends Component
             $this->addError('code', 'Too many attempts. Try again later.');
             return;
         }
-        if (! (new Google2FA())->verifyKey($user->two_factor_secret, $this->code)) {
+        $usedRecovery = false;
+        if ($this->useRecovery) {
+            $usedRecovery = RecoveryCodes::consume($user, $this->code);
+            $ok = $usedRecovery;
+        } else {
+            $ok = (new Google2FA())->verifyKey($user->two_factor_secret, $this->code);
+        }
+        if (! $ok) {
             RateLimiter::hit($key, 60);
-            $this->addError('code', 'Invalid code.');
+            $this->addError('code', $this->useRecovery ? __('Invalid or already used recovery code.') : 'Invalid code.');
             return;
         }
         RateLimiter::clear($key);
@@ -55,6 +72,11 @@ class TwoFactorChallenge extends Component
         Auth::login($user, $remember);
         session()->regenerate();
         $user->forceFill(['last_login_at' => now()])->save();
+        if ($usedRecovery) {
+            $left = RecoveryCodes::remaining($user);
+            AuditLogger::log('auth.2fa_recovery_used', $user, ['remaining' => $left]);
+            session()->flash('recovery_left', $left);   // translated when shown, in the language of the page they land on
+        }
 
         return redirect()->intended(route('dashboard'));
     }

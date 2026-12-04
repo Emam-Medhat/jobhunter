@@ -23,6 +23,18 @@
     <section class="card"><h2>{{ __('Two-factor authentication (optional)') }}</h2>
         @if($enabled)
             <p>{{ __('Two-factor authentication is on.') }}</p>
+            @if($newCodes)
+                <div class="notice" data-testid="recovery-codes">
+                    <strong>{{ __('Save these recovery codes now. They are shown only once.') }}</strong>
+                    <p class="muted">{{ __('Each code works one time if you lose your authenticator device.') }}</p>
+                    <ul dir="ltr" style="columns:2;list-style:none;padding:0;font-family:monospace">@foreach($newCodes as $c)<li>{{ $c }}</li>@endforeach</ul>
+                </div>
+            @endif
+            <p data-testid="recovery-left">{{ trans_choice(':count recovery code left|:count recovery codes left', $codesLeft, ['count' => $codesLeft]) }}</p>
+            @if($codesLeft === 0)<p class="err">{{ __('You have no recovery codes. Generate a set so you can get back in if you lose your device.') }}</p>@endif
+            <form wire:submit="regenerateRecoveryCodes"><label>{{ __('Confirm with password') }} <input type="password" wire:model="regen_password" autocomplete="current-password" data-testid="regen-password"></label>
+                @error('regen_password')<p class="err">{{ $message }}</p>@enderror
+                <button class="btn secondary" type="submit" data-testid="recovery-regenerate">{{ $codesLeft ? __('Create new recovery codes (the old ones stop working)') : __('Create recovery codes') }}</button></form>
             <form wire:submit="disableTwoFactor"><label>{{ __('Confirm with password') }} <input type="password" wire:model="current_password"></label>
                 <button class="btn danger" type="submit">{{ __('Turn off') }}</button></form>
         @elseif($pendingSecret)
