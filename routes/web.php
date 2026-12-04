@@ -39,6 +39,19 @@ Route::get('/', function () {
     ]);
 })->name('home');
 
+// SEO: only pages a signed-out visitor can actually read are listed. Job and company pages need a sign-in today,
+// so they are deliberately absent rather than listed and blocked.
+Route::get('/sitemap.xml', function () {
+    $urls = [route('home'), route('login'), route('register')];
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
+    foreach ($urls as $u) {
+        $xml .= '  <url><loc>'.e($u).'</loc></url>'."\n";
+    }
+    $xml .= '</urlset>'."\n";
+
+    return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+})->middleware('throttle:60,1')->name('sitemap');
+
 // Public profile: reachable without signing in, but only for users who turned visibility on.
 Route::get('/p/{slug}', [\App\Http\Controllers\PublicProfileController::class, 'show'])
     ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')

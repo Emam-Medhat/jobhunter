@@ -878,3 +878,12 @@ Tests: ArbeitnowSourceTest 4 passed (13 assertions) - field mapping, rows withou
 
 Honest limits: commercial use of Arbeitnow needs their agreement, so the source stays disabled until the user decides; the feed has no salary, no employer application URL and no structured location beyond a string; and the only worldwide keyless source that passed both the fetch and the terms check is Arbeitnow, so this phase adds one source, not several.
 
+## Phase SEO1: the crawlable baseline (Dec 4, 2026)
+
+- `GET /sitemap.xml` lists only the pages a signed-out visitor can read today: the landing page, sign-in and register. Job and company pages are deliberately absent, not listed-and-blocked, because they still require a sign-in.
+- `robots.txt` disallows the signed-in areas (dashboard, admin, settings, applications, messages, CVs, notifications) and points at the sitemap. The sitemap host is a placeholder until the deploy URL is known.
+- Canonical and Open Graph tags on the landing page, and `noindex, nofollow` plus a canonical on the signed-in layout, so app pages never compete in search results.
+- Tests: SeoTest 4 passed (14 assertions) - sitemap shape and exclusions, canonical and OG on the landing page, noindex on an app page, robots pointing at the sitemap.
+
+Not done yet, and waiting on a decision: JobPosting structured data. It belongs only on public job pages, and no job page is public today. The agreed direction is a per-source `public_visible` flag, off by default, set only for sources whose terms clearly permit public redistribution; Greenhouse and Lever boards are the first to check.
+
