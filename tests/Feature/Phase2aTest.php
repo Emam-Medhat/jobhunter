@@ -110,9 +110,9 @@ it('daily cap comes from configuration', function () {
     expect(app(SourceDispatcher::class)->isDue($s->fresh()))->toBeTrue();
 });
 
-it('seeds all eight sources disabled and labels documented vs own limits', function () {
+it('seeds all eleven sources disabled and labels documented vs own limits', function () {
     $this->seed(\Database\Seeders\SourceSeeder::class);
-    expect(Source::count())->toBe(9)->and(Source::where('enabled', true)->count())->toBe(0)
+    expect(Source::count())->toBe(11)->and(Source::where('enabled', true)->count())->toBe(0)
         ->and(Source::where('key', 'remotive')->value('limit_basis'))->toBe('documented')
         ->and(Source::where('key', 'remoteok')->value('limit_basis'))->toBe('internal')
         ->and(Source::where('key', 'usajobs')->value('credentials_status'))->toBe('missing');

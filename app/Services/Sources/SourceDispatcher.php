@@ -22,6 +22,8 @@ class SourceDispatcher
             'remotive' => new RemotiveAdapter(),
             'arbeitnow' => new ArbeitnowAdapter(),
             'remoteok' => new RemoteOkAdapter(),
+            'jobicy' => new \App\Services\Sources\Adapters\JobicyAdapter(),
+            'himalayas' => new \App\Services\Sources\Adapters\HimalayasAdapter(),
             'greenhouse' => ($p = $this->boards($s)) ? new GreenhouseAdapter($p) : null,
             'lever' => ($p = $this->boards($s)) ? new LeverAdapter($p) : null,
             'usajobs' => UsaJobsAdapter::configured() ? new UsaJobsAdapter(SourceCredentials::get('usajobs', 'key'), SourceCredentials::get('usajobs', 'email')) : null,

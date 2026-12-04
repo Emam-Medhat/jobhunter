@@ -31,7 +31,7 @@ function fakeKeylessProviders(array $boards = ['jobs' => []]): void
 it('seeds the source rows and plan catalogue on a fresh install, with every source disabled', function () {
     $this->seed();
 
-    expect(Source::count())->toBe(9)
+    expect(Source::count())->toBe(11)
         ->and(Source::where('enabled', true)->count())->toBe(0)
         ->and(DB::table('plans')->count())->toBe(3);
 });

@@ -23,12 +23,16 @@ class JobIngestor
         $now = now();
         $place = Enricher::place($j['location'] ?? null);
         $fp = Normalizer::fingerprint($j['title'], $j['company_name'], $j['location'] ?? null);
+        $canon = Normalizer::canonicalUrl($j['original_url']);
 
-        return DB::transaction(function () use ($source, $j, $fp, $now, $place) {
+        return DB::transaction(function () use ($source, $j, $fp, $canon, $now, $place) {
             $company = Company::firstOrCreate(['normalized_name' => Normalizer::company($j['company_name'])], ['name' => $j['company_name']]);
 
             $record = SourceJobRecord::where('source_id', $source->id)->where('external_id', $j['external_id'])->first();
-            $job = $record?->job ?? Job::withTrashed()->where('fingerprint', $fp)->first();
+            // 1) our own record by source id, 2) the same canonical URL from any source, 3) the same normalised title, company and location.
+            $job = $record?->job
+                ?? ($canon ? SourceJobRecord::where('canonical_url', $canon)->first()?->job : null)
+                ?? Job::withTrashed()->whereIn('fingerprint', Normalizer::fingerprintCandidates($j['title'], $j['company_name'], $j['location'] ?? null))->orderBy('first_discovered_at')->first();
             $result = ! $job ? 'created' : ($record ? 'updated' : 'merged');
 
             $attrs = [
@@ -40,24 +44,27 @@ class JobIngestor
                 'description' => $j['description'] ?? null, 'application_url' => mb_substr($j['application_url'], 0, 1000),
                 'published_at' => $j['published_at'] ?? null, 'last_seen_at' => $now, 'status' => 'active', 'expired_at' => null,
             ];
-            if ($job) {
+            if ($job && $result === 'merged') {
+                // Another feed carries a job we already hold: keep the earlier record's content and first-seen date, only mark it still live.
+                $job->forceFill(['last_seen_at' => $now, 'status' => $job->status === 'expired' ? 'active' : $job->status, 'expired_at' => null])->save();
+            } elseif ($job) {
                 $job->fill($attrs)->save();
             } else {
                 $job = Job::create($attrs + ['fingerprint' => $fp, 'first_discovered_at' => $now]);
             }
 
             if ($record) {
-                $record->update(['job_id' => $job->id, 'last_seen_at' => $now, 'raw_payload' => $j['raw'] ?? null, 'source_updated_at' => $j['updated_at'] ?? null]);
+                $record->update(['job_id' => $job->id, 'canonical_url' => $canon, 'last_seen_at' => $now, 'raw_payload' => $j['raw'] ?? null, 'source_updated_at' => $j['updated_at'] ?? null]);
             } else {
                 $record = SourceJobRecord::create([
                     'job_id' => $job->id, 'source_id' => $source->id, 'external_id' => $j['external_id'],
-                    'original_url' => mb_substr($j['original_url'], 0, 1000), 'application_url' => mb_substr($j['application_url'], 0, 1000),
+                    'original_url' => mb_substr($j['original_url'], 0, 1000), 'canonical_url' => $canon, 'application_url' => mb_substr($j['application_url'], 0, 1000),
                     'raw_payload' => $j['raw'] ?? null, 'source_published_at' => $j['published_at'] ?? null,
                     'source_updated_at' => $j['updated_at'] ?? null, 'first_seen_at' => $now, 'last_seen_at' => $now,
                 ]);
                 DB::table('duplicate_detection_logs')->insert([
                     'job_id' => $job->id, 'source_job_record_id' => $record->id,
-                    'decision' => $result === 'created' ? 'new' : 'merged', 'reason' => $result === 'created' ? 'no fingerprint match' : 'fingerprint match',
+                    'decision' => $result === 'created' ? 'new' : 'merged', 'reason' => $result === 'created' ? 'no match' : 'title, company and location or same URL',
                     'score' => $result === 'created' ? null : 100, 'created_at' => $now, 'updated_at' => $now,
                 ]);
             }

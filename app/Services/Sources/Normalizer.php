@@ -25,9 +25,38 @@ class Normalizer
 
     public static function fingerprint(string $title, string $company, ?string $location): string
     {
+        return hash('sha256', self::title($title).'|'.self::company($company).'|'.self::locationKey($location));
+    }
+
+    /** Remote feeds say "Worldwide", "Anywhere" or nothing for the same thing. */
+    public static function locationKey(?string $location): string
+    {
         $loc = Str::lower(trim((string) $location));
 
-        return hash('sha256', self::title($title).'|'.self::company($company).'|'.$loc);
+        return in_array($loc, ['', 'worldwide', 'anywhere', 'global', 'remote', 'anywhere in the world', 'worldwide (remote)', 'remote worldwide', 'earth'], true) ? 'worldwide' : $loc;
+    }
+
+    /** Fingerprints a job could have been stored under: today's, the one before location buckets, and the one for a blank location. */
+    public static function fingerprintCandidates(string $title, string $company, ?string $location): array
+    {
+        $base = self::title($title).'|'.self::company($company).'|';
+        $c = [self::fingerprint($title, $company, $location), hash('sha256', $base.Str::lower(trim((string) $location)))];
+        if (self::locationKey($location) === 'worldwide') { $c[] = hash('sha256', $base); }
+
+        return array_values(array_unique($c));
+    }
+
+    /** Same page, different tracking: lower-case host without www, no fragment, no utm/ref/source query, no trailing slash. */
+    public static function canonicalUrl(?string $url): ?string
+    {
+        $url = trim((string) $url);
+        if ($url === '' || ! ($p = parse_url($url)) || empty($p['host'])) { return null; }
+        parse_str($p['query'] ?? '', $q);
+        $q = array_filter($q, fn ($k) => ! preg_match('/^(utm_|ref$|source$|src$|gclid$|fbclid$)/i', (string) $k), ARRAY_FILTER_USE_KEY);
+        ksort($q);
+        $path = rtrim($p['path'] ?? '', '/');
+
+        return mb_substr(Str::lower(preg_replace('/^www\./', '', $p['host'])).$path.($q ? '?'.http_build_query($q) : ''), 0, 500);
     }
 
     /** Parse "$40,000 - $50,000" style text into [min, max]; null when not clearly numeric. */

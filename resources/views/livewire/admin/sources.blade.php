@@ -12,17 +12,19 @@
             <p class="muted">{{ __('It runs on demand only: nothing is scheduled and no source is enabled by it. USAJOBS and Jooble need your own key (add it under Credentials). Adzuna and EURES need provider approval before they can be used at all.') }}</p>
         </div>
     @endif
-    <table class="table"><thead><tr><th>{{ __('Source') }}</th><th>{{ __('Status') }}</th><th>{{ __('Credentials') }}</th><th>{{ __('Limit') }}</th><th>{{ __('Last success') }}</th><th>{{ __('Last error') }}</th><th>{{ __('Next run') }}</th><th></th></tr></thead><tbody>
+    <table class="table"><thead><tr><th>{{ __('Source') }}</th><th>{{ __('Status') }}</th><th>{{ __('Credentials') }}</th><th>{{ __('Limit') }}</th><th>{{ __('Last run') }}</th><th>{{ __('Errors (7 days)') }}</th><th>{{ __('Last error') }}</th><th>{{ __('Next run') }}</th><th></th></tr></thead><tbody>
     @foreach($sources as $s)
         <tr wire:key="src-{{ $s->id }}" data-source="{{ $s->key }}">
             <td><strong>{{ $s->name }}</strong></td>
-            <td>{{ $s->status }} / <span data-testid="enabled-{{ $s->key }}">{{ $s->enabled ? __('enabled') : __('disabled') }}</span></td>
-            <td>{{ str_replace('_', ' ', $s->credentials_status) }}</td>
-            <td>{{ $s->max_requests_per_day ? $s->max_requests_per_day.'/day' : 'none set' }}{{ __(', every') }} {{ $s->poll_interval_minutes }} {{ __('min (') }}{{ $s->limit_basis === 'documented' ? 'provider' : 'ours' }})<br><small class="muted">{{ $s->limit_note }}</small></td>
-            <td>{{ $s->last_success_at?->toDateTimeString() ?? 'never' }}</td>
-            <td>{{ $s->last_error ?: 'none' }}@if($s->retry_after_until?->isFuture())<br><small>{{ __('Waiting until') }} {{ $s->retry_after_until->toDateTimeString() }} {{ __('(provider asked us to wait)') }}</small>@endif</td>
-            <td>{{ $s->enabled ? $s->nextRunAt()?->toDateTimeString() : 'not scheduled' }}</td>
-            <td><button type="button" wire:click="toggle({{ $s->id }})">{{ $s->enabled ? 'Disable' : 'Enable' }}</button></td>
+            <td>{{ __(str_replace('_', ' ', $s->status)) }} / <span data-testid="enabled-{{ $s->key }}">{{ $s->enabled ? __('enabled') : __('disabled') }}</span></td>
+            <td>{{ __(str_replace('_', ' ', $s->credentials_status)) }}</td>
+            <td style="min-width:11rem">{{ $s->max_requests_per_day ? $s->max_requests_per_day.__('/day') : __('none set') }}{{ __(', every') }} {{ $s->poll_interval_minutes }} {{ __('min (') }}{{ $s->limit_basis === 'documented' ? __('provider') : __('ours') }})@if($s->limit_note)<details><summary class="muted"><small>{{ __('Limit note') }}</small></summary><small class="muted">{{ $s->limit_note }}</small></details>@endif</td>
+            <td data-testid="lastrun-{{ $s->key }}" style="min-width:11rem">@if($l = $last[$s->id])<bdi dir="ltr">{{ \Illuminate\Support\Carbon::parse($l->started_at)->toDateTimeString() }}</bdi><br><small>{{ __($l->outcome) }}: {{ __('fetched') }} {{ $l->fetched_count }}, {{ __('added') }} {{ $l->created_count }}, {{ __('duplicates') }} {{ $l->merged_count }}, {{ __('refreshed') }} {{ $l->updated_count }}, {{ __('rejected') }} {{ $l->rejected_count }}</small>@else{{ __('never run') }}@endif<br><small class="muted">{{ __('Last success') }}: @if($s->last_success_at)<bdi dir="ltr">{{ $s->last_success_at->toDateTimeString() }}</bdi>@else{{ __('not yet') }}@endif</small></td>
+            <td data-testid="errors-{{ $s->key }}">{{ $errors[$s->id] }}</td>
+            <td>{{ $s->last_error ?: __('none') }}@if($s->retry_after_until?->isFuture())<br><small>{{ __('Waiting until') }} <bdi dir="ltr">{{ $s->retry_after_until->toDateTimeString() }}</bdi> {{ __('(provider asked us to wait)') }}</small>@endif</td>
+            <td>@if($s->enabled)<bdi dir="ltr">{{ $s->nextRunAt()?->toDateTimeString() }}</bdi>@else{{ __('not scheduled') }}@endif</td>
+            <td style="min-width:7rem"><button type="button" style="display:block;margin-bottom:.4rem" wire:click="toggle({{ $s->id }})">{{ $s->enabled ? __('Disable') : __('Enable') }}</button>
+                <button type="button" class="btn secondary" data-testid="run-{{ $s->key }}" wire:click="runNow({{ $s->id }})" wire:loading.attr="disabled" wire:target="runNow({{ $s->id }})">{{ __('Run now') }}</button></td>
         </tr>
     @endforeach
     </tbody></table>

@@ -30,6 +30,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/jobs/{job}', function (Request $r, Job $job) {
         abort_unless($job->status === 'active', 404);
+        // Himalayas forbids passing its jobs on to third parties, so a job only they supply is not served through the API.
+        abort_if(\App\Models\SourceJobRecord::where('job_id', $job->id)->exists() && ! \App\Models\SourceJobRecord::where('job_id', $job->id)->whereHas('source', fn ($q) => $q->where('redistributable', true))->exists(), 404);
 
         return [
             'id' => $job->id, 'title' => $job->title, 'company' => $job->company_name,
