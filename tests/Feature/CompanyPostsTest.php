@@ -129,11 +129,12 @@ it('names an upload error "attachment", not the raw field, and drops the old Pub
 it('drops duplicate specialties case-insensitively and keeps the first casing', function () {
     [$owner, $company] = companyWithOwner();
 
-    Livewire::actingAs($owner)->test(CompanyProfile::class)
+    $c = Livewire::actingAs($owner)->test(CompanyProfile::class)
         ->set('specialties_text', 'Hiring, Analytics, hiring, ANALYTICS , Cloud,')
         ->call('save');
 
     expect($company->fresh()->specialties)->toBe(['Hiring', 'Analytics', 'Cloud']);
+    $c->assertSet('specialties_text', 'Hiring, Analytics, Cloud');
 });
 
 it('names the real server upload limit when PHP is what refused the file, and lets Livewire accept the largest app limit', function () {

@@ -104,6 +104,9 @@ class CompanyProfile extends Component
         $specialties = collect(explode(',', $this->specialties_text))
             ->map(fn ($s) => trim($s))->filter()->unique(fn ($s) => mb_strtolower($s))->take(20)->values()->all();
 
+        // Show what was actually stored, so a dropped duplicate disappears from the box too.
+        $this->specialties_text = implode(', ', $specialties);
+
         $company->update([
             'tagline' => $this->tagline ?: null,
             'about' => $this->about ?: null,
