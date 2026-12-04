@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\Sources\Adapters\RemoteOkAdapter;
 use App\Services\Sources\Adapters\RemotiveAdapter;
 use App\Services\Sources\SourceRunner;
+use App\Console\Concerns\TestDatabaseOnly;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -15,16 +16,14 @@ use Illuminate\Support\Facades\Http;
 /** Fixture data for browser tests. Refuses to run anywhere except the isolated test database. */
 class E2eSeed extends Command
 {
+    use TestDatabaseOnly;
+
     protected $signature = 'e2e:seed {--real : also copy real imported jobs from the dev database (read-only) for screenshots}';
     protected $description = 'Reset the TEST database and load fixture jobs for browser E2E tests (never touches jobhunter)';
 
     public function handle(): int
     {
-        if (app()->environment() !== 'testing' || DB::connection()->getDatabaseName() !== 'jobhunter_test') {
-            $this->error('Refused: only runs with APP_ENV=testing on jobhunter_test.');
-
-            return self::FAILURE;
-        }
+        $this->assertTestDatabaseOnly();
         Artisan::call('migrate:fresh', ['--force' => true]);
         app(\Database\Seeders\RolesAndPermissionsSeeder::class)->run();
         $this->call('db:seed', ['--class' => \Database\Seeders\SourceSeeder::class, '--force' => true]);
@@ -243,6 +242,7 @@ class E2eSeed extends Command
     /** Copy the newest real imported jobs (and their companies) from the dev database, read-only, for honest screenshots. */
     private function copyRealJobs(): void
     {
+        $this->assertTestDatabaseOnly();
         config(['database.connections.jobhunter_dev' => array_merge(config('database.connections.mysql'), ['database' => 'jobhunter', 'username' => 'root', 'password' => ''])]);
         $dev = DB::connection('jobhunter_dev');
         $jobs = $dev->table('jobs')->whereNotNull('published_at')->orderByDesc('published_at')->limit(500)->get()
@@ -271,9 +271,13 @@ class E2eSeed extends Command
         }
         unset($job);
         foreach (array_chunk($jobs, 100) as $chunk) {
-            DB::table('jobs')->insertOrIgnore($chunk);
+            DB::table('jobs')->insert($chunk);
         }
+        $present = DB::table('jobs')->whereIn('id', collect($jobs)->pluck('id'))->count();
         DB::purge('jobhunter_dev');
+        if ($present !== count($jobs)) {
+            throw new \RuntimeException("Real-job copy is partial: {$present} of ".count($jobs).' rows landed. Nothing was skipped silently.');
+        }
         $this->info('Copied '.count($jobs).' real jobs from the dev database.');
     }
 }

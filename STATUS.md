@@ -1337,3 +1337,9 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - design/graphite-demo-reference.css, admin-reference.css and the contrast notes added for reference. Graphite tokens json hover updated.
 - Not done: row actions on :focus-within belong to the admin tables (no row-action pattern exists in the app yet); will land with the admin work. Radios are still the browser default (the app has none in use).
 - Suite: 735 passed, 5011 assertions.
+
+## SEED-GUARD: fixture commands cannot reach production
+- e2e:seed and e2e:new-job share a `TestDatabaseOnly` guard that THROWS when APP_ENV is production, or when the environment is not testing or the database is not jobhunter_test. They are hidden from `artisan list` outside testing.
+- The real-job copy re-checks the guard, inserts without INSERT IGNORE, and throws if any copied row is missing afterwards.
+- Tests: FixtureCommandsGuardTest (4). Suite: 739 passed, 5021 assertions.
+- Not done: nothing prevents someone from setting APP_ENV=testing on a production host with a database named jobhunter_test; the database-name check is the second lock.
