@@ -122,6 +122,7 @@ Route::middleware(['auth', 'active', 'verified', 'staff'])->prefix('admin')->nam
     Route::get('/ai-usage', AdminAiUsage::class)->name('ai-usage');
     Route::get('/job-intelligence', AdminJobIntel::class)->name('job-intelligence');
     Route::get('/audit-logs', AuditLogs::class)->name('audit');
+    Route::get('/moderation', \App\Livewire\Admin\Moderation::class)->name('moderation');
     Route::get('/company-reviews', \App\Livewire\Admin\AdminCompanyReviews::class)->name('company-reviews');
     Route::get('/health', \App\Livewire\Admin\Health::class)->name('health');
     Route::get('/queue', \App\Livewire\Admin\QueueMonitor::class)->name('queue');

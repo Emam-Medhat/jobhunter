@@ -25,6 +25,16 @@
                             <article @class(['msg-bubble', 'mine' => (int) $m->sender_id === (int) auth()->id()]) wire:key="msg-{{ $m->id }}" data-testid="message-{{ $m->id }}">
                                 <p>{!! nl2br(e($m->body)) !!}</p>
                                 <p class="muted">{{ $m->sender?->displayName() }} &middot; {{ $m->created_at->toDayDateTimeString() }}@if($m->read_at) &middot; {{ __('read') }}@endif</p>
+                                @if((int) $m->sender_id !== (int) auth()->id())
+                                    <details class="sf-report">
+                                        <summary class="link">{{ __('Report') }}</summary>
+                                        <div class="sf-report-box">
+                                            <input type="text" maxlength="500" wire:model="reportReason.message-{{ $m->id }}" aria-label="{{ __('Why are you reporting this message') }}" data-testid="report-reason-message-{{ $m->id }}" placeholder="{{ __('Why are you reporting this?') }}">
+                                            <button type="button" class="btn secondary" wire:click="reportMessage({{ $m->id }})" data-testid="report-message-{{ $m->id }}">{{ __('Send report') }}</button>
+                                            @error('report.message-'.$m->id)<p class="err">{{ $message }}</p>@enderror
+                                        </div>
+                                    </details>
+                                @endif
                             </article>
                         @empty
                             <p class="muted" data-testid="thread-empty">{{ __('No messages in this conversation yet.') }}</p>

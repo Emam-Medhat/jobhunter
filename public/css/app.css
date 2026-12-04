@@ -592,3 +592,9 @@ body.landing-body{background:radial-gradient(90% 60% at 8% -10%,#EFEAFF 0,transp
 .sf-media img { aspect-ratio: 16 / 9; }
 .sf-media-btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .sf-media video { grid-column: 1 / -1; }
+
+/* Phase MOD1: report control */
+.sf-report { display: inline-block; margin-left: 8px; }
+.sf-report summary { cursor: pointer; font-size: 13px; }
+.sf-report-box { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+.sf-report-box input { max-width: 260px; }

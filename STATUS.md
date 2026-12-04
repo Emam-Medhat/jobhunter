@@ -742,3 +742,21 @@ Honest limits of this phase:
 - Images render in a 16:9 box with `object-fit: cover`, so a portrait photo is cropped. There is no lightbox and no alt text editing.
 - Nothing re-encodes uploads, so EXIF metadata (including GPS) stays in the file as uploaded.
 - The storage allowance is enforced on upload only; lowering a plan does not delete existing files.
+
+## Phase MOD1: reports and moderation (Dec 4, 2026)
+
+- Migration `2026_12_04_180000_phaseMOD1_moderation` (additive only): new `content_reports` (reporter, type, target_id, reason, status, handled_by, handled_at, note) and a `hidden_at` column on posts, post_comments and messages.
+- Users can report a post, a comment or a message with a reason. Empty reasons are refused, a second open report by the same person on the same row is refused, and a report about content that no longer exists is refused.
+- Admin queue at `/admin/moderation` (staff only): open count, filter by status, the reporter, the reason, a quoted excerpt of the reported content, and three actions - hide, delete, dismiss. A note typed on the page is stored with the action.
+- Hide keeps the row and takes it out of view: a hidden post leaves the feed and the company page (and its tab count), a hidden comment disappears from the feed, a hidden message disappears from the thread. Nothing is destroyed, so the record survives.
+- Delete removes the row for good, purges a post's media files first, and closes the report. Dismiss leaves the content alone and closes the report.
+- Every hide, delete and dismiss writes an audit row (`moderation.hidden`, `moderation.deleted`, `moderation.dismissed`) with the type and the target id.
+- When several people report the same row, handling one closes the others with the same outcome, so the queue does not keep duplicates.
+- Tests: ModerationTest 10 passed (42 assertions) - report once, report comment and message, staff-only queue, staff see reason and content, hide removes it from the feed and audits, delete removes post and media, dismiss keeps content, hidden comment and hidden message leave view, unknown target refused. Full Pest 473 passed (2282 assertions).
+- Browser E2E: batch1 logs in as staff, opens the queue, finds the seeded report, hides it and reads the confirmation. 12 steps green, screenshot /downloads/b1-moderation-light.png (inspected: header count, filter, note field, report card with reason and quoted content, three actions).
+
+Honest limits of this phase:
+- There is no appeal, no reporter notification and no message to the author when their content is hidden or deleted. The action is recorded, but the person affected is not told.
+- Hidden content is hidden everywhere it is rendered by the queries above; there is no separate "shadow" mode and no way for the author to see their own hidden row.
+- No automated detection, no keyword filter, no rate limit on reporting beyond the duplicate check.
+- Moderators see the content inline in the queue; there is no full-content view with media for a reported post, only the text excerpt.

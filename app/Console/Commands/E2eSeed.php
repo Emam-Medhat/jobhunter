@@ -170,6 +170,14 @@ class E2eSeed extends Command
         $second->profile()->create([]);
         \App\Models\CandidateProfile::factory()->create(['user_id' => $second->id, 'full_name' => 'Second Fixture', 'headline' => 'Product designer']);
 
+        // Phase MOD1 fixture: one open report, so the moderation queue has a real row (test DB only).
+        if (! \App\Models\ContentReport::where('reporter_id', $u->id)->exists()) {
+            $reportedPost = \App\Models\Post::create([
+                'user_id' => $second->id, 'body' => 'Reported fixture post: buy my thing, cheapest prices.', 'visibility' => \App\Models\Post::PUBLIC,
+            ]);
+            \App\Services\Moderation\Moderation::report($u, 'post', $reportedPost->id, 'Looks like spam, not a real job update.');
+        }
+
         $this->info('E2E fixtures ready (fake HTTP, test DB).');
 
         return self::SUCCESS;

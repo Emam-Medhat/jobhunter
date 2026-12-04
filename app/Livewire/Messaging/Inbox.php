@@ -18,6 +18,7 @@ class Inbox extends Component
 
     public string $body = '';
     public ?string $message = null;
+    public array $reportReason = [];
 
     public function mount(): void
     {
@@ -51,6 +52,20 @@ class Inbox extends Component
         $this->message = __('Sent.');
     }
 
+    /** Phase MOD1: report a message for a moderator to look at. */
+    public function reportMessage(int $id): void
+    {
+        try {
+            \App\Services\Moderation\Moderation::report(Auth::user(), 'message', $id, (string) ($this->reportReason['message-'.$id] ?? ''));
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->addError('report.message-'.$id, $e->validator->errors()->first());
+
+            return;
+        }
+        unset($this->reportReason['message-'.$id]);
+        $this->message = __('Reported. A moderator will look at it.');
+    }
+
     /** Every thread this user is part of, newest activity first. */
     private function threads()
     {
@@ -70,7 +85,7 @@ class Inbox extends Component
         return view('livewire.messaging.inbox', [
             'threads' => $threads,
             'open' => $open,
-            'messages' => $open ? $open->messages()->with('sender.candidateProfile')->get() : collect(),
+            'messages' => $open ? $open->messages()->whereNull('hidden_at')->with('sender.candidateProfile')->get() : collect(),
             'unread' => Messaging::unreadCount(Auth::user()),
         ]);
     }

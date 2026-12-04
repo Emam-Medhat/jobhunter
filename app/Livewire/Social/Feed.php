@@ -24,6 +24,7 @@ class Feed extends Component
     public string $visibility = Post::CONNECTIONS;
     public array $comments = [];   // post id => draft text
     public array $media = [];      // uploaded images or one video
+    public array $reportReason = [];   // 'post-{id}' / 'comment-{id}' => reason text
     public ?string $message = null;
 
     public function post(): void
@@ -104,6 +105,21 @@ class Feed extends Component
         $author?->notify(new PostActivity(Auth::user()->displayName(), $action, mb_substr($post->body, 0, 120), url('/feed')));
     }
 
+    /** Phase MOD1: report a post or a comment for a moderator to look at. */
+    public function report(string $type, int $id): void
+    {
+        $key = $type.'-'.$id;
+        try {
+            \App\Services\Moderation\Moderation::report(Auth::user(), $type, $id, (string) ($this->reportReason[$key] ?? ''));
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->addError('report.'.$key, $e->validator->errors()->first());
+
+            return;
+        }
+        unset($this->reportReason[$key]);
+        $this->message = __('Reported. A moderator will look at it.');
+    }
+
     public function deletePost(int $postId): void
     {
         $post = Post::findOrFail($postId);
@@ -120,8 +136,11 @@ class Feed extends Component
 
         // Same rule as Post::visibleTo(): your own posts, your connections' posts, and public posts.
         return view('livewire.social.feed', [
-            'posts' => Post::with(['user.candidateProfile', 'comments.user.candidateProfile', 'reactions', 'media'])
+            'posts' => Post::with(['user.candidateProfile', 'reactions', 'media',
+                    'comments' => fn ($q) => $q->whereNull('hidden_at'),
+                    'comments.user.candidateProfile'])
                 ->whereNull('company_id')   // company posts live on the company page
+                ->whereNull('hidden_at')    // a hidden post leaves the feed, it is not deleted
                 ->where(function ($q) use ($me, $connectionIds) {
                     $q->where('user_id', $me)
                         ->orWhereIn('user_id', $connectionIds)

@@ -61,12 +61,33 @@
                 <span class="muted">{{ trans_choice(':count comment|:count comments', $post->comments_count, ['count' => $post->comments_count]) }}</span>
                 @if((int) $post->user_id === (int) auth()->id())
                     <button type="button" class="link" wire:click="deletePost({{ $post->id }})" data-testid="delete-{{ $post->id }}">{{ __('Delete') }}</button>
+                @else
+                    <details class="sf-report">
+                        <summary class="link">{{ __('Report') }}</summary>
+                        <div class="sf-report-box">
+                            <input type="text" maxlength="500" wire:model="reportReason.post-{{ $post->id }}" aria-label="{{ __('Why are you reporting this post') }}" data-testid="report-reason-post-{{ $post->id }}" placeholder="{{ __('Why are you reporting this?') }}">
+                            <button type="button" class="btn secondary" wire:click="report('post', {{ $post->id }})" data-testid="report-post-{{ $post->id }}">{{ __('Send report') }}</button>
+                            @error('report.post-'.$post->id)<p class="err">{{ $message }}</p>@enderror
+                        </div>
+                    </details>
                 @endif
             </div>
             @if($post->comments->isNotEmpty())
                 <ul class="sf-comments">
                     @foreach($post->comments as $comment)
-                        <li><strong>{{ $comment->user->displayName() }}</strong> <span class="muted">{{ $comment->created_at->diffForHumans() }}</span><br>{!! nl2br(e($comment->body)) !!}</li>
+                        <li>
+                            <strong>{{ $comment->user->displayName() }}</strong> <span class="muted">{{ $comment->created_at->diffForHumans() }}</span><br>{!! nl2br(e($comment->body)) !!}
+                            @if((int) $comment->user_id !== (int) auth()->id())
+                                <details class="sf-report">
+                                    <summary class="link">{{ __('Report') }}</summary>
+                                    <div class="sf-report-box">
+                                        <input type="text" maxlength="500" wire:model="reportReason.comment-{{ $comment->id }}" aria-label="{{ __('Why are you reporting this comment') }}" data-testid="report-reason-comment-{{ $comment->id }}" placeholder="{{ __('Why are you reporting this?') }}">
+                                        <button type="button" class="btn secondary" wire:click="report('comment', {{ $comment->id }})" data-testid="report-comment-{{ $comment->id }}">{{ __('Send report') }}</button>
+                                        @error('report.comment-'.$comment->id)<p class="err">{{ $message }}</p>@enderror
+                                    </div>
+                                </details>
+                            @endif
+                        </li>
                     @endforeach
                 </ul>
             @endif

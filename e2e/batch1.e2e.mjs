@@ -191,6 +191,25 @@ try {
     await page.screenshot({ path: shots + '/b1-messages.png', fullPage: false });
   });
 
+  await step('moderation: staff hide a reported post', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const admin = await ctx.newPage();
+    await admin.goto(base + '/login');
+    await admin.fill('input[type=email]', 'e2e-admin@example.test');
+    await admin.fill('input[type=password]', 'E2e-fixture-pass-1');
+    await Promise.all([admin.waitForURL(u => !u.pathname.includes('/login')), admin.click('button[type=submit]')]);
+    await admin.goto(base + '/admin/moderation');
+    await admin.waitForSelector('[data-testid=moderation]');
+    const queue = await admin.textContent('[data-testid=moderation]');
+    assert.ok(queue.includes('Looks like spam'), 'report reason missing: ' + queue.slice(0, 200));
+    await admin.screenshot({ path: shots + '/b1-moderation-light.png', fullPage: false });
+    await admin.click('[data-testid^=report-hide-]');
+    await admin.waitForSelector('[data-testid=moderation-message]');
+    const after = await admin.textContent('[data-testid=moderation-message]');
+    assert.ok(after.includes('hidden'), 'hide confirmation missing: ' + after);
+    await ctx.close();
+  });
+
   await step('no uncaught page errors', async () => {
     assert.deepEqual(errors, []);
   });
