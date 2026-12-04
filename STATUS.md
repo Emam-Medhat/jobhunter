@@ -1162,3 +1162,11 @@ Terms read on 2026-12-04 before adding anything:
 - Real run, same 500 Himalayas jobs (`jobhunter_match`, throwaway): matcher salary criterion computed 139 -> 217 (unknown 361 -> 283); jobs with a usable USD/year figure 139 -> 234 (17 of them from text). Jobs with fewer than 3 named skills 141 -> 102 (zero skills 41 -> 30). Bands 70+/50-69/30-49/under 30: 0/5/194/301 -> 0/7/217/276 (max 57, min 12).
 - Tests: `Match2SalaryTest` (5). Full suite 671 passed, 3690 assertions.
 - Not done: 283 jobs still have no computable salary (most state none; no guessing). Bare "$" with no evidence stays not computed. Non-English postings are not parsed. Currencies outside `config/fx.php` get a period but no USD figure.
+
+## MATCH2 follow-up: Arabic plurals, salary units, sidebar footer
+
+- Plurals: Laravel's selector already knows the six Arabic forms (zero, one, two, 3-10, 11-99, 100+), but the ar.json strings had two. Every `trans_choice` string used in views or classes now has six forms (22 strings, several that had no Arabic at all). New test scans the code for every trans_choice key and fails if one lacks six forms, and renders 0, 1, 2, 3, 11, 100, 500 for matches, scored jobs and companies. The "years" in the experience note now uses the plural of the real number ("سنة واحدة", "سنتان", "3 سنوات", "11 سنة").
+- Salary note: the engine stores the numbers, the currency code and the period; the sentence is built when shown. Arabic names the currency and period (دولار/سنة, جنيه مصري/شهر) and wraps each number in a left-to-right isolate so bidi cannot reorder it. English keeps "USD/year". Digits stay Western, as everywhere else on the site. Engine VERSION 6.
+- Sidebar: the plan chip passes the plan name through translation (Free, Pro, Premium in ar.json). The account name keeps its start and ends with an ellipsis in RTL; the log-out button is icon-only with an accessible label.
+- Tests: Match2ArabicTest (5). Full suite 676 passed, 3753 assertions.
+- Not done: other `__()` strings that embed a count in a sentence without trans_choice (none found in match, jobs, companies or notifications views; I did not audit every admin view). Plan names other than Free, Pro, Premium would show in English until added to ar.json.

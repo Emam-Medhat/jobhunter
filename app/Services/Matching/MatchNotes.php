@@ -9,8 +9,19 @@ class MatchNotes
     {
         if (! $note) { return null; }
         [$code, $p] = [$note[0], $note[1] ?? []];
-        $p = array_map(fn ($v) => is_string($v) ? __($v) : $v, $p);
-        $p = array_map(fn ($v) => is_float($v) ? rtrim(rtrim(number_format($v, 1, '.', ''), '0'), '.') : $v, $p);
+        $money = in_array($code, ['salary_reaches', 'salary_below', 'salary_from_reaches'], true) && isset($p['per']);
+        if ($money) {   // amounts and units are formatted for the current language; the number is isolated so bidi cannot reorder it
+            $unit = self::currencyName((string) $p['cur']).'/'.self::periodName((string) $p['per']);
+            $p['max'] = self::amount($p['max']).' '.$unit; $p['floor'] = self::amount($p['floor']).' '.$unit; 
+            unset($p['per']);
+        }
+        if ($code === 'experience_cmp') {
+            $p['req'] = trans_choice(':count year|:count years', is_numeric($p['req']) ? (float) $p['req'] : 0, ['count' => self::num($p['req'])]);
+            $p['you'] = trans_choice(':count year|:count years', is_numeric($p['you']) ? (float) $p['you'] : 0, ['count' => self::num($p['you'])]);
+        }
+        $fixed = $money || $code === 'experience_cmp';   // these were already built for the current language
+        $p = array_map(fn ($v) => is_string($v) && (! $fixed || in_array($v, ['estimated with a fixed rate table', 'same currency and period'], true)) ? __($v) : $v, $p);
+        $p = array_map(fn ($v) => is_float($v) && ! $money ? rtrim(rtrim(number_format($v, 1, '.', ''), '0'), '.') : $v, $p);
 
         return match ($code) {
             'title_unknown' => __('No target title or past title to compare.'),
@@ -22,7 +33,7 @@ class MatchNotes
             'skills_cmp' => __(':have of :total skills the job mentions are in your profile.', $p),
             'skills_cmp_few' => __(':have of :total skills the job mentions are in your profile. The job names few skills, so it is scored out of :min.', $p),
             'skills_none_named' => __('The posting names no skills we recognise, so skills did not affect the score.'),
-            'experience_cmp' => __('The job asks for about :req years; you have :you.', $p),
+            'experience_cmp' => __('The job asks for about :req; you have :you.', $p),
             'experience_job_unknown' => __('The posting does not state years of experience.'),
             'experience_cand_unknown' => __('Your years of experience are not known.'),
             'location_city' => __('The job is in :city, one of your cities.', $p),
@@ -41,9 +52,9 @@ class MatchNotes
             'salary_floor_period' => __('Say whether your salary floor is per hour, month or year.'),
             'salary_job_period' => __('The job states a salary but not whether it is per hour, month or year.'),
             'salary_job_currency' => __('The job\'s salary cannot be compared with yours.'),
-            'salary_reaches' => __('The job pays up to :max :cur, which reaches your floor of :floor (:est).', $p),
-            'salary_below' => __('The job pays up to :max :cur, below your floor of :floor (:est).', $p),
-            'salary_from_reaches' => __('The job pays from :max :cur, which already reaches your floor of :floor (:est).', $p),
+            'salary_reaches' => __('The job pays up to :max, which reaches your floor of :floor (:est).', $p),
+            'salary_below' => __('The job pays up to :max, below your floor of :floor (:est).', $p),
+            'salary_from_reaches' => __('The job pays from :max, which already reaches your floor of :floor (:est).', $p),
             'salary_from_only' => __('The job states only a starting salary, below your floor, so the real pay is unknown.'),
             'remote_any' => __('You are open to any workplace type.'),
             'remote_cand_unknown' => __('You have not set a remote preference.'),
@@ -53,6 +64,20 @@ class MatchNotes
             default => null,
         };
     }
+
+    private static function num(mixed $v): string { return is_numeric($v) ? rtrim(rtrim(number_format((float) $v, 1, '.', ''), '0'), '.') : (string) $v; }
+
+    /** 183800 -> "183,800", wrapped in left-to-right isolates in right-to-left languages. */
+    private static function amount(mixed $v): string
+    {
+        $n = number_format((float) $v);
+
+        return in_array(app()->getLocale(), ['ar'], true) ? "\u{2066}".$n."\u{2069}" : $n;
+    }
+
+    private static function currencyName(string $code): string { return \Illuminate\Support\Facades\Lang::has('currency:'.$code) ? __('currency:'.$code) : $code; }
+
+    private static function periodName(string $per): string { return \Illuminate\Support\Facades\Lang::has('period:'.$per) ? __('period:'.$per) : $per; }
 
     public static function statusLabel(string $s): string
     {

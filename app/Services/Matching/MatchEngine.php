@@ -11,7 +11,7 @@ use App\Models\Job;
 class MatchEngine
 {
     /** Bump when scoring rules change, so every stored score is recomputed. */
-    public const VERSION = 5;
+    public const VERSION = 6;
     public const MIN_SKILLS = 3;
     public const GATE_BELOW = 30;
     public const CAP_MISS = 39;
@@ -121,16 +121,16 @@ class MatchEngine
         $open = ! $jMax;   // "from X": only a lower bound is known
         $val = $open ? $jMin : $jMax;
         if ($job->salary_period && $jCur && strcasecmp($jCur, $c->currency) === 0 && $job->salary_period === $c->floorPeriod) {
-            $max = (float) $val; $floor = (float) $c->expectedSalary; $cur = strtoupper($c->currency); $est = false;
+            $max = (float) $val; $floor = (float) $c->expectedSalary; $cur = strtoupper($c->currency); $per = $c->floorPeriod; $est = false;
         } elseif ($open ? $job->salary_min_usd_year : $job->salary_max_usd_year) {
-            $max = (float) ($open ? $job->salary_min_usd_year : $job->salary_max_usd_year); $floor = $c->expectedSalary * $mult * $rate; $cur = 'USD/year'; $est = true;
+            $max = (float) ($open ? $job->salary_min_usd_year : $job->salary_max_usd_year); $floor = $c->expectedSalary * $mult * $rate; $cur = 'USD'; $per = 'year'; $est = true;
         } else {
             return [null, [$job->salary_period ? 'salary_job_currency' : 'salary_job_period']];
         }
         if ($open && $max < $floor) { return [null, ['salary_from_only']]; }   // a lower bound below your floor says nothing about the real pay
         $score = $max >= $floor ? 100 : (int) round(100 * $max / $floor);
 
-        return [$score, [$open ? 'salary_from_reaches' : ($max >= $floor ? 'salary_reaches' : 'salary_below'), ['max' => number_format($max), 'floor' => number_format($floor), 'cur' => $cur, 'est' => $est ? 'estimated with a fixed rate table' : 'same currency and period']]];
+        return [$score, [$open ? 'salary_from_reaches' : ($max >= $floor ? 'salary_reaches' : 'salary_below'), ['max' => (int) round($max), 'floor' => (int) round($floor), 'cur' => $cur, 'per' => $per, 'est' => $est ? 'estimated with a fixed rate table' : 'same currency and period']]];
     }
 
     /** Workplace type against the candidate's remote preference. Unknown when either side did not say. */

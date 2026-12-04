@@ -688,3 +688,9 @@ h1,h2,h3{overflow-wrap:anywhere}
 .match-criteria li{display:flex;flex-wrap:wrap;gap:.35rem .6rem;align-items:baseline;padding:.4rem 0;border-bottom:1px solid var(--line-2)}
 .badge.crit-match{background:var(--ok-soft);color:var(--ok)}.badge.crit-partial{background:var(--warn-soft);color:var(--warn)}.badge.crit-miss{background:var(--danger-soft);color:var(--danger)}.badge.crit-unknown{background:var(--info-soft);color:var(--muted)}
 .tune-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}.tune-grid label{display:grid;gap:.25rem}
+
+/* MATCH2: sidebar footer. The account name keeps its start and ends with an ellipsis in both directions; the log-out label is icon-only (still announced). */
+.sidebar-user strong{unicode-bidi:plaintext;text-align:start}
+[dir=rtl] .sidebar-user div{text-align:start}
+.sidebar-user .link .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sidebar-user .link{flex-shrink:0}
