@@ -1270,3 +1270,12 @@ Read on 2026-12-04. Public pages and JobPosting structured data are two separate
 - A mail failure cannot undo a sign-in that already happened: the send is wrapped and the exception is reported, not thrown at the login.
 - Tests: `RecoveryCodeEmailTest` (2). The mailable renders in English and Arabic with the IP, the Arabic month, the right plural and `dir="rtl"`, and a null IP reads "غير معروف"; a real recovery-code sign-in through `TwoFactorChallenge` sends exactly one message to the owner with the correct remaining count. Full suite 716 passed, 4782 assertions.
 - Not done: mail is on the `log` driver today, so nothing leaves the server; this starts working the moment SMTP is configured. Nothing is queued, so a slow SMTP server would slow that one login. No test covers an SMTP failure beyond the try/catch.
+
+## SRC-PUB1: public job pages with attribution (item 1)
+- New logged-out page `/listing/{job}` (route `public.job`). It renders only when the job is active, is not employer-posted, has at least one source record, and every source has `public_visible`. Otherwise 404 (expired jobs are removed, as the Himalayas terms require).
+- `public_visible` is on for Remotive, Remote OK, Himalayas and Jobicy only (migration `2026_12_06_090000`, plus SourceSeeder for new installs). The other five stay off. Nothing was enabled or scheduled.
+- Attribution: source name linked to the stored original listing URL. Links are plain follow links (no nofollow), which Remote OK requires. The apply button uses the stored record `application_url` unchanged (Himalayas rule).
+- JobPosting JSON-LD: generator built, gated by new column `sources.structured_data_allowed` (default false, false for all rows). Remotive and Himalayas forbid it. Remote OK: only its API `legal` text was found, with no clause on structured data. Jobicy docs: no clause found by search of the fetched page. Because the page sends users out to apply, and silence is not permission, both stay false. No source emits markup today.
+- Tests: attribution per source, no ld+json for any source without the flag, 404 for non-public, expired and source-less jobs, the generator with a fake allowed source (real values only, no salary or date when absent). SeoTest default-private test updated to the decided four.
+- Not done: employer-posted jobs have no public page (not source-attributed, decision pending); no sitemap.
+- Suite: 722 passed, 4825 assertions.

@@ -25,10 +25,10 @@ class SourceSeeder extends Seeder
         foreach ($rows as [$key, $name, $status, $interval, $attr, $terms]) {
             // Never overwrites status/enabled of an existing row; "working" is only set by a verified real fetch.
             $meta = [
-                'remotive' => ['max_requests_per_day' => 4, 'limit_basis' => 'documented', 'limit_note' => 'Documented by Remotive: about 4 calls a day advised, more than 2 per minute is blocked. Data is delayed 24 hours.'],
-                'remoteok' => ['max_requests_per_day' => 4, 'limit_basis' => 'internal', 'limit_note' => 'Remote OK publishes no numeric limit we could verify. 4 per day is our own conservative choice.'],
-                'jobicy' => ['max_requests_per_day' => 4, 'limit_basis' => 'internal', 'limit_note' => 'Jobicy allows 30 requests per second per IP and asks for caching. 4 runs a day, one page at a time, is our own conservative choice. The API only returns jobs from the last 7 days.'],
-                'himalayas' => ['max_requests_per_day' => 4, 'limit_basis' => 'internal', 'redistributable' => false, 'limit_note' => 'Himalayas publishes no numeric limit for keyless use. 4 runs a day of at most 10 pages is our own choice. Apply links stay as supplied, jobs are shown only inside this app.'],
+                'remotive' => ['public_visible' => true, 'max_requests_per_day' => 4, 'limit_basis' => 'documented', 'limit_note' => 'Documented by Remotive: about 4 calls a day advised, more than 2 per minute is blocked. Data is delayed 24 hours.'],
+                'remoteok' => ['public_visible' => true, 'max_requests_per_day' => 4, 'limit_basis' => 'internal', 'limit_note' => 'Remote OK publishes no numeric limit we could verify. 4 per day is our own conservative choice.'],
+                'jobicy' => ['public_visible' => true, 'max_requests_per_day' => 4, 'limit_basis' => 'internal', 'limit_note' => 'Jobicy allows 30 requests per second per IP and asks for caching. 4 runs a day, one page at a time, is our own conservative choice. The API only returns jobs from the last 7 days.'],
+                'himalayas' => ['public_visible' => true, 'max_requests_per_day' => 4, 'limit_basis' => 'internal', 'redistributable' => false, 'limit_note' => 'Himalayas publishes no numeric limit for keyless use. 4 runs a day of at most 10 pages is our own choice. Apply links stay as supplied, jobs are shown only inside this app.'],
                 'greenhouse' => ['max_requests_per_day' => 96, 'limit_basis' => 'internal', 'limit_note' => 'Public board API, no numeric limit verified. Our own choice.'],
                 'lever' => ['max_requests_per_day' => 96, 'limit_basis' => 'internal', 'limit_note' => 'Public postings API, no numeric limit verified. Our own choice.'],
                 'usajobs' => ['limit_basis' => 'internal', 'limit_note' => 'Numeric limit not verified. Needs the user\'s registered key.', 'credentials_status' => 'missing'],

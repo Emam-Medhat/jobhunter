@@ -34,16 +34,16 @@ it('points robots.txt at the sitemap', function () {
     expect($robots)->toContain('Disallow: /admin');
 });
 
-it('keeps every source private by default with a per-source switch', function () {
+it('keeps all but the four attributed sources private with a per-source switch', function () {
     $this->seed(\Database\Seeders\SourceSeeder::class);
 
-    expect(\App\Models\Source::where('public_visible', true)->count())->toBe(0);
+    expect(\App\Models\Source::where('public_visible', true)->pluck('key')->sort()->values()->all())->toBe(['himalayas', 'jobicy', 'remoteok', 'remotive']);
 
     $s = \App\Models\Source::where('key', 'greenhouse')->first();
     $s->forceFill(['public_visible' => true])->save();
 
     expect($s->fresh()->public_visible)->toBeTrue();
-    expect(\App\Models\Source::where('public_visible', true)->count())->toBe(1);
+    expect(\App\Models\Source::where('public_visible', true)->count())->toBe(5);
 });
 
 it('publishes no JobPosting structured data while job pages are behind the sign-in wall', function () {

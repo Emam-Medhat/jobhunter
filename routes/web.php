@@ -98,6 +98,8 @@ Route::post('/language/{locale}', function (\Illuminate\Http\Request $request, s
     return back();
 })->name('language.switch');
 
+Route::get('/listing/{job}', [\App\Http\Controllers\PublicJobController::class, 'show'])->whereNumber('job')->name('public.job');
+
 Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
     Route::get('/jobs', Jobs::class)->name('jobs');
