@@ -48,7 +48,7 @@
     @else
     @if($importMessage)<p role="status" class="notice" data-testid="import-message">{{ $importMessage }}</p>@endif
     <nav class="tabs" aria-label="Job lists">
-        @foreach(['all' => 'All jobs', 'saved' => 'Saved', 'favorites' => 'Favorites', 'applied' => 'Applied'] as $k => $label)
+        @foreach(['all' => __('All jobs'), 'saved' => __('Saved'), 'favorites' => __('Favorites'), 'applied' => __('Applied')] as $k => $label)
             <button type="button" wire:click="$set('view', '{{ $k }}')" data-view="{{ $k }}" @class(['tab', 'active' => $view === $k])>{{ $label }}</button>
         @endforeach
     </nav>
@@ -99,14 +99,14 @@
             </div>
             <p class="muted">
                 @foreach($job->records as $r)
-                    <span class="attribution">{{ $r->source->attribution_text ?: 'Source: '.$r->source->name }}
-                        &mdash; <a href="{{ $r->original_url }}" target="_blank" rel="noopener noreferrer nofollow">View original posting</a></span>@if(! $loop->last)<br>@endif
+                    <span class="attribution">{{ $r->source->attribution_text ?: __('Source:').' '.$r->source->name }}
+                        &mdash; <a href="{{ $r->original_url }}" target="_blank" rel="noopener noreferrer nofollow">{{ __('View original posting') }}</a></span>@if(! $loop->last)<br>@endif
                 @endforeach
             </p>
             <p class="actions">
-                <button type="button" wire:click="toggle({{ $job->id }}, 'saved')" data-action="saved" aria-pressed="{{ $st?->saved ? 'true' : 'false' }}">{{ $st?->saved ? 'Saved' : 'Save' }}</button>
-                <button type="button" wire:click="toggle({{ $job->id }}, 'favorite')" data-action="favorite" aria-pressed="{{ $st?->favorite ? 'true' : 'false' }}">{{ $st?->favorite ? 'Favorited' : 'Favorite' }}</button>
-                <button type="button" wire:click="toggle({{ $job->id }}, 'applied')" data-action="applied" aria-pressed="{{ $st?->applied_at ? 'true' : 'false' }}">{{ $st?->applied_at ? 'Applied (undo)' : 'Mark as applied' }}</button>
+                <button type="button" wire:click="toggle({{ $job->id }}, 'saved')" data-action="saved" aria-pressed="{{ $st?->saved ? 'true' : 'false' }}">{{ $st?->saved ? __('Saved') : __('Save') }}</button>
+                <button type="button" wire:click="toggle({{ $job->id }}, 'favorite')" data-action="favorite" aria-pressed="{{ $st?->favorite ? 'true' : 'false' }}">{{ $st?->favorite ? __('Favorited') : __('Favorite') }}</button>
+                <button type="button" wire:click="toggle({{ $job->id }}, 'applied')" data-action="applied" aria-pressed="{{ $st?->applied_at ? 'true' : 'false' }}">{{ $st?->applied_at ? __('Applied (undo)') : __('Mark as applied') }}</button>
             </p>
         </article>
     @empty
