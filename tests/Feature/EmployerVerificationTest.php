@@ -127,3 +127,27 @@ it('leaves verified_at alone for a company nobody approved', function () {
     EmployerVerification::create(['company_id' => $company->id, 'requested_by' => $company->owner_user_id, 'status' => 'pending']);
     expect($company->fresh()->verified_at)->toBeNull();
 });
+
+it('tells the employer in the app when a request is approved or rejected, and that they can ask again', function () {
+    [$e1] = evEmployer('Notify Approve Co');
+    [$e2] = evEmployer('Notify Reject Co');
+    Livewire::actingAs($e1)->test(CompanyProfile::class)->call('requestVerification');
+    Livewire::actingAs($e2)->test(CompanyProfile::class)->call('requestVerification');
+    $admin = makeUser('admin');
+
+    $r1 = EmployerVerification::where('requested_by', $e1->id)->sole();
+    $r2 = EmployerVerification::where('requested_by', $e2->id)->sole();
+    Livewire::actingAs($admin)->test(Verifications::class)
+        ->call('approve', $r1->id)
+        ->set('note', 'We could not match the domain to the company.')
+        ->call('reject', $r2->id);
+
+    $a = $e1->notifications()->sole();
+    expect($a->data['kind'])->toBe('verification_decided')->and($a->data['approved'])->toBeTrue();
+    $b = $e2->notifications()->sole();
+    expect($b->data['approved'])->toBeFalse()->and($b->data['note'])->toBe('We could not match the domain to the company.');
+
+    $this->actingAs($e1)->get('/notifications')->assertOk()->assertSee('was approved');
+    $this->actingAs($e2)->get('/notifications')->assertOk()->assertSee('was not approved')->assertSee('You can ask again')->assertSee('We could not match the domain');
+    expect($admin->notifications()->count())->toBe(0);
+});

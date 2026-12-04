@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Models\EmployerVerification;
+use App\Notifications\VerificationDecided;
 use App\Services\AuditLogger;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
@@ -32,6 +33,7 @@ class Verifications extends Component
         $request = $this->pending($id);
         $request->decide(Auth::user(), true, $this->note ?: null);
         AuditLogger::log('employer.verification_approved', $request->company);
+        $request->requester?->notify(new VerificationDecided($request->company->name, true, $request->admin_note));
         $this->reset('note');
         $this->message = __('Approved. The company now shows the verified badge.');
     }
@@ -41,6 +43,7 @@ class Verifications extends Component
         $request = $this->pending($id);
         $request->decide(Auth::user(), false, $this->note ?: null);
         AuditLogger::log('employer.verification_rejected', $request->company);
+        $request->requester?->notify(new VerificationDecided($request->company->name, false, $request->admin_note));
         $this->reset('note');
         $this->message = __('Rejected. The company is not verified and the employer sees why.');
     }

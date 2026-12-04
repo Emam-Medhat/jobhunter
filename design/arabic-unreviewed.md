@@ -27,3 +27,7 @@ One line per string: key | Arabic | where it appears. Add new lines here in the 
 - Your own tracker. Moving a card only records it here. For a company on this site, marking a job as applied shows you to them as a self-reported applicant, nothing more. No application is submitted for you. | متتبعك الخاص. نقل البطاقة يسجّلها هنا فقط. إذا كانت الشركة على هذا الموقع، فتحديد الوظيفة كمُتقدَّم لها يعرضك لها كمتقدّم أبلغ بنفسه، ولا شيء غير ذلك. لا يُقدَّم أي طلب نيابةً عنك. | My applications header, rewritten after PIPE1
 - This employer will only see a candidate number, because your profile is private. | سيرى صاحب العمل رقم مرشح فقط، لأن ملفك خاص. | Notice after marking applied with a private profile
 - Make my profile public | اجعل ملفي عاماً | Link in that notice
+- Your verification request for :company was approved. The verified badge now shows on your company page. | تمت الموافقة على طلب التوثيق الخاص بـ :company. تظهر شارة التوثيق الآن على صفحة شركتك. | In-app notification when an admin decides a verification request
+- Your verification request for :company was not approved. You can ask again from your company profile. | لم تتم الموافقة على طلب التوثيق الخاص بـ :company. يمكنك تقديم الطلب مرة أخرى من ملف شركتك. | In-app notification when an admin decides a verification request
+- Note from the reviewer: :note | ملاحظة من المراجع: :note | In-app notification when an admin decides a verification request
+- Open company profile | افتح ملف الشركة | In-app notification when an admin decides a verification request

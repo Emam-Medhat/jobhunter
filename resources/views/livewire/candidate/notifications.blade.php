@@ -39,6 +39,14 @@
                     <strong>{{ $n->data['actor'] ?? __('Someone') }}</strong>
                     {{ ($n->data['action'] ?? '') === 'accepted' ? __('accepted your connection request.') : __('sent you a connection request.') }}
                     <p class="u-mt-1"><a href="{{ $n->data['url'] ?? '/connections' }}">{{ __('Open connections') }}</a></p>
+                @elseif(($n->data['kind'] ?? '') === 'verification_decided')
+                    @if($n->data['approved'] ?? false)
+                        <strong data-testid="verification-decided-approved">{{ __('Your verification request for :company was approved. The verified badge now shows on your company page.', ['company' => $n->data['company'] ?? '']) }}</strong>
+                    @else
+                        <strong data-testid="verification-decided-rejected">{{ __('Your verification request for :company was not approved. You can ask again from your company profile.', ['company' => $n->data['company'] ?? '']) }}</strong>
+                    @endif
+                    @if($n->data['note'] ?? null)<p class="u-mt-1 muted">{{ __('Note from the reviewer: :note', ['note' => $n->data['note']]) }}</p>@endif
+                    <p class="u-mt-1"><a href="{{ $n->data['url'] ?? '/employer/company' }}">{{ __('Open company profile') }}</a></p>
                 @elseif(($n->data['kind'] ?? '') === 'staff_data_viewed')
                     <strong data-testid="staff-viewed-note">{{ __('Our staff looked at your account data') }}</strong>
                     <p class="u-mt-1">{{ __('Sections viewed: :sections', ['sections' => (new \App\Notifications\StaffViewedYourData($n->data['sections'] ?? [], ''))->sectionNames()]) }}</p>
