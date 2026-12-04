@@ -34,6 +34,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'suspended_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_secret' => 'encrypted',
             'profile_public' => 'boolean',
@@ -89,6 +90,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(CandidateProfile::class);
     }
 
+    public function applications(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Application::class)->latest('id');
+    }
+
     public function posts(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(Post::class)->latest();
@@ -124,6 +130,52 @@ class User extends Authenticatable implements MustVerifyEmail
     public function hasTwoFactorEnabled(): bool
     {
         return $this->two_factor_secret !== null && $this->two_factor_confirmed_at !== null;
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->status !== 'active';
+    }
+
+    /**
+     * The one place a suspension is written. A reason is required, and the decision is audited
+     * with the same text so the audit trail and the account agree.
+     */
+    public function suspend(User $admin, string $reason): void
+    {
+        $reason = trim($reason);
+        if ($reason === '') {
+            throw new \InvalidArgumentException('A suspension needs a reason.');
+        }
+
+        $this->forceFill([
+            'status' => 'suspended',
+            'suspended_at' => now(),
+            'suspended_reason' => $reason,
+            'suspended_by' => $admin->id,
+        ])->save();
+
+        \App\Services\AuditLogger::log('admin.user_suspended', $this, ['reason' => $reason, 'by' => $admin->id]);
+    }
+
+    /** Clearing a suspension keeps the reason in the audit trail, not on the account. */
+    public function reinstate(User $admin, ?string $note = null): void
+    {
+        $was = $this->suspended_reason;
+
+        $this->forceFill([
+            'status' => 'active',
+            'suspended_at' => null,
+            'suspended_reason' => null,
+            'suspended_by' => null,
+        ])->save();
+
+        \App\Services\AuditLogger::log('admin.user_reinstated', $this, array_filter(['note' => $note, 'was' => $was, 'by' => $admin->id]));
+    }
+
+    public function suspendedBy(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(User::class, 'suspended_by');
     }
 
     public function isStaff(): bool

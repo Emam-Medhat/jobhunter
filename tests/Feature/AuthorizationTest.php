@@ -48,10 +48,14 @@ it('lets admins suspend candidates but not super admins', function () {
     $candidate = makeUser();
     $super = makeUser('super_admin');
 
-    Livewire::actingAs($admin)->test(AdminUsers::class)->call('toggleSuspend', $candidate->id);
+    // Suspension now needs a reason, so it goes through startSuspend -> suspend.
+    Livewire::actingAs($admin)->test(AdminUsers::class)
+        ->call('startSuspend', $candidate->id)
+        ->set('reason', 'Repeated spam reports from this account.')
+        ->call('suspend');
     expect($candidate->fresh()->status)->toBe('suspended');
 
-    Livewire::actingAs($admin)->test(AdminUsers::class)->call('toggleSuspend', $super->id)->assertForbidden();
+    Livewire::actingAs($admin)->test(AdminUsers::class)->call('startSuspend', $super->id)->assertForbidden();
     expect($super->fresh()->status)->toBe('active');
 });
 

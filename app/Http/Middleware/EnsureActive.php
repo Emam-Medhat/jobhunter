@@ -16,7 +16,12 @@ class EnsureActive
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->withErrors(['email' => 'This account is suspended.']);
+            $message = 'This account is suspended.';
+            if (filled($user->suspended_reason)) {
+                $message .= ' '.$user->suspended_reason;
+            }
+
+            return redirect()->route('login')->withErrors(['email' => $message]);
         }
 
         return $next($request);

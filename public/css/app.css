@@ -400,6 +400,7 @@ body.landing-body{background:radial-gradient(90% 60% at 8% -10%,#EFEAFF 0,transp
 .co-card-title .muted{font-size:.82rem}
 .co-card-head .badge{flex:none}
 .badge.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.badge.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
 .co-meta{display:flex;flex-wrap:wrap;gap:.35rem}
 .co-meta .chip{font-size:.73rem;padding:.12rem .5rem}
 .co-links{display:flex;gap:.9rem;font-size:.85rem;border-top:1px solid var(--line-2);padding-top:.55rem;margin-top:auto}

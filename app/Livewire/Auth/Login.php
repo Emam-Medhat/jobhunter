@@ -33,7 +33,12 @@ class Login extends Component
             return;
         }
         if ($user->status !== 'active') {
-            $this->addError('email', 'This account is suspended.');
+            $message = 'This account is suspended.';
+            if (filled($user->suspended_reason)) {
+                $message .= ' '.$user->suspended_reason;
+            }
+            $this->addError('email', $message);
+
             return;
         }
         RateLimiter::clear($key);

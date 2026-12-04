@@ -147,6 +147,7 @@ Route::middleware(['auth', 'active', 'verified', 'staff'])->prefix('admin')->nam
     Route::get('/', Overview::class)->name('overview');
     Route::get('/analytics', \App\Livewire\Admin\Analytics::class)->name('analytics');
     Route::get('/users', AdminUsers::class)->name('users');
+    Route::get('/users/{user}', \App\Livewire\Admin\UserDetail::class)->name('user');
     Route::get('/sources', AdminSources::class)->name('sources');
     Route::get('/credentials', AdminCredentials::class)->name('credentials');
     Route::get('/settings', \App\Livewire\Admin\SystemSettings::class)->name('settings');

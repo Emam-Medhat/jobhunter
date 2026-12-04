@@ -173,6 +173,14 @@ class E2eSeed extends Command
             ['name' => 'Falcon Fixture Tech', 'industry' => 'software industry', 'country' => 'United Arab Emirates', 'city' => 'Dubai']
         );
 
+        // Two tracked applications so the staff user page has real rows to show.
+        foreach ([['Backend Engineer', 'Gulf Fixture Tech', 'applied'], ['Data Analyst', 'Nile Systems', 'interview']] as $i => [$title, $company, $stage]) {
+            \App\Models\Application::firstOrCreate(
+                ['user_id' => $u->id, 'job_id' => null, 'title' => $title],
+                ['company_name' => $company, 'stage' => $stage, 'applied_at' => now()->subDays(10 - $i), 'next_action_at' => now()->addDays(3)]
+            );
+        }
+
         $second = User::factory()->create(['email' => 'e2e-second@example.test', 'password' => bcrypt('E2e-fixture-pass-1')]);
         $second->assignRole('candidate');
         $second->profile()->create([]);

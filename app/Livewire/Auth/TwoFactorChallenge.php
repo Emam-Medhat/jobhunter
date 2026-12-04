@@ -30,6 +30,14 @@ class TwoFactorChallenge extends Component
             return redirect()->route('login');
         }
 
+        // Suspended after the password step: the second factor must not let them through.
+        if ($user->isSuspended()) {
+            session()->forget(['two_factor.user_id', 'two_factor.remember', 'two_factor.expires']);
+            $this->addError('code', __('This account is suspended.'));
+
+            return null;
+        }
+
         $key = '2fa:'.$user->id;
         if (RateLimiter::tooManyAttempts($key, 5)) {
             $this->addError('code', 'Too many attempts. Try again later.');

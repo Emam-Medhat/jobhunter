@@ -1000,3 +1000,21 @@ Visual check: `e2e/employer-verification.e2e.mjs` drives the whole path as real 
 Along the way the screenshots caught two layout problems, both fixed: the staff navigation ended behind the pinned sidebar footer with no way to reach the lower items, so the nav now scrolls (`min-height:0; overflow-y:auto` on `.sidebar nav`) and the queue item is reachable and shows as active; and the verified state was plain green text, now a green "Verified" badge (with the new `check` icon) plus the approval date, matching the badge on the public company page.
 
 Known limits: **no email is actually sent until SMTP is provided** (`MAIL_*` in `.env`), and the Health row is what tells him so; an employer cannot withdraw an open request; there is no notification to the employer when the decision lands (they see it next time they open the company page); and the verified badge is a trust signal on the profile only - it does not unlock any extra capability yet.
+
+## Phase UM1: staff user management (Dec 4, 2026)
+
+The Users page was a bare table with a suspend toggle and no reason. It is now the page staff actually need.
+
+**The list** carries four real counts from the users table (all accounts, candidates, staff, suspended), a search over name and email, a status filter and a role filter, and per row: name linking to the detail page, email, role select, status badge, application count, last login. Suspending asks for a reason in a row that opens underneath, and the row shows a Suspended badge afterwards with a Reinstate link.
+
+**The detail page** (`/admin/users/{id}`) shows the account as it stands: status and role badges, email verification, join date, last login, the candidate headline with city and years of experience when there is one, and the role select. Then the suspension card (reason, when, by whom, reinstate), the applications with a real count and the newest five, the posts with a count, and the staff actions on this account - suspensions, reinstatements and role changes read out of the audit log.
+
+**Suspension is one code path.** `User::suspend($admin, $reason)` requires a non-empty reason, writes `status`, `suspended_at`, `suspended_reason` and `suspended_by`, and writes an `admin.user_suspended` audit row carrying the same text. `User::reinstate()` clears those fields and audits `admin.user_reinstated` with the reason it cleared. Nothing in the UI deletes a user, and a test asserts the account is still there after the full suspend/reinstate cycle.
+
+**Enforcement is in three places, because there are three ways in.** The sign-in form refuses a suspended account and shows the reason; the `active` middleware ends an existing session on its next request and shows the reason; and the OTP and two-factor challenges now re-check the status before signing in, so a suspension that lands between the password step and the code still blocks. A plain admin cannot suspend a super admin or themselves (403), and the list and detail pages are staff-only.
+
+Tests: UserManagementTest 9 passed (53 assertions) - real counts, search by name and email, a suspension with no reason writes nothing, a suspension with a reason sets the fields and the audit row and blocks sign-in, an existing session is ended, the detail page shows real applications and posts and last login, suspend and reinstate from the detail page, a plain admin blocked from staff accounts and self-suspension, and 403 for candidates on both pages. AuthorizationTest updated to the new suspend flow. Full Pest **572 passed (2703 assertions)**.
+
+Visual check: `e2e/user-management.e2e.mjs` searches the list as a real admin, suspends with a reason, opens the detail page and reinstates. Screenshots `um1-users.png`, `um2-suspended.png`, `um3-detail-suspended.png`, `um4-detail-active.png`, inspected - the first pass had the count cards stacked full width and the filters stacked, both fixed and re-shot.
+
+Honest limits: the reason is shown to the account holder at sign-in, so it must be written for them to read; there is no email to the suspended person (no SMTP yet); suspension does not touch their applications, posts or messages, which stay exactly as they were; and there is no time-limited suspension or automatic expiry.

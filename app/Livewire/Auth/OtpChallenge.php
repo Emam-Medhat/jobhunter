@@ -37,6 +37,14 @@ class OtpChallenge extends Component
             return redirect()->route('login');
         }
 
+        // Suspended after the password step: the code must not let them through.
+        if ($user->isSuspended()) {
+            session()->forget(['otp.user_id', 'otp.remember', 'otp.expires']);
+            $this->addError('code', __('This account is suspended.'));
+
+            return null;
+        }
+
         $key = 'otp:'.$user->id;
         if (RateLimiter::tooManyAttempts($key, 8)) {
             $this->addError('code', __('Too many attempts. Try again later.'));
