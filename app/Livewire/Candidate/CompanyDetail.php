@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\CompanyWatch;
 use App\Models\User;
 use App\Services\Companies\CompaniesHouse;
+use App\Services\Messaging\Messaging;
 use App\Services\Companies\CompanyEnricher;
 use App\Services\Companies\CompanyImporter;
 use App\Services\Companies\FinlandPrh;
@@ -60,6 +61,24 @@ class CompanyDetail extends Component
             CompanyWatch::create(['user_id' => Auth::id(), 'company_id' => $this->company->id]);
             $this->message = __('Following. You get a daily alert when this company posts new jobs.');
         }
+    }
+
+    /** Opens (or reuses) a direct thread with the person who speaks for this company. */
+    public function messageEmployer(): void
+    {
+        $employer = Messaging::employerUserFor($this->company->id);
+        if (! $employer) {
+            $this->message = __('This company has no employer account on the site yet, so there is nobody to message.');
+
+            return;
+        }
+        if ((int) $employer->id === (int) Auth::id()) {
+            $this->message = __('You manage this company.');
+
+            return;
+        }
+        $c = Messaging::start(Auth::user(), $employer, $this->company->id);
+        $this->redirect(route('messages', ['c' => $c->id]));
     }
 
     /** People who list this company on their profile and made that profile public. */
@@ -182,6 +201,7 @@ class CompanyDetail extends Component
             'postCount' => \App\Models\Post::companyPosts()->where('company_id', $this->company->id)->count(),
             'isAdmin' => Auth::user()?->hasRole('super_admin') ?? false,
             'isOwner' => Auth::check() && (int) $this->company->owner_user_id === (int) Auth::id(),
+            'employerUser' => Auth::check() ? Messaging::employerUserFor($this->company->id) : null,
             'logoUrl' => $this->company->logo_path ? Storage::disk('public')->url($this->company->logo_path) : null,
             'coverUrl' => $this->company->cover_path ? Storage::disk('public')->url($this->company->cover_path) : null,
         ]);

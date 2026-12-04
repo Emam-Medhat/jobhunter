@@ -34,6 +34,9 @@
             <span class="muted" data-testid="follower-count">{{ trans_choice(':count follower|:count followers', $followerCount, ['count' => $followerCount]) }}</span>
             @if($company->website)<a class="btn secondary" href="{{ $company->website }}" target="_blank" rel="noopener noreferrer nofollow" data-testid="visit-website">{{ __('Visit website') }}</a>@endif
             @if($company->careers_url)<a class="btn secondary" href="{{ $company->careers_url }}" target="_blank" rel="noopener noreferrer nofollow">{{ __('Careers page') }}</a>@endif
+            @if($employerUser && (int) $employerUser->id !== (int) (auth()->id() ?? 0))
+                <button type="button" class="btn secondary" wire:click="messageEmployer" data-testid="message-employer">{{ __('Message the employer') }}</button>
+            @endif
             @if($isOwner)<a class="btn secondary" href="{{ route('employer.company') }}" data-testid="edit-company">{{ __('Edit page') }}</a>@endif
         </div>
         @if($message)<p role="status" class="notice" data-testid="company-message">{{ $message }}</p>@endif

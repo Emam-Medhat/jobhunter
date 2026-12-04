@@ -77,6 +77,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     Route::get('/jobs/{job}', JobDetail::class)->whereNumber('job')->name('jobs.show');
     Route::get('/jobs/{job}/ai', \App\Livewire\Candidate\JobAi::class)->whereNumber('job')->name('jobs.ai');
     Route::get('/applications', \App\Livewire\Candidate\Applications::class)->name('applications');
+    Route::get('/messages', \App\Livewire\Messaging\Inbox::class)->name('messages');
     Route::get('/companies', \App\Livewire\Candidate\Companies::class)->name('companies');
     Route::get('/companies/{company}', \App\Livewire\Candidate\CompanyDetail::class)->whereNumber('company')->name('companies.show');
     Route::get('/market', \App\Livewire\Candidate\Market::class)->name('market');

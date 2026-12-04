@@ -696,3 +696,13 @@ Honest limits of this phase:
 - Browser E2E: batch1 step 2 now opens the Posts tab and asserts the real post, screenshot /downloads/b1-company-posts.png; all 9 steps green.
 
 Honest limits: a company post cannot carry an image or a job link yet, there is no scheduling, no per-post analytics beyond the like and comment counts, and comments on company posts are not enabled (the comment UI lives in the feed).
+
+## Phase MS1: direct messages (Dec 4, 2026)
+
+- Migration `2026_12_04_160000_phaseMS1_messaging` (additive only): new `conversations` (candidate, employer, company, job, last_message_at) and `messages` (conversation, sender, body, read_at) tables.
+- `App\Services\Messaging\Messaging`: finds the user who speaks for a company (owner, else first member), starts or reuses a thread, sends with a 4000-character cap, marks the other party's messages read, counts unread. Every call checks that the caller is a participant.
+- `/messages` is one inbox for both sides: the thread list with the other person, company and job, then the conversation and a reply box. Opening a thread marks the other side's messages read.
+- The company page gains "Message the employer", which opens or reuses the thread with that company's employer account and redirects to it. A company with no employer account says so instead of opening an empty thread; an employer viewing their own company sees no button.
+- Nothing is emailed and nothing is pushed: a message is a row in the database, and the unread count is a real query. There is no notification for a new message yet.
+- Tests: MessagingTest 9 passed (27 assertions) - start from the company page, reuse on second click, no-employer honest message, delivery and read receipts, employer reply, stranger gets a 404 and cannot send, empty and over-cap refusal, honest empty inbox, HTML escaping. Full Pest 445 passed (2167 assertions).
+- Fixed a flaky older test while running the suite: Phase4DashboardTest asserted that the dashboard HTML never contains the string "77" to prove another user's analysis was hidden; any unrelated number containing 77 in a random fixture broke it. It now asserts the analysis section is absent, which is what it meant.

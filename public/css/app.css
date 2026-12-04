@@ -572,3 +572,16 @@ body.landing-body{background:radial-gradient(90% 60% at 8% -10%,#EFEAFF 0,transp
 .cp-prov { border-top: 1px solid var(--line, #e5e7eb); margin-top: 18px; padding-top: 12px; }
 .cp-prov .cp-prov-title { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; margin: 0 0 6px; color: var(--muted, #6b7280); }
 .cp-prov p { margin: 4px 0; font-size: 13px; }
+
+/* Phase MS1: messages */
+.msg-layout { display: grid; grid-template-columns: 280px 1fr; gap: 16px; align-items: start; }
+.msg-list { display: flex; flex-direction: column; gap: 6px; }
+.msg-item { text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 10px; border: 1px solid var(--line, #e5e7eb); background: var(--card, #fff); cursor: pointer; }
+.msg-item.active { border-color: var(--primary, #6c5ce7); box-shadow: 0 0 0 1px var(--primary, #6c5ce7) inset; }
+.msg-thread { border: 1px solid var(--line, #e5e7eb); border-radius: 12px; padding: 16px; background: var(--card, #fff); }
+.msg-bubble { border-radius: 12px; padding: 10px 12px; margin: 8px 0; background: var(--soft, #f4f4fb); max-width: 78%; }
+.msg-bubble.mine { margin-left: auto; background: rgba(108, 92, 231, .12); }
+.msg-bubble p { margin: 0; }
+.msg-thread form { margin-top: 12px; }
+.msg-thread textarea { width: 100%; }
+@media (max-width: 760px) { .msg-layout { grid-template-columns: 1fr; } .msg-bubble { max-width: 100%; } }
