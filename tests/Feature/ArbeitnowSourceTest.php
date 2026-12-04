@@ -33,7 +33,7 @@ it('maps an Arbeitnow row onto our job fields', function () {
     expect($rows[0]['title'])->toBe('Data Engineer');
     expect($rows[0]['company_name'])->toBe('Joko');
     expect($rows[0]['workplace_type'])->toBe('remote');
-    expect($rows[0]['employment_type'])->toBe('Full Time');
+    expect($rows[0]['employment_type'])->toBe('full_time');
     expect($rows[0]['application_url'])->toBe('https://www.arbeitnow.com/jobs/companies/joko/remote-data-engineer-123');
     expect($rows[0]['published_at'])->not->toBeNull();
     expect($rows[0]['salary_min'])->toBeNull();   // the feed carries no salary, so we never invent one

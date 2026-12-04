@@ -1,0 +1,28 @@
+Environment: local, database: jobhunter
+map    Befristeter arbeitsvertrag               -> contract   2 rows
+keep   berufseinstieg                           2 rows
+keep   CDI                                      9 rows
+map    Contract: Full-Time                      -> full_time  1 rows
+keep   Employee                                 3 rows
+map    Employee / Full-Time                     -> full_time  1 rows
+keep   Entry                                    2 rows
+keep   Experienced                              19 rows
+map    Freiberufler / selbstständiger          -> freelance  1 rows
+map    Full Time                                -> full_time  88 rows
+map    Full-time                                -> full_time  8 rows
+map    Full-time (Salary)                       -> full_time  5 rows
+map    Full-time permanent                      -> full_time  6 rows
+map    Intern                                   -> internship 1 rows
+keep   Manager                                  2 rows
+keep   Mid                                      24 rows
+map    Part time                                -> part_time  6 rows
+keep   Permanent                                6 rows
+map    Praktikumsvertrag                        -> internship 2 rows
+keep   Stage                                    4 rows
+keep   Student college                          7 rows
+keep   Student school                           11 rows
+map    Subcontractor                            -> contract   7 rows
+map    Teilzeitbeschäftigung                   -> part_time  1 rows
+keep   Unbefristeter arbeitsvertrag             25 rows
+keep   Working Student                          1 rows
+DRY RUN. Rows changed: 129. Rows left as they were: 115.
