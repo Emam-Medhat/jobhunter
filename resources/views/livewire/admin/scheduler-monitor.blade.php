@@ -6,28 +6,28 @@
 
     <section class="card" data-testid="scheduler-registered">
         <h2 style="margin-top:0">{{ __('Registered schedule') }}</h2>
-        <table class="table"><thead><tr><th>{{ __('Command') }}</th><th>{{ __('Cadence') }}</th><th>{{ __('Last recorded run') }}</th><th>{{ __('Status') }}</th><th>{{ __('Failures (7d)') }}</th></tr></thead><tbody>
+        <div class="table-wrap"><table class="table stack"><thead><tr><th>{{ __('Command') }}</th><th>{{ __('Cadence') }}</th><th>{{ __('Last recorded run') }}</th><th>{{ __('Status') }}</th><th>{{ __('Failures (7d)') }}</th></tr></thead><tbody>
         @foreach($rows as $r)
             <tr>
-                <td><code>{{ $r['command'] }}</code></td>
+                <td><bdi dir="ltr"><code>{{ $r['command'] }}</code></bdi></td>
                 <td>{{ $r['cadence'] }}</td>
-                <td>{{ $r['last']?->finished_at?->toDateTimeString() ?? 'never recorded' }}</td>
+                <td>@if($r['last']?->finished_at)<bdi style="white-space:nowrap">{{ \App\Support\Dates::format($r['last']->finished_at) }}</bdi>@else {{ __('never recorded') }}@endif</td>
                 <td>{{ $r['last'] ? \App\Support\Labels::label('scheduler', $r['last']->status) : '-' }}</td>
                 <td>{{ $r['failures_7d'] }}</td>
             </tr>
         @endforeach
-        </tbody></table>
+        </tbody></table></div>
     </section>
 
     <section class="card" style="margin-top:12px" data-testid="scheduler-recent">
         <h2 style="margin-top:0">{{ __('Recent recorded runs') }}</h2>
-        <table class="table"><thead><tr><th>{{ __('When') }}</th><th>{{ __('Command') }}</th><th>{{ __('Status') }}</th><th>{{ __('Duration') }}</th><th>{{ __('Error') }}</th></tr></thead><tbody>
+        <div class="table-wrap"><table class="table stack"><thead><tr><th>{{ __('When') }}</th><th>{{ __('Command') }}</th><th>{{ __('Status') }}</th><th>{{ __('Duration') }}</th><th>{{ __('Error') }}</th></tr></thead><tbody>
         @forelse($recent as $r)
-            <tr><td>{{ $r->finished_at?->toDateTimeString() }}</td><td><code>{{ $r->command }}</code></td><td>{{ \App\Support\Labels::label('scheduler', $r->status) }}</td>
-                <td>{{ $r->duration_ms !== null ? $r->duration_ms.' ms' : '-' }}</td><td class="muted">{{ $r->error }}</td></tr>
+            <tr><td>@if($r->finished_at)<bdi style="white-space:nowrap">{{ \App\Support\Dates::format($r->finished_at) }}</bdi>@else -@endif</td><td><bdi dir="ltr"><code>{{ $r->command }}</code></bdi></td><td>{{ \App\Support\Labels::label('scheduler', $r->status) }}</td>
+                <td>@if($r->duration_ms !== null)<bdi dir="ltr">{{ $r->duration_ms.' ms' }}</bdi>@else -@endif</td><td class="muted">{{ $r->error }}</td></tr>
         @empty
             <tr><td colspan="5" class="muted">{{ __('Nothing recorded yet.') }}</td></tr>
         @endforelse
-        </tbody></table>
+        </tbody></table></div>
     </section>
 </div>

@@ -1231,3 +1231,16 @@ Terms read on 2026-12-04 before adding anything:
 - A feature code that is not in the list now shows "Unknown" rather than the code, the same rule as every other set. The only row this affects today is the `check` feature the e2e seeder writes into ai_usage_logs; production rows use the five real codes.
 - Tests: `StatusLabelsTest` now 7. The new test inserts a real `ai_results` and `ai_usage_logs` row, loads `/admin/ai-usage` as an Arabic super admin, and asserts the Arabic feature name is there and `ats_ai` is nowhere in the HTML. Full suite 713 passed, 4749 assertions.
 - Not done: provider and model names stay as the provider wrote them (they are identifiers, not labels). No new feature codes are labelled automatically if one is added to `AiFeatures::LABELS` later; the label test fails on a missing Arabic name, so that is caught, not silent.
+
+## I18N-SHOT1: what the admin screenshots exposed, fixed
+
+Screenshots of the four admin pages on a seeded throwaway database (`jobhunter_match`, staff user `staff-shot@example.test`, locale ar) at 390 and 1440 in RTL. Reviewing them found real defects, fixed here:
+
+- Admin Plans: the feature list printed the stored codes (`ats_ai`) and the words `all` and `not set yet` were raw English. Now the AI feature label set, `__('all')` and `__('not set yet')`.
+- Admin Invoices: `not set` for an empty amount was raw English; now `__('not set')`.
+- Scheduler monitoring: dates were `toDateTimeString()` (ISO, reordered by RTL, and untranslated), durations read `ms 16500` and commands read `--kind=daily` first because they were not isolated. Dates now use `Dates::format` inside a `bdi`, durations and commands are isolated LTR, and `never recorded` is translated. The two tables get `table-wrap` + `stack`, so they stack at 390 instead of overflowing.
+- Moderation: the reporter's name is isolated in a `bdi` so it stays whole inside the Arabic sentence, and the date keeps its time marker on one line.
+- `public/css/app.css`: `bdi[dir=ltr]{white-space:nowrap}` meant a long command could not wrap inside a table cell, so it was clipped at 390. Two rules added: `.table td code` and `.table td bdi[dir=ltr] code` may wrap.
+- Tests: full suite 713 passed, 4749 assertions (no test asserted the changed strings in English, and English output is unchanged).
+- Screenshots (Arabic, RTL, from this committed build): `admin-plans-ar-{390,1440}.png`, `admin-invoices-ar-{390,1440}.png`, `admin-moderation-ar-{390,1440}.png`, `admin-scheduler-ar-{390,1440}.png` in /downloads.
+- Not done: the seeded database has no price on any plan (by design) so every invoice amount reads "غير محدد". The scheduler's own cadence strings (`every 30 seconds`, `daily 03:30`, `Mondays 08:00`) and command names stay in English as configuration identifiers, as do the stored error messages (`HTTP 429 from the source`). The screenshots show two open reports; the hidden and dismissed ones are behind the status filter. Full-page captures at 390 need the viewport set to the page height before the shot: with `fullPage: true` the sticky sidebar makes Chrome capture a narrower, clipped image (210px and 290px wide in two attempts).

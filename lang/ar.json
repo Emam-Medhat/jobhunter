@@ -1520,5 +1520,7 @@
   "Mail": "البريد",
   "attention": "يحتاج انتباه",
   "moved from :from to :to": "انتقل من :from إلى :to",
-  "Not stated by the source": "غير مذكور من المصدر"
+  "Not stated by the source": "غير مذكور من المصدر",
+  "never recorded": "لم يُسجَّل أي تشغيل",
+  "not set yet": "غير محدد بعد"
 }

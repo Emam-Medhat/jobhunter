@@ -8,8 +8,8 @@
         <table class="table"><thead><tr><th>{{ __('Plan') }}</th><th>{{ __('Monthly AI credits') }}</th><th>{{ __('Max CVs') }}</th><th>{{ __('Features') }}</th><th>{{ __('Price') }}</th></tr></thead><tbody>
         @foreach($plans as $p)
             <tr><td>{{ __($p->name) }} (<bdi dir="ltr">{{ $p->code }}</bdi>)</td><td>{{ $p->monthly_ai_credits }}</td><td>{{ $p->max_cvs }}</td>
-                <td>{{ $p->features === null ? 'all' : implode(', ', $p->features) }}</td>
-                <td class="muted">{{ $p->price_cents === null ? 'not set yet' : number_format($p->price_cents / 100, 2).' '.$p->currency }}</td></tr>
+                <td>{{ $p->features === null ? __('all') : collect($p->features)->map(fn ($f) => \App\Support\Labels::label('ai_feature', $f))->implode(', ') }}</td>
+                <td class="muted">{{ $p->price_cents === null ? __('not set yet') : number_format($p->price_cents / 100, 2).' '.$p->currency }}</td></tr>
         @endforeach
         </tbody></table>
     </section>

@@ -703,3 +703,6 @@ h1,h2,h3{overflow-wrap:anywhere}
 
 /* dates and numbers isolated left-to-right must not break at their hyphens */
 bdi[dir=ltr]{white-space:nowrap}
+
+.table td code{overflow-wrap:anywhere}
+.table td bdi[dir=ltr] code{white-space:normal;overflow-wrap:anywhere}
