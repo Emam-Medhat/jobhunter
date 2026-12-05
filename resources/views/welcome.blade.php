@@ -67,6 +67,7 @@
                     @if($sources->isNotEmpty())<li><strong>{{ $sources->count() }}</strong><span>{{ __('job sources') }}</span></li>@endif
                 </ul>
             @endif
+            @include('partials.snapshot-notice')
         </div>
         <div class="landing-hero-art" aria-hidden="true">
             <div class="landing-card-preview">

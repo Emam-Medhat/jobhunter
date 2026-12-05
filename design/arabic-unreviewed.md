@@ -47,3 +47,4 @@ One line per string: key | Arabic | where it appears. Add new lines here in the 
 - Back soon | سنعود قريباً | Standalone error page (503)
 - We are doing maintenance. Please come back in a few minutes. | نجري صيانة الآن. يرجى العودة بعد دقائق. | Standalone error page (503)
 - Back to the home page | العودة إلى الصفحة الرئيسية | Standalone error pages
+- Fixed snapshot: this deployment was imported on :date. Listings are not refreshed automatically here, so availability and expiry may be out of date. Check the original posting before you apply. | نسخة ثابتة: تم استيراد بيانات هذا الموقع بتاريخ :date. لا يتم تحديث الإعلانات تلقائياً على هذا الموقع، لذلك قد تكون الحالة أو تاريخ الانتهاء غير محدّثين. راجع الإعلان الأصلي قبل التقديم. | Snapshot notice on the landing page and the jobs list
