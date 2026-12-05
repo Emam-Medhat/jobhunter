@@ -2,7 +2,7 @@
 
 Written for the case that matters: an install that already has real data on it, moving from the code it runs today to this HEAD. Every command below is meant to be run from the application root, as the same user the web server runs as.
 
-Assumptions: PHP 8.2 or newer with the usual Laravel extensions, MySQL 8, Composer 2, Nginx or Apache pointing at `public/`, and the app already installed with a working `.env`.
+Assumptions: PHP 8.2 or newer with the usual Laravel extensions, MySQL 8 or MariaDB 10.6+, Composer 2, Nginx or Apache pointing at `public/`, and the app already installed with a working `.env`.
 
 ## 1. Before you touch anything
 

@@ -1,6 +1,6 @@
 # Install and first run
 
-Global Job Hunter: Laravel 12, PHP 8.2+, MySQL 8, Blade + Livewire, Tailwind via Vite.
+Global Job Hunter: Laravel 12, PHP 8.2+, MySQL 8 or MariaDB 10.6+, Blade + Livewire, Tailwind via Vite.
 
 A fresh install has an **empty job catalogue on purpose**. There is no sample data and no fake listing anywhere: every job row comes from a real fetch of a public source that succeeded. This file gives the one path that loads real jobs without any API key.
 
@@ -9,7 +9,7 @@ A fresh install has an **empty job catalogue on purpose**. There is no sample da
 - PHP 8.2 or newer with `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`
 - Composer 2
 - Node 20+ and npm
-- MySQL 8 (required: the schema uses `FULLTEXT` indexes and generated columns; SQLite will not work)
+- MySQL 8.0+ or MariaDB 10.6+ (the schema uses InnoDB `FULLTEXT` indexes for job search; SQLite will not work). Set `DB_CONNECTION=mysql` or `mariadb` to match.
 
 ## 2. Install the code
 

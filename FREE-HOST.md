@@ -7,7 +7,7 @@ General server notes are in `DEPLOY.md`. This file is the short path for a host 
 
 Check all four. If one is missing, pick another host.
 1. **PHP 8.2 or newer** (the host panel has a PHP version switch).
-2. **MySQL 8** (not MariaDB, not SQLite). The app uses FULLTEXT indexes and generated columns. Many free hosts give MariaDB: the setup step will fail on the first migration with a SQL error. That is the honest signal that the host cannot run this app.
+2. **MySQL 8.0 or newer, or MariaDB 10.6 or newer.** Free hosts usually give MariaDB, which is fine: the app runs on MariaDB 10.6.20 with the same full test suite as on MySQL 8.0.40 (InfinityFree's MariaDB included). Set `DB_CONNECTION=mariadb` on MariaDB and `mysql` on MySQL. SQLite will not work. If the host's MariaDB is older than 10.6, the setup step fails at the first migration with a SQL error; that is the honest signal that the host is too old.
 3. **Cron** that can run a PHP script every minute. Without it there is no background work (see section 5).
 4. **`.htaccess` is honoured** (Apache). On nginx-only hosts the root `.htaccess` does nothing and you must point the document root at `public/`.
 

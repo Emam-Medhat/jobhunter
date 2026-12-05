@@ -3,17 +3,27 @@
 One file for the day. Older upgrade notes and the migration table are in `docs/UPGRADE-AND-MIGRATIONS.md`.
 Nothing here deploys anything for you. Each step is a command you run on your server.
 
-**What was checked and what was not.** The production boot in section 2 was run for real on a scratch copy (production mode, debug off, `composer install --no-dev`, all caches, a fresh database, the migrations, the admin seeder, the scheduler list, a queue run, error pages, security headers, and a dump and restore). A real HTTPS host, nginx, supervisor, shared-host cron, and real SMTP were NOT checked. Section 10 lists them.
+**What was checked and what was not.** The production boot in section 2 was run for real on a scratch copy on MySQL 8.0.40 (production mode, debug off, `composer install --no-dev`, all caches, a fresh database, the migrations, the admin seeder, the scheduler list, a queue run, error pages, security headers, and a dump and restore), and again on MariaDB 10.6.20 through the HTTP installer (fresh database, migrate, seed, all caches, the home page, `/login`, `/up`, and a real FULLTEXT job search). A real HTTPS host, nginx, supervisor, shared-host cron, and real SMTP were NOT checked. Section 10 lists them.
 
 ## 0. What you need on the server
 
 - PHP 8.2 or newer. The test run used 8.3 with mbstring, xml, curl, zip, pdo_mysql and fileinfo, which are the extensions this app uses directly (zip reads DOCX CVs). Composer will refuse to install if another required extension is missing.
-- MySQL 8. It is required: the schema uses FULLTEXT indexes and generated columns. MariaDB and SQLite are not supported.
+- MySQL 8.0+ or MariaDB 10.6+. Both were run with the full suite and through this whole install (MySQL 8.0.40, MariaDB 10.6.20). Set `DB_CONNECTION=mysql` on MySQL and `DB_CONNECTION=mariadb` on MariaDB; every other `DB_*` value is the same. The schema needs InnoDB FULLTEXT indexes (job search) and `utf8mb4`. It uses no generated columns and no `utf8mb4_0900_*` collation, so a MariaDB host is fine. SQLite will not work.
 - Composer 2, Node 20+ and npm (only to build the front end, see step 4).
 - `pdftotext` (package `poppler-utils`). Without it, PDF CVs cannot be read.
 - `ffprobe` (package `ffmpeg`). Without it, video uploads are refused (fails closed, no crash).
 - A web server pointing at `public/` (nginx or Apache), with HTTPS.
 - A way to run a background worker (section 4).
+
+### MySQL or MariaDB: what differs
+
+Both engines run this app. The differences found while getting MariaDB to pass the same suite:
+
+- **Timestamp defaults.** MariaDB 10.6 ships with `explicit_defaults_for_timestamp=OFF`, and under that rule the `jobs.first_discovered_at` column (a `NOT NULL` timestamp with no default) is rejected with `SQLSTATE[HY000]: General error: 1067 Invalid default value`. MySQL 8 already has the setting on. `config/database.php` sends `SET SESSION explicit_defaults_for_timestamp=1` on every connection, so both engines behave the same without changing the schema. If a server refuses that statement, set `DB_TIMESTAMP_COMPAT=false` and turn the variable on globally instead.
+- **Ties in top-N lists.** `MarketStats` orders the market overview by count only; when two countries had the same count, MySQL and MariaDB returned them in a different order. The queries now break ties by name, so both engines give the same list.
+- **Everything else is the same.** FULLTEXT on InnoDB (the job search's `MATCH ... AGAINST`), `JSON` columns, `JSON_EXTRACT`/`JSON_UNQUOTE`, window functions, CTEs, `upsert`, `insertOrIgnore`, `lockForUpdate` and the `utf8mb4_unicode_ci` collation behave identically on 8.0.40 and 10.6.20. The full suite is green on both.
+- **Search token length.** InnoDB's `innodb_ft_min_token_size` defaults to 3 on both engines, and `JobSearch` only uses `MATCH` for terms of 3 characters or more; shorter terms fall back to `LIKE`. Nothing to set.
+- **Older than 10.6** was not tested. If a host gives MariaDB 10.3 or older, the first migration may fail and the honest answer is that the host is too old.
 
 ## 1. First install, in order
 
@@ -44,7 +54,9 @@ After the seeder, delete `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD` from `.e
 | `APP_URL` | the exact public `https://` URL, no trailing slash | logo, cover and file links are built from it. A wrong value gives broken images |
 | `TRUSTED_PROXIES` | `*` or the proxy IPs when HTTPS ends at a load balancer, Cloudflare or another host | otherwise the app thinks it is on http: wrong links, no HSTS |
 | `SESSION_SECURE_COOKIE` | `true` | cookies only over HTTPS |
-| `DB_*` | a dedicated MySQL user, not root | needs SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, DROP, REFERENCES |
+| `DB_CONNECTION` | `mysql` on MySQL, `mariadb` on MariaDB | picks the connection. The rest of the `DB_*` values are identical on both |
+| `DB_*` | a dedicated database user, not root | needs SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, DROP, REFERENCES |
+| `DB_TIMESTAMP_COMPAT` | leave unset | see the engine notes below |
 | `QUEUE_CONNECTION` | `database` | and a worker must run, section 4 |
 | `MAIL_*` | real SMTP and a real `MAIL_FROM_ADDRESS` | with `MAIL_MAILER=log` no email is ever sent, silently |
 | `FFPROBE_PATH` | output of `which ffprobe` | video uploads |
