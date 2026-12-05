@@ -1515,3 +1515,17 @@ The host has no scheduler, so nothing there refreshes a listing or marks one exp
 - `tests/Feature/SnapshotNoticeTest.php`: the landing page carries the notice with the English date, the jobs list carries it once signed in, and the Arabic page carries the Arabic text with "5 ديسمبر 2026".
 - Verified in a real browser at 390px, English and Arabic, on `/` and `/jobs`: `scrollWidth` 390 against a 390 viewport on all four, the notice 358 to 360 wide starting at x 15/16, inside the screen in both directions. Screenshots sent with the report.
 - Not done: nothing verified on the user's phone; the notice has no dismiss control.
+
+## SEO1 / PUBHEAD1 - the public job page made honest and usable, and a real robots.txt
+
+A stranger who lands on `/listing/{job}` is the one visitor this site has that is not already a user, and that page was the weakest one.
+
+- Snapshot notice on the public listing page, same partial as the landing page and the jobs list, both languages (Arabic in `lang/ar.json` and `design/arabic-unreviewed.md`).
+- Slim header above the card: logo linking home, the language switch, Sign in, Create account. At phone widths the brand name drops so it stays one row; every target is 44px. Before this the page had no way back into the site at all.
+- Entities decoded once. The stored description is HTML from the source, so a real ampersand arrives as `&amp;`; the view stripped tags and escaped, which printed `&amp;amp;` to the reader. It now decodes after stripping and before escaping. The signed-in job page was already correct because it parses the HTML through `HtmlSanitizer`; a test now pins both pages. The import path was not changed: storing the source's HTML as given is right, and one adapter that decodes on the way in (Greenhouse) is decoding HTML-escaped HTML, which is also right.
+- Description direction: `dir="auto"` and `text-align:start` on the block, so English text inside the Arabic page reads left to right and aligns left, and an Arabic description still aligns right.
+- `robots.txt` was a static file with `Sitemap: https://example.invalid/sitemap.xml` in production. It is now a route (`/robots.txt`), so the sitemap line is the site's own absolute URL from `url('/sitemap.xml')`; the static file is deleted, because a leftover copy would shadow the route. It allows `/` and `/listing/`, and disallows the signed-in paths.
+- Tests: `tests/Feature/RobotsAndListingNoticeTest.php` (notice on the listing page in both languages, no double-escaped entity on either page, the header links, no static robots file left behind, the served robots text) and the older `SeoTest` robots test rewritten to the real sitemap URL.
+- Verified at 390px in a real browser, English and Arabic: one-row header, `scrollWidth` 390 against a 390 viewport, the ampersand correct, the notice in place. `/robots.txt` served with `Sitemap: <site>/sitemap.xml`.
+- Not done: `/sitemap.xml` still lists only the landing page, login and register, not the public listing pages. The 115 public listings are the crawlable job content, so this is the next SEO step if it matters.
+- Full suite: 823 tests, 5470 assertions, zero failures (three batches, 242 + 302 + 279, because one single-process run takes about 130 seconds and the shell is cut at 120).
