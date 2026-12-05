@@ -16,8 +16,9 @@ it('sets the timestamp compatibility session variable on the connection', functi
 });
 
 it('keeps the FULLTEXT index the job search matches against', function () {
-    $rows = DB::select("select index_type from information_schema.statistics where table_schema = database() and table_name = 'jobs' and index_name = 'jobs_title_description_fulltext'");
+    // Aliased on purpose: MySQL 8 returns information_schema column names in upper case, MariaDB in lower case.
+    $rows = DB::select("select index_type as kind from information_schema.statistics where table_schema = database() and table_name = 'jobs' and index_name = 'jobs_title_description_fulltext'");
 
     expect($rows)->toHaveCount(2)
-        ->and($rows[0]->index_type)->toBe('FULLTEXT');
+        ->and(strtoupper($rows[0]->kind))->toBe('FULLTEXT');
 });
