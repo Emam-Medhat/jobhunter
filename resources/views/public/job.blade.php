@@ -17,7 +17,7 @@
     </p>
     @include('partials.snapshot-notice')
     @if($job->published_at)<p class="muted"><bdi dir="ltr">{{ $job->published_at->toDateString() }}</bdi></p>@endif
-    <div class="prose" dir="auto" data-testid="public-description">{!! nl2br(e(\Illuminate\Support\Str::limit(trim(strip_tags((string) $job->description)), 6000))) !!}</div>
+    <div class="prose" dir="auto" style="text-align:start" data-testid="public-description">{!! nl2br(e(\Illuminate\Support\Str::limit(trim(strip_tags((string) $job->description)), 6000))) !!}</div>
     <p data-testid="public-attribution" class="muted">
         @foreach($sources as $s)
             {{ __('Source:') }} <a href="{{ $s['url'] }}" rel="noopener" target="_blank">{{ $s['name'] }}</a>@unless($loop->last), @endunless
