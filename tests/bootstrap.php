@@ -25,7 +25,7 @@ $host = $env['DB_HOST'] ?? getenv('DB_HOST');
 $driver = getenv('DB_CONNECTION') ?: ($env['DB_CONNECTION'] ?? null);
 
 $problems = [];
-if ($driver !== 'mysql') { $problems[] = 'DB_CONNECTION must be mysql'; }
+if (! in_array($driver, ['mysql', 'mariadb'], true)) { $problems[] = 'DB_CONNECTION must be mysql or mariadb'; }
 if ($db !== 'jobhunter_test') { $problems[] = 'DB_DATABASE must be exactly jobhunter_test'; }
 if ($user !== 'jh_test') { $problems[] = 'DB_USERNAME must be jh_test'; }
 if (! in_array($host, ['127.0.0.1', 'localhost'], true)) { $problems[] = 'DB_HOST must be local'; }

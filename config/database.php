@@ -61,6 +61,10 @@ return [
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                // MySQL 8 already behaves this way. MariaDB defaults to the old timestamp rules (a second NOT NULL timestamp
+                // column without a default is rejected). Setting it per connection gives both engines the same behaviour.
+                // Set DB_TIMESTAMP_COMPAT=false to turn it off on a server that rejects the setting.
+                Mysql::ATTR_INIT_COMMAND => env('DB_TIMESTAMP_COMPAT', true) ? 'SET SESSION explicit_defaults_for_timestamp=1' : null,
             ]) : [],
         ],
 
@@ -81,6 +85,10 @@ return [
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                // MySQL 8 already behaves this way. MariaDB defaults to the old timestamp rules (a second NOT NULL timestamp
+                // column without a default is rejected). Setting it per connection gives both engines the same behaviour.
+                // Set DB_TIMESTAMP_COMPAT=false to turn it off on a server that rejects the setting.
+                Mysql::ATTR_INIT_COMMAND => env('DB_TIMESTAMP_COMPAT', true) ? 'SET SESSION explicit_defaults_for_timestamp=1' : null,
             ]) : [],
         ],
 
