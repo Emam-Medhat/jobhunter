@@ -1493,3 +1493,14 @@ The live site looked broken on the user's phone at about 412px: the nav wrapped 
 - Layout only: no copy, content or data changed.
 - Not done: inline text links inside job cards ("View original posting") stay inline at 41px tall; filter checkboxes are 22px inside 44px labels; dialogs were not exercised at these widths; nothing was tested on the user's phone or on the live host, only Chrome at the widths above.
 - Full suite on this tree: 784 passed, 5236 assertions (MySQL 8.0.40).
+
+## CACHE1 - static files carry a version, so a replaced stylesheet is not served from cache
+
+The live host serves `/css/app.css` with `Cache-Control: max-age=2592000` (30 days) and the pages linked it with no version string, so the user's phone kept the old stylesheet after the fix and still rendered the broken layout until a forced revalidation.
+
+- `App\Support\Assets::url($path)` appends `?v=` and the file's own `filemtime()`. All five static links use it: the four stylesheets in `partials/styles.blade.php` (fonts, graphite-tokens, graphite-system-theme, app) and `js/stack-tables.js` in `layouts/app.blade.php`. Those were the only css and js links in the app.
+- Why the modification time and not a commit id: the host has no git and is deployed through a file manager, so a commit id would have to be typed by hand on every push. `filemtime()` changes by itself when the file is replaced, so the version is always right with no deploy step. An env override is not needed yet; if a fixed string is ever wanted, it goes in `config/app.php`.
+- `tests/Feature/AssetVersionTest.php`: every landing stylesheet carries `?v=<mtime>`, the app layout's script carries it, no link to the app's own `/css` or `/js` is left unversioned on `/`, `/jobs`, `/companies` and `/dashboard`, and the version changes when the file changes.
+- Verified in a real browser at 390px against the built site: all four stylesheets requested with their version and answered 200 (`/css/app.css?v=1796435733`), `scrollWidth` 390, the phone media query live (section links `display:none` behind the menu button, hero heading 24px).
+- Still cached by the browser on the first load after the push: the HTML already held is the old HTML with the old link, so the CSS is fetched fresh only once the new page is loaded. No host cache clear is needed.
+- Full suite on this tree: 800 tests, 5345 assertions, zero failures, run in three batches (373 + 423 + 4) because one single-process run takes about 128 seconds and the shell here is cut at 120. Every test file executed once.
