@@ -88,3 +88,5 @@ Each of these was checked in code and, where noted, run.
 **What the app assumes about the host:** a writable `storage/` and `bootstrap/cache/` (sessions, cache and queue use the database, but logs, compiled views and uploaded files are on disk), a database that survives, and a clock set to UTC or the host's real time. It does not need a long-running process: the worker runs from cron, and the scheduler's 30-second source check only matters when a source is enabled.
 
 Free hosts also often delete or suspend inactive accounts, cap inodes (the `vendor` folder has many files), and block outgoing HTTP (job sources would then fail; email over SMTP is often blocked on the free plan). None of that is under the app's control. Back up the database and `storage/app` yourself (`DEPLOY.md` section 8).
+
+**Upgrading an existing install.** `robots.txt` is served by a route now, not by a file. If the host already has `public/robots.txt` from an earlier upload, delete it, or the old static file keeps answering instead of the route.
