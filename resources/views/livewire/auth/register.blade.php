@@ -11,5 +11,7 @@
         <label>{{ __('Confirm password') }} <input type="password" wire:model="password_confirmation" autocomplete="new-password" required></label>
         <button class="btn" type="submit">{{ __('Register') }}</button>
     </form>
+    @if(session('social_error'))<p class="err" data-testid="social-error">{{ session('social_error') }}</p>@endif
+    @include('partials.social-buttons')
     <p class="muted">{{ __('Already registered?') }} <a href="{{ route('login') }}">{{ __('Sign in') }}</a></p>
 </div>

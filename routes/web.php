@@ -104,6 +104,17 @@ Route::middleware('guest')->group(function () {
     Route::get('/reset-password/{token}', ResetPassword::class)->name('password.reset');
     Route::get('/two-factor-challenge', TwoFactorChallenge::class)->name('two-factor.challenge');
     Route::get('/login/otp', \App\Livewire\Auth\OtpChallenge::class)->name('otp.challenge');
+
+    // Sign-in with a third-party account. The path is fixed on purpose: the redirect URI registered
+    // with each provider is APP_URL + /auth/{provider}/callback, and OAUTH-SETUP.md lists it.
+    Route::get('/auth/{provider}/redirect', [\App\Http\Controllers\Auth\SocialAuthController::class, 'redirect'])
+        ->whereIn('provider', array_keys(config('oauth.providers')))
+        ->middleware('throttle:30,1')
+        ->name('social.redirect');
+    Route::get('/auth/{provider}/callback', [\App\Http\Controllers\Auth\SocialAuthController::class, 'callback'])
+        ->whereIn('provider', array_keys(config('oauth.providers')))
+        ->middleware('throttle:30,1')
+        ->name('social.callback');
 });
 
 Route::middleware('auth')->group(function () {

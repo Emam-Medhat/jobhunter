@@ -46,4 +46,28 @@ return [
     'companies_house' => [
         'key' => env('COMPANIES_HOUSE_KEY'),
     ],
+
+    /*
+    | Sign-in with a third-party account. Every value comes from the environment: with an empty
+    | client id the provider is simply not offered (see config/oauth.php). The redirect string is
+    | the exact value registered on the provider's console and must match it character for
+    | character; the fallback is APP_URL plus the callback path, which is what the host uses.
+    */
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI') ?: rtrim((string) env('APP_URL'), '/').'/auth/google/callback',
+    ],
+
+    'linkedin-openid' => [
+        'client_id' => env('LINKEDIN_CLIENT_ID'),
+        'client_secret' => env('LINKEDIN_CLIENT_SECRET'),
+        'redirect' => env('LINKEDIN_REDIRECT_URI') ?: rtrim((string) env('APP_URL'), '/').'/auth/linkedin/callback',
+    ],
+
+    'github' => [
+        'client_id' => env('GITHUB_CLIENT_ID'),
+        'client_secret' => env('GITHUB_CLIENT_SECRET'),
+        'redirect' => env('GITHUB_REDIRECT_URI') ?: rtrim((string) env('APP_URL'), '/').'/auth/github/callback',
+    ],
 ];

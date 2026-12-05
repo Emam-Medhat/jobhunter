@@ -48,3 +48,12 @@ One line per string: key | Arabic | where it appears. Add new lines here in the 
 - We are doing maintenance. Please come back in a few minutes. | نجري صيانة الآن. يرجى العودة بعد دقائق. | Standalone error page (503)
 - Back to the home page | العودة إلى الصفحة الرئيسية | Standalone error pages
 - Fixed snapshot: this deployment was imported on :date. Listings are not refreshed automatically here, so availability and expiry may be out of date. Check the original posting before you apply. | نسخة ثابتة: تم استيراد بيانات هذا الموقع بتاريخ :date. لا يتم تحديث الإعلانات تلقائياً على هذا الموقع، لذلك قد تكون الحالة أو تاريخ الانتهاء غير محدّثين. راجع الإعلان الأصلي قبل التقديم. | Snapshot notice on the landing page and the jobs list
+- or continue with | أو تابع باستخدام | Divider above the Google, LinkedIn and GitHub buttons on the sign-in and registration pages
+- Sign in with :provider | تسجيل الدخول باستخدام :provider | Screen-reader label on each third-party sign-in button
+- This sign-in option is not available right now. | خيار تسجيل الدخول هذا غير متاح حالياً. | Shown when a provider has no client id and secret on this host
+- Sign-in was cancelled. | تم إلغاء تسجيل الدخول. | The person pressed Cancel at the provider, or the provider refused the app
+- The sign-in link expired. Try again. | انتهت صلاحية رابط تسجيل الدخول. حاول مرة أخرى. | The sign-in state did not match (expired session or a replayed callback)
+- Sign-in could not be completed. Try again. | لم يكتمل تسجيل الدخول. حاول مرة أخرى. | Provider outage, wrong secret, or a network failure at the callback
+- The provider did not return an account id. | لم يُرجع المزوّد معرّف حساب. | The provider's answer carried no user id
+- This account was deleted. | تم حذف هذا الحساب. | The linked account is deleted, so its provider identity cannot sign in
+- That provider did not share a verified email address, so we cannot sign you in. | لم يشارك هذا المزوّد بريداً إلكترونياً موثّقاً، لذلك لا يمكننا تسجيل دخولك. | The provider would not vouch for the address, so it is never matched to an existing account

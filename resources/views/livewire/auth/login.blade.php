@@ -9,5 +9,7 @@
         <label class="inline"><input type="checkbox" wire:model="remember"> {{ __('Remember me') }}</label>
         <button class="btn" type="submit">{{ __('Sign in') }}</button>
     </form>
+    @if(session('social_error'))<p class="err" data-testid="social-error">{{ session('social_error') }}</p>@endif
+    @include('partials.social-buttons')
     <p class="muted"><a href="{{ route('password.request') }}">{{ __('Forgot password?') }}</a> · <a href="{{ route('register') }}">{{ __('Create account') }}</a></p>
 </div>

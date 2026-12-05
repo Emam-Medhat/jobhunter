@@ -758,3 +758,16 @@ bdi[dir=ltr]{white-space:nowrap}
   .filters label.inline{padding-block:.5rem}
   .job-actions .btn,.similar-item{min-height:44px;display:inline-flex;align-items:center}
 }
+
+/* ---------- Social sign-in (sign-in and registration pages) ---------- */
+.social-login{margin:1.1rem 0 .2rem}
+.social-or{color:var(--muted);font-size:.86rem;text-align:center;margin:0 0 .7rem}
+.social-row{display:grid;gap:.55rem}
+.social-btn{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:44px;padding:.55rem .9rem;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem;transition:background var(--fast) var(--ease),border-color var(--fast) var(--ease)}
+.social-btn:hover{background:var(--surface-2);border-color:var(--accent);text-decoration:none}
+.social-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.social-icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none}
+.social-icon svg{display:block;width:18px;height:18px}
+.social-name{white-space:nowrap}
+@media (min-width:520px){.social-row{grid-template-columns:repeat(3,1fr);gap:.5rem}.social-btn{padding:.55rem .5rem;font-size:.88rem}}
+@media (forced-colors:active){.social-btn{border:1px solid CanvasText}}
