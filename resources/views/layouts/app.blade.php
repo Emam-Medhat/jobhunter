@@ -77,6 +77,6 @@
     <main class="content" id="main">@if(session()->has('recovery_left'))<p class="notice" role="status" data-testid="flash-status">{{ session('recovery_left') === 0 ? __('You used your last recovery code. Generate a new set in Security settings now.') : trans_choice(':count recovery code left. Generate a new set in Security settings if you lost your device.|:count recovery codes left. Generate a new set in Security settings if you lost your device.', (int) session('recovery_left'), ['count' => (int) session('recovery_left')]) }}</p>@endif{{ $slot }}</main>
 </div>
 @livewireScripts
-<script src="{{ asset('js/stack-tables.js') }}" defer></script>
+<script src="{{ \App\Support\Assets::url('js/stack-tables.js') }}" defer></script>
 </body>
 </html>
