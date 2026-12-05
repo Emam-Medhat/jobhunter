@@ -1503,7 +1503,7 @@ The live host serves `/css/app.css` with `Cache-Control: max-age=2592000` (30 da
 - `tests/Feature/AssetVersionTest.php`: every landing stylesheet carries `?v=<mtime>`, the app layout's script carries it, no link to the app's own `/css` or `/js` is left unversioned on `/`, `/jobs`, `/companies` and `/dashboard`, and the version changes when the file changes.
 - Verified in a real browser at 390px against the built site: all four stylesheets requested with their version and answered 200 (`/css/app.css?v=1796435733`), `scrollWidth` 390, the phone media query live (section links `display:none` behind the menu button, hero heading 24px).
 - Still cached by the browser on the first load after the push: the HTML already held is the old HTML with the old link, so the CSS is fetched fresh only once the new page is loaded. No host cache clear is needed.
-- Full suite on this tree: 800 tests, 5345 assertions, zero failures, run in three batches (373 + 423 + 4) because one single-process run takes about 128 seconds and the shell here is cut at 120. Every test file executed once.
+- Full suite, corrected: the first run of this tree reported 800 tests but one of its batches had started before the commit landed, so `GraphiteTokensTest` was never run against the versioned links and failed when it was. It is fixed in `6b1612e`. Clean run after the fix, three batches (242 + 302 + 271) because one single-process run takes about 130 seconds and the shell here is cut at 120: **815 tests, 5429 assertions, zero failures**.
 
 ## SNAP1 - the pages say the data is a fixed import
 
