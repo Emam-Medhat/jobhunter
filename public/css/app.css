@@ -261,11 +261,22 @@ body.guest{display:grid;place-items:center;min-height:100vh;padding:1.5rem;backg
 body.landing-body{background:radial-gradient(90% 60% at 8% -10%,var(--accent-soft) 0,transparent 58%),radial-gradient(70% 50% at 100% 0%,var(--clay-soft) 0,transparent 55%),var(--bg)}
 .landing{max-width:1180px;margin:0 auto;padding:1.1rem 1.4rem 2.4rem}
 .landing-nav{display:flex;align-items:center;gap:1.4rem;padding:.5rem .2rem 1.1rem}
-.landing-nav .brand{color:var(--ink)}
-.landing-nav nav{display:flex;gap:1.1rem;margin-left:auto;font-size:.9rem}
-.landing-nav nav a{color:var(--ink-2)}
-.landing-nav nav a:hover{color:var(--accent-text)}
-.landing-nav-actions{display:flex;gap:.5rem;margin-left:.4rem}
+.landing-nav .brand{color:var(--ink);display:inline-flex;align-items:center;gap:.5rem;flex:none}
+.landing-nav .brand-name{white-space:nowrap}
+.landing-nav>nav{display:flex;gap:1.1rem;margin-left:auto;font-size:.9rem}
+.landing-nav>nav a{color:var(--ink-2)}
+.landing-nav>nav a:hover{color:var(--accent-text)}
+.landing-nav-actions{display:flex;align-items:center;gap:.5rem;margin-left:.4rem}
+/* Mobile header: the three section links collapse into this menu, so nothing wraps and the logo, the
+   language switch and the account button keep one stable row. Pure HTML/CSS, no script. */
+.landing-menu{display:none;position:relative}
+.landing-menu summary{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer;list-style:none}
+.landing-menu summary::-webkit-details-marker{display:none}
+.landing-menu summary svg{width:20px;height:20px}
+.landing-menu:not([open]) .landing-menu-links{display:none}
+.landing-menu-links{position:absolute;inset-inline-end:0;top:calc(100% + .45rem);z-index:30;display:grid;gap:.15rem;min-width:12.5rem;padding:.4rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lg)}
+.landing-menu-links a{display:flex;align-items:center;min-height:44px;padding:.55rem .8rem;border-radius:8px;color:var(--ink);font-size:.95rem}
+.landing-menu-links a:hover{background:var(--surface-2);text-decoration:none}
 .landing-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:2rem;align-items:center;padding:2rem 0 2.6rem}
 .eyebrow{display:inline-block;font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent-soft);border-radius:999px;padding:.3rem .7rem;margin-bottom:.9rem}
 .landing-hero h1{font-size:clamp(1.9rem,1.1rem + 2.1vw,2.9rem);line-height:1.12;letter-spacing:-.03em;margin:0 0 .7rem;max-width:22ch}
@@ -317,9 +328,10 @@ body.landing-body{background:radial-gradient(90% 60% at 8% -10%,var(--accent-sof
 .landing-cta p{margin:0;color:var(--ink-2)}
 .landing-foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:1.8rem;padding-top:1.1rem;border-top:1px solid var(--line-2);font-size:.85rem;color:var(--muted)}
 .landing-foot nav{display:flex;gap:1rem}
-}
-@media (max-width:900px){.landing-hero{grid-template-columns:1fr;padding-top:1.2rem}.landing-hero-art{display:none}.landing-grid-3,.landing-jobs{grid-template-columns:1fr 1fr}.landing-nav nav{display:none}.landing-cta{flex-direction:column;align-items:flex-start}}
-@media (max-width:600px){.landing{padding:1rem .95rem 2rem}.landing-grid-3,.landing-jobs{grid-template-columns:1fr}.landing-search{border-radius:14px;flex-wrap:wrap}.landing-search .btn{width:100%}.landing-nav{gap:.6rem}.landing-nav .brand{font-size:.95rem;white-space:nowrap}.landing-nav-actions{margin-left:auto}.landing-nav-actions .btn{padding:.5rem .85rem;font-size:.85rem}.landing-nav-actions .btn.secondary{display:none}}
+@media (max-width:900px){.landing-hero{grid-template-columns:1fr;padding-top:1.2rem}.landing-hero-art{display:none}.landing-grid-3,.landing-jobs{grid-template-columns:1fr 1fr}.landing-nav>nav{display:none}.landing-menu{display:block;margin-inline-start:auto}.landing-nav-actions{margin-inline-start:0}.lang-switch button{min-width:44px;min-height:44px}.landing-nav-actions .btn{min-height:44px;display:inline-flex;align-items:center}.landing-cta{flex-direction:column;align-items:flex-start}}
+@media (max-width:600px){.landing{padding:1rem .95rem 2rem}.landing-grid-3,.landing-jobs{grid-template-columns:1fr}.landing-search{border-radius:14px;flex-wrap:wrap}.landing-search .btn{width:100%}.landing-nav{gap:.5rem;flex-wrap:nowrap;padding-bottom:.9rem}.landing-nav .brand{font-size:.95rem;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}.landing-nav .brand .logo{flex:none}.landing-nav-actions{gap:.4rem}.landing-nav-actions .btn{padding:.5rem .8rem;font-size:.85rem;white-space:nowrap}
+.landing-nav .brand-name{display:none}.landing-nav-actions .btn:not(.secondary){display:none}.landing-hero{padding:1.1rem 0 1.9rem}.landing-hero h1{font-size:1.5rem;line-height:1.18;max-width:none}.landing-hero .lead{font-size:.98rem}.landing-stats{gap:1.1rem}.landing-section{padding:1.5rem 0}}
+@media (max-width:380px){.landing-nav .brand{font-size:.9rem}.landing-nav-actions .btn{padding:.5rem .65rem;font-size:.8rem}}
 
 /* ---------- P3: sidebar notification badge ---------- */
 .nav-badge{margin-inline-start:auto;background:var(--accent);color:var(--on-accent);font-size:.68rem;font-weight:750;line-height:1.6;border-radius:999px;padding:0 .42rem;min-width:1.35rem;text-align:center}
@@ -720,3 +732,15 @@ bdi[dir=ltr]{white-space:nowrap}
 .sidebar .settings-link{display:flex;align-items:center;gap:.7rem;color:var(--side-ink);text-decoration:none;padding:.5rem .75rem;border-radius:var(--radius-sm);font-weight:500;font-size:.92rem}
 .sidebar .settings-link:hover{background:var(--color-surface-hover-overlay);color:var(--ink)}
 .sidebar .settings-link.active{background:var(--accent-soft);color:var(--accent-text)}
+
+/* ---------- Mobile tap targets: every control a thumb reaches is at least 44px ---------- */
+@media (max-width:900px){
+  .btn{min-height:44px}
+  .landing-nav .brand{min-height:44px}
+  .landing-foot a{display:inline-flex;align-items:center;min-height:44px}
+  .landing-section-head a{display:inline-flex;align-items:center;min-height:44px}
+  .sidebar nav a,.sidebar .settings-link{min-height:44px}
+  .filters label{min-height:44px;display:flex;align-items:center;gap:.4rem}
+  .filters label.inline{padding-block:.5rem}
+  .job-actions .btn,.similar-item{min-height:44px;display:inline-flex;align-items:center}
+}

@@ -16,12 +16,20 @@
 <body class="landing-body">
 <div class="landing">
     <header class="landing-nav">
-        <a href="{{ route('home') }}" class="brand"><span class="logo">{{ __('G') }}</span>{{ config('app.name') }}</a>
-        <nav>
+        <a href="{{ route('home') }}" class="brand"><span class="logo">{{ __('G') }}</span><span class="brand-name">{{ config('app.name') }}</span></a>
+        <nav class="landing-links">
             <a href="#how">{{ __('How it works') }}</a>
             <a href="#sources">{{ __('Sources') }}</a>
             <a href="#latest">{{ __('Latest jobs') }}</a>
         </nav>
+        <details class="landing-menu" data-testid="landing-menu">
+            <summary aria-label="{{ __('Toggle menu') }}"><x-icon name="menu"/></summary>
+            <nav class="landing-menu-links">
+                <a href="#how">{{ __('How it works') }}</a>
+                <a href="#sources">{{ __('Sources') }}</a>
+                <a href="#latest">{{ __('Latest jobs') }}</a>
+            </nav>
+        </details>
         <div class="landing-nav-actions">
             <span class="lang-switch" data-testid="lang-switch">
                 @foreach(['en' => 'EN', 'ar' => 'ع'] as $code => $label)
