@@ -1504,3 +1504,14 @@ The live host serves `/css/app.css` with `Cache-Control: max-age=2592000` (30 da
 - Verified in a real browser at 390px against the built site: all four stylesheets requested with their version and answered 200 (`/css/app.css?v=1796435733`), `scrollWidth` 390, the phone media query live (section links `display:none` behind the menu button, hero heading 24px).
 - Still cached by the browser on the first load after the push: the HTML already held is the old HTML with the old link, so the CSS is fetched fresh only once the new page is loaded. No host cache clear is needed.
 - Full suite on this tree: 800 tests, 5345 assertions, zero failures, run in three batches (373 + 423 + 4) because one single-process run takes about 128 seconds and the shell here is cut at 120. Every test file executed once.
+
+## SNAP1 - the pages say the data is a fixed import
+
+The host has no scheduler, so nothing there refreshes a listing or marks one expired. The landing page still showed "3,984 LIVE JOBS" and a paragraph about postings being marked expired instead of deleted, which on that host was not true. The copy stays; a notice carries the qualification.
+
+- `partials/snapshot-notice.blade.php`: one paragraph in the site's warning style, included under the stats on the landing page and above the stat cards on the jobs page.
+- English: "Fixed snapshot: this deployment was imported on 5 December 2026. Listings are not refreshed automatically here, so availability and expiry may be out of date. Check the original posting before you apply." Arabic is in `lang/ar.json` and in `design/arabic-unreviewed.md`.
+- The date is written in the partial, not in config or `.env`: the host runs a cached config, so a new config key would be invisible there until `config:cache` ran again, and the notice would print the wrong date or vanish. Changing the import date later is one line at the top of the partial.
+- `tests/Feature/SnapshotNoticeTest.php`: the landing page carries the notice with the English date, the jobs list carries it once signed in, and the Arabic page carries the Arabic text with "5 ديسمبر 2026".
+- Verified in a real browser at 390px, English and Arabic, on `/` and `/jobs`: `scrollWidth` 390 against a 390 viewport on all four, the notice 358 to 360 wide starting at x 15/16, inside the screen in both directions. Screenshots sent with the report.
+- Not done: nothing verified on the user's phone; the notice has no dismiss control.
