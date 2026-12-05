@@ -55,7 +55,8 @@ it('loads tokens, then the light theme, then app.css, in every shell', function 
         expect(file_get_contents(resource_path('views/'.$v.'.blade.php')))->toContain("@include('partials.styles')");
     }
     $p = file_get_contents(resource_path('views/partials/styles.blade.php'));
-    $at = fn ($f) => strpos($p, "asset('css/$f')");
+    // every link goes through Assets::url, so the host's 30-day cache cannot serve a stale sheet
+    $at = fn ($f) => strpos($p, "Assets::url('css/$f')");
     expect($at('fonts.css'))->toBeLessThan($at('graphite-tokens.css'))->and($at('graphite-tokens.css'))->toBeLessThan($at('graphite-system-theme.css'))->and($at('graphite-system-theme.css'))->toBeLessThan($at('app.css'));
     foreach (['fonts.css', 'graphite-tokens.css', 'graphite-system-theme.css', 'app.css'] as $f) { expect(is_file(public_path('css/'.$f)))->toBeTrue(); }
 });
