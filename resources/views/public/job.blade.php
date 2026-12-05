@@ -16,8 +16,8 @@
                 <form method="POST" action="{{ route('language.switch', $code) }}">@csrf<button type="submit" @class(['active' => app()->getLocale() === $code]) data-testid="lang-{{ $code }}" @if(app()->getLocale() === $code) aria-current="true" @endif>{{ $label }}</button></form>
             @endforeach
         </span>
-        <a class="btn ghost" href="{{ route('login') }}" data-testid="public-signin">{{ __('Sign in') }}</a>
-        <a class="btn" href="{{ route('register') }}" data-testid="public-register">{{ __('Create account') }}</a>
+        <a class="btn" href="{{ route('login') }}" data-testid="public-signin">{{ __('Sign in') }}</a>
+        <a class="public-create" href="{{ route('register') }}" data-testid="public-register">{{ __('Create account') }}</a>
     </div>
 </header>
 <main class="auth-card" data-testid="public-job">

@@ -34,14 +34,14 @@ it('keeps the signed-in app out of search and the public pages in', function () 
     expect($robots)->toContain('Allow: /');
 });
 
-function snapshotJob(?string $description = null): Job
+function snapshotJob(?string $description = null, string $sourceKey = 'remoteok'): Job
 {
     test()->seed(\Database\Seeders\SourceSeeder::class);
     $job = Job::create(['title' => 'Snapshot Role', 'normalized_title' => 'snapshot role', 'company_name' => 'Acme Ltd',
         'location' => 'Cairo, Egypt', 'application_url' => 'https://src.example/apply/1',
         'fingerprint' => hash('sha256', 'snapshot'.microtime()), 'description' => $description ?? '<p>Real text</p>',
         'status' => 'active', 'first_discovered_at' => now(), 'last_seen_at' => now(), 'published_at' => '2026-12-01 10:00:00']);
-    SourceJobRecord::create(['job_id' => $job->id, 'source_id' => Source::where('key', 'remoteok')->value('id'),
+    SourceJobRecord::create(['job_id' => $job->id, 'source_id' => Source::where('key', $sourceKey)->value('id'),
         'external_id' => 'snap'.$job->id, 'original_url' => 'https://src.example/listing/'.$job->id,
         'application_url' => 'https://src.example/apply/1', 'first_seen_at' => now(), 'last_seen_at' => now()]);
 
@@ -100,4 +100,23 @@ it('shows the same ampersand correctly on the signed-in job page', function () {
 
     expect($html)->toContain('Senior AI &amp; Design Lead')
         ->and($html)->not->toContain('&amp;amp;');
+});
+
+it('lists the qualifying public listing pages in the sitemap and nothing else', function () {
+    $public = snapshotJob();
+    $private = snapshotJob(null, 'greenhouse');   // greenhouse is not public-visible
+
+    $body = $this->get('/sitemap.xml')->assertOk()->getContent();
+
+    expect($body)->toContain(route('public.job', $public))
+        ->and($body)->not->toContain(route('public.job', $private));
+});
+
+it('drops a listing from the sitemap the moment its source stops allowing public display', function () {
+    $job = snapshotJob();
+    expect($this->get('/sitemap.xml')->getContent())->toContain(route('public.job', $job));
+
+    Source::where('key', 'remoteok')->update(['public_visible' => false]);
+
+    expect($this->get('/sitemap.xml')->getContent())->not->toContain(route('public.job', $job));
 });

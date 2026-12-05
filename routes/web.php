@@ -43,6 +43,22 @@ Route::get('/', function () {
 // so they are deliberately absent rather than listed and blocked.
 Route::get('/sitemap.xml', function () {
     $urls = [route('home'), route('login'), route('register')];
+
+    // The public listing pages are the only crawlable job content. Same rule as PublicJobController: active, not
+    // employer-posted, and every source allows public display. A job that stops qualifying simply drops out.
+    // Capped so the file stays small on a shared host; the cap is far above what this catalogue has.
+    $listingIds = \App\Models\Job::query()
+        ->where('status', 'active')
+        ->whereNull('posted_by_user_id')
+        ->whereHas('records', fn ($q) => $q->whereHas('source', fn ($s) => $s->where('public_visible', true)))
+        ->whereDoesntHave('records', fn ($q) => $q->whereHas('source', fn ($s) => $s->where('public_visible', false)))
+        ->orderByDesc('last_seen_at')
+        ->limit(5000)
+        ->pluck('id');
+
+    foreach ($listingIds as $id) {
+        $urls[] = route('public.job', $id);
+    }
     $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
     foreach ($urls as $u) {
         $xml .= '  <url><loc>'.e($u).'</loc></url>'."\n";
