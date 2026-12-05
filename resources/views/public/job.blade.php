@@ -15,6 +15,7 @@
         @if($job->workplace_type)<span class="badge">{{ \App\Support\Labels::label('workplace', $job->workplace_type) }}</span>@endif
         @if($job->employment_type)<span class="chip">{{ \App\Support\Labels::label('employment', $job->employment_type) }}</span>@endif
     </p>
+    @include('partials.snapshot-notice')
     @if($job->published_at)<p class="muted"><bdi dir="ltr">{{ $job->published_at->toDateString() }}</bdi></p>@endif
     <div class="prose" data-testid="public-description">{!! nl2br(e(\Illuminate\Support\Str::limit(trim(strip_tags((string) $job->description)), 6000))) !!}</div>
     <p data-testid="public-attribution" class="muted">

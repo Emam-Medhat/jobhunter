@@ -1,10 +1,28 @@
+# Global Job Hunter
+# Public and crawlable: the landing page, /listing/{job} for the jobs whose source allows public
+# display, and the sign-in and registration pages. Everything else sits behind a login, so a
+# crawler is told to stay out of it.
+# There is no sitemap yet. When one exists, add its absolute URL on a sitemap line here.
+
 User-agent: *
+Allow: /
+Allow: /listing/
 Disallow: /dashboard
-Disallow: /admin
-Disallow: /settings
+Disallow: /jobs
+Disallow: /companies
 Disallow: /applications
 Disallow: /messages
+Disallow: /profile
+Disallow: /feed
+Disallow: /connections
+Disallow: /people
+Disallow: /matches
 Disallow: /cvs
+Disallow: /settings
 Disallow: /notifications
-
-Sitemap: https://example.invalid/sitemap.xml
+Disallow: /saved-searches
+Disallow: /plan
+Disallow: /market
+Disallow: /employer
+Disallow: /admin
+Disallow: /up
