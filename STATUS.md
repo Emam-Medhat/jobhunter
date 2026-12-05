@@ -1479,3 +1479,17 @@ The first set failed on the host: `company_career_pages` was in an earlier file 
 - `data:import` re-run over the same four files: 17 tables, counts unchanged, super admin created from the environment.
 
 
+
+## MOBILE1 - the phone layout was broken because the media queries were dead code
+
+The live site looked broken on the user's phone at about 412px: the nav wrapped across the header, the Create account button was cut off at the right edge and the hero heading stayed desktop-sized.
+
+- Cause: `public/css/app.css` had one stray `}` at the end of the landing block. It closed a level that was never opened, so everything after it was swallowed by the parser, including both phone media queries (900px and 600px). The phone rules had been written and never ran. Nothing was wrong with the rules themselves. The file's brace depth now ends at 0, and that is checked before any CSS commit.
+- Header: with the media queries live, the three section links collapse into a `<details>`/`<summary>` menu button, so the row is logo, menu, EN/ع, Sign in at every phone width. No script. The panel opens inside the viewport (measured at 390: x 6 to 206). Same links, same labels, same destinations.
+- Hero: the art column and its floating card are hidden below 900px, which is what the sheet always intended, and the heading steps to 1.5rem below 600px, so it is three lines instead of four. Subcopy and search card follow at mobile spacing.
+- Tap targets: buttons, sidebar links, filter rows, footer links and the collapsed section links are at least 44px tall on phones.
+- Measured, 390px, Arabic: `document.documentElement.scrollWidth` was 500 against a 390 viewport before the fix and is 390 after it.
+- `e2e/mobile-probe.e2e.mjs` (committed) drives the real site at 360, 390, 412 and 414px, English and Arabic, signed out and signed in, over `/`, `/jobs`, `/companies`, `/companies/1`, `/dashboard`, `/admin` and `/profile`, and fails if `scrollWidth` exceeds the viewport or any element crosses the edge. Every combination passes with scrollWidth equal to the viewport and no element past the edge, in ltr and rtl.
+- Layout only: no copy, content or data changed.
+- Not done: inline text links inside job cards ("View original posting") stay inline at 41px tall; filter checkboxes are 22px inside 44px labels; dialogs were not exercised at these widths; nothing was tested on the user's phone or on the live host, only Chrome at the widths above.
+- Full suite on this tree: 784 passed, 5236 assertions (MySQL 8.0.40).
