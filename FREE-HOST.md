@@ -33,15 +33,15 @@ Do not put the real values anywhere except this `.env` on the host. If the host 
 
 The setup step creates an empty site. To start with your jobs, companies, sources and taxonomies:
 
-1. Make a data-only dump and split it into files under 8 MB: `python3 scripts/split-data-dump.py data.sql out/ --max-mb 8`. Never cut a file by hand: the splitter only cuts between statements. `out/MANIFEST.txt` gives the order.
-2. Upload the numbered files (`data-001.sql`, `data-002.sql`, ...) into `storage/app/data/` on the host, using the file manager or FTP. That folder is not reachable from the web.
-3. Then run the setup step below. It loads the files in order after `migrate`, before the seeder, and it tells you how many files it found before you press the button.
+1. Make a data-only dump in dependency order (the exact `mysqldump` line is in DEPLOY.md 1a) and split it: `python3 scripts/split-data-dump.py data.sql out/ --max-mb 8 --reset-file reset.sql`. Never cut a file by hand: the splitter only cuts between statements, and it starts each file with a `--` comment because some host importers refuse `/* */` blocks. `out/MANIFEST.txt` gives the order and the row count per table.
+2. Either upload the numbered files (`data-001.sql`, `data-002.sql`, ...) into `storage/app/data/` on the host and press setup once (recommended: it does migrate, import and seed in the right order), or import them one by one in phpMyAdmin in the order in the manifest. That folder is not reachable from the web.
+3. If you used phpMyAdmin: after the last file, delete `storage/framework/setup.lock` and press **Run setup once** again. It finds no data files, so your data stays untouched, and it runs the seeder, which restores roles and makes your account an administrator. Without that step you can sign in but you are not an admin: the import replaces the roles table.
 
-What it does with passwords: every user that arrives with the data gets a random password, so nobody can sign in as an account that was used while the site was built. The only working password is the super admin from `SUPER_ADMIN_*`. Keep `SUPER_ADMIN_PASSWORD` in `.env` only until the import has run, then delete it and run the setup's cache step again (or `php artisan config:cache` if you have a command line).
+Foreign key checks stay **on**: the files are in dependency order (sources, companies, company_career_pages, jobs, then the tables that reference them). If a file fails with a foreign key error, it means an earlier file was skipped, so import them in order.
 
-Do not import the files by hand into phpMyAdmin before the schema exists: `migrate` has to run first. If you already pressed setup and the site is empty, put the files in `storage/app/data/`, delete `storage/framework/setup.lock`, and press the button again.
+Passwords: the dump carries no users at all. If you ever dump a database that has users, the setup import replaces every imported password with a random one and re-creates the super admin from `SUPER_ADMIN_*`, so no test account can sign in on a public URL.
 
-## 3. Run the one-time setup over HTTP
+## 3. Run the one-time setup over HTTP## 3. Run the one-time setup over HTTP
 
 Open `https://YOUR-SITE/_setup/<SETUP_TOKEN>` and press **Run setup once**. It does, in order: create the app key (saved into `.env`, never shown), `migrate --force`, the data import if `storage/app/data/` holds any `.sql` files (see 2b), `db:seed --force` (roles and the first admin from `.env`), `storage:link`, and `config:cache`, `view:cache`, `event:cache`. It stops at the first failed step and shows which. Once it succeeds it writes a lock file, and every later visit gets 410. It is not behind login because no user exists yet; the token is the lock (24 characters minimum, compared in constant time; there is no rate limit because the rate limiter needs the database tables that do not exist yet, so use a long random token).
 

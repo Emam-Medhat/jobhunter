@@ -1468,3 +1468,14 @@ The site goes up with the real jobs, companies, sources and taxonomies, loaded i
 - Not done: the dump is not imported through the HTTP installer on a real host yet (the service and the step are tested here), and a real phpMyAdmin import of the four parts was not run on InfinityFree.
 - Full suite: 784 passed, 5236 assertions (MySQL 8.0.40 and MariaDB 11.8.10).
 
+### DATA1 correction - the dump now imports with foreign key checks ON
+
+The first set failed on the host: `company_career_pages` was in an earlier file than `sources`, so its foreign key had no parent row, and every file started with a `/* */` block comment the host importer refuses.
+
+- The dump is now produced table by table in dependency order (`sources`, `companies`, `company_career_pages`, `jobs`, then the tables that reference jobs, then the catalogue) and carries no users.
+- The splitter starts each file with a `--` comment line, keeps `SET NAMES utf8mb4;` only, and gained `--reset-file`: a few `DELETE FROM` statements at the top of part 1 for the catalogue tables a migration seeds (`role_has_permissions`, `permissions`, `roles`, `plans`, `languages`, `sources`). Without them the import collides on ids the migrations already used.
+- Verified on a fresh MariaDB 11.8.10 database with foreign key checks **on** (never disabled): migrate, then the four parts in order. Counts: jobs 3,984; companies 265; sources 11; company_career_pages 38; source_job_records 4,075; duplicate_detection_logs 4,075; languages 16; roles 3; permissions 8; plans 3; users 0. Then `/jobs` rendered 200 with "3,984 Active jobs / 265 Companies" and a company page 200.
+- Trap found and documented: importing after the seeder has run replaces the roles table, so the admin loses the `super_admin` role (still able to sign in, no longer an administrator). Fix: delete `storage/framework/setup.lock` and press setup again - it finds no data files, leaves the data alone, and the seeder restores roles. The CLI and setup paths run import before seed, so they are unaffected.
+- `data:import` re-run over the same four files: 17 tables, counts unchanged, super admin created from the environment.
+
+

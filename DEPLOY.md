@@ -45,60 +45,63 @@ After the seeder, delete `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD` from `.e
 
 ## 1a. Loading your data (jobs, companies, sources)
 
-The schema comes from `migrate`, the data comes from a data-only dump. Keep them as two steps: a failed
-import then leaves a schema you can load again into, not a half-built database.
+Schema first, data second. Two steps on purpose: if the import fails, you still have a schema to load into.
 
-**Make the dump on the machine that has the data** (MySQL 8, here):
+**Make the dump on the machine that has the data** (here, MySQL 8). Data only, no `CREATE TABLE`, so no
+MySQL-8 collation (`utf8mb4_0900_ai_ci`) travels to a MariaDB that would reject it. Tables are listed in
+dependency order, and `users` is left out on purpose (see the password note below):
 
 ```bash
 mysqldump --single-transaction --quick --no-create-info --skip-triggers --skip-comments \
   --complete-insert --no-tablespaces --set-gtid-purged=OFF --default-character-set=utf8mb4 \
-  --ignore-table=DB.migrations --ignore-table=DB.cache --ignore-table=DB.cache_locks \
-  --ignore-table=DB.sessions --ignore-table=DB.failed_jobs --ignore-table=DB.jobs_queue \
-  --ignore-table=DB.job_batches --ignore-table=DB.password_reset_tokens \
-  --ignore-table=DB.personal_access_tokens DB > data.sql
+  --skip-add-locks --skip-disable-keys --skip-set-charset DB \
+  sources companies company_career_pages jobs company_enrichment_reviews company_source_links \
+  source_job_records duplicate_detection_logs source_health_metrics source_scan_logs \
+  languages plans permissions roles role_has_permissions market_snapshots scheduled_task_runs > data.sql
 ```
 
-`--no-create-info` is the point: no `CREATE TABLE` means no MySQL-8 collation (`utf8mb4_0900_ai_ci`)
-travels with the file, which MariaDB would reject. What travels is rows.
+The order matters: `sources` before `companies` before `company_career_pages` and `jobs`, and the tables
+that reference jobs after it. With that order the import runs with foreign key checks **on**; nothing has to
+be disabled.
 
-**Split it for a shared host** (phpMyAdmin and file managers often cap an import at 8 MB):
+**Split it** for a host whose importer caps file size:
 
 ```bash
-python3 scripts/split-data-dump.py data.sql out/ --max-mb 8     # numbered parts, import in order
-python3 scripts/split-data-dump.py data.sql out/ --per-table    # or one file per table
+python3 scripts/split-data-dump.py data.sql out/ --max-mb 8 --reset-file reset.sql
 ```
 
-The splitter cuts only between statements, never inside one, and refuses to run if a line does not end
-with `;` (which would mean the dump itself is broken). `out/MANIFEST.txt` lists the files in import order.
-A table bigger than the limit is split across parts; each part is complete on its own.
+The splitter cuts only between statements, starts every file with a `--` comment line (some host importers
+refuse `/* */` blocks), keeps each file under the limit, and writes `MANIFEST.txt` with the order and the
+row count per table. `reset.sql` is a handful of `DELETE FROM` statements for the catalogue tables
+(`role_has_permissions`, `permissions`, `roles`, `plans`, `languages`, `sources`): the migrations insert
+their own rows there and this dump carries the full catalogue, so those rows go first. Without it the import
+collides on duplicate ids.
 
 **Load it:**
 
-- With a command line: `php artisan data:import /path/to/data.sql` (or a directory of parts). Add `--force`
-  in production.
-- With no command line: put the file, or all the numbered parts, in `storage/app/data/`, then press
-  **Run setup once** on the setup page. The page says how many data files it found before you press it.
+- With a command line: `php artisan data:import /path/to/data.sql` (or a directory of parts), then
+  `php artisan db:seed --force`. Add `--force` in production.
+- With no command line: put the file or all the numbered parts in `storage/app/data/`, then press **Run
+  setup once**. The page says how many data files it found before you press it. It runs migrate, the
+  import, then the seeder, in that order.
+- Through phpMyAdmin, one file at a time in the order in `MANIFEST.txt`. Afterwards **delete
+  `storage/framework/setup.lock` and press Run setup once again**: it finds no data files, so it does not
+  touch your data, and it runs the seeder, which restores roles and re-attaches the `super_admin` role to
+  the admin account. Skipping that leaves the admin able to sign in but not an administrator, because the
+  import replaces the roles table.
 
-What the import does, in order: turns foreign key checks off, empties every table except `migrations`
-(the schema state must survive), loads the files in order, turns the checks back on, replaces **every**
-imported password with a random one, and then re-creates the super admin from `SUPER_ADMIN_*` with that
-password. Run `php artisan db:seed --force` after it (the setup page does this for you) so roles,
-permissions, plans and sources are complete even if the dump was older than the code.
+Why the command-line path empties first: a few migrations insert their own catalogue rows and the dump
+carries ids from the source machine. Appending collides. `INSERT IGNORE` is worse: it drops the colliding
+rows without an error. That is how two sources vanished in testing. So the importer empties every table
+except `migrations`, loads, and lets the seeder repair the catalogue.
 
-Why it empties instead of appending: a few migrations insert their own catalogue rows (two sources, roles,
-plans), and the dump carries ids from the machine it came from. Appending collides. `INSERT IGNORE` is worse:
-it drops the colliding rows **without an error**. That is exactly how two sources vanished in testing. So:
-empty, then load, then let the seeder repair the catalogue.
+**Passwords.** The dump carries no users, so nothing in it can sign in anywhere. If you dump a database
+that does have users, the import replaces every imported password with a random one and re-creates the
+super admin from `SUPER_ADMIN_*`, so no test account survives on a public site. Delete
+`SUPER_ADMIN_PASSWORD` from `.env` once the import has run.
 
-**Passwords.** A public site must not accept the test passwords used while building it. Every user that
-arrives with the data gets a random password and no remember token, so nobody can sign in as them. The only
-account with a working password is the super admin from `SUPER_ADMIN_*`. After the import, delete
-`SUPER_ADMIN_PASSWORD` from `.env` and run `php artisan config:cache` again.
-
-**Before you trust it:** open `/jobs` and a company page and check the counts match what you expect. If the
-counts are zero, the import did not run: look at the setup page step list, or run `php artisan data:import`
-again (it empties and reloads, it never appends).
+**Check it worked:** open `/jobs` and a company page. The counts on screen must match the manifest. If they
+are zero, the import did not run.
 
 ## 2. The `.env` file
 
