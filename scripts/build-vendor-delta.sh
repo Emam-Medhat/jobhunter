@@ -39,6 +39,9 @@ for pkg in pkgs:
             files.append(os.path.join(dirpath, n))
 meta = [os.path.join(vendor, 'composer', n) for n in sorted(os.listdir(os.path.join(vendor, 'composer')))
         if n.startswith(('autoload_', 'installed.'))]
+# vendor/autoload.php names the ComposerAutoloaderInit class. Without it in the archive the host keeps
+# its old file, which names the previous hash, and every request dies on class-not-found.
+meta.append(os.path.join(vendor, 'autoload.php'))
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     for f in files + meta:
         z.write(f, os.path.relpath(f, stage))
@@ -66,6 +69,19 @@ missing = sorted(r for r in refs if not os.path.exists(os.path.join(vendor, r)))
 if missing:
     sys.exit('autoload maps reference paths that are not there: ' + ', '.join(missing))
 print(f'every one of {len(refs)} referenced paths exists')
+
+# vendor/autoload.php must name the same ComposerAutoloaderInit hash as autoload_real.php, or the
+# host keeps a stale bootstrap that cannot find the class the new autoload_real declares.
+import re
+real = open(os.path.join(maps, 'autoload_real.php'), encoding='utf-8', errors='ignore').read()
+declared = set(re.findall(r'class\s+(ComposerAutoloaderInit[0-9a-f]+)', real))
+bootstrap = open(os.path.join(vendor, 'autoload.php'), encoding='utf-8', errors='ignore').read()
+named = set(re.findall(r'(ComposerAutoloaderInit[0-9a-f]+)::getLoader', bootstrap))
+if not declared or not named:
+    sys.exit(f'cannot read the autoloader class name (real={sorted(declared)} bootstrap={sorted(named)})')
+if declared != named:
+    sys.exit(f'autoload.php names {sorted(named)} but autoload_real.php declares {sorted(declared)}')
+print(f'autoload.php names the same class as autoload_real.php ({sorted(declared)[0]})')
 PY
 
 php -r 'require $argv[1]; foreach (["Laravel\\Socialite\\SocialiteServiceProvider", "Laravel\\Socialite\\Two\\LinkedInOpenIdProvider", "Firebase\\JWT\\JWT", "GuzzleHttp\\Client"] as $c) { if (! class_exists($c)) { fwrite(STDERR, "missing class: $c\n"); exit(1); } } echo "autoloader resolves the new packages\n";' "$host/vendor/autoload.php"
