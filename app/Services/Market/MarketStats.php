@@ -35,11 +35,11 @@ class MarketStats
     public static function overview(): array
     {
         $byCountry = Job::where('status', 'active')->whereNotNull('country')->where('country', '!=', '')
-            ->selectRaw('country, count(*) as n')->groupBy('country')->orderByDesc('n')->limit(15)->pluck('n', 'country')->all();
+            ->selectRaw('country, count(*) as n')->groupBy('country')->orderByDesc('n')->orderBy('country')->limit(15)->pluck('n', 'country')->all();
         $byWorkplace = Job::where('status', 'active')->whereNotNull('workplace_type')
-            ->selectRaw('workplace_type, count(*) as n')->groupBy('workplace_type')->pluck('n', 'workplace_type')->all();
+            ->selectRaw('workplace_type, count(*) as n')->groupBy('workplace_type')->orderByDesc('n')->orderBy('workplace_type')->pluck('n', 'workplace_type')->all();
         $companies = Job::where('status', 'active')
-            ->selectRaw('company_name, count(*) as n')->groupBy('company_name')->orderByDesc('n')->limit(10)->pluck('n', 'company_name')->all();
+            ->selectRaw('company_name, count(*) as n')->groupBy('company_name')->orderByDesc('n')->orderBy('company_name')->limit(10)->pluck('n', 'company_name')->all();
         $weeks = [];
         for ($i = 3; $i >= 0; $i--) {
             $from = now()->subWeeks($i)->startOfWeek(); $to = (clone $from)->endOfWeek();
@@ -69,7 +69,7 @@ class MarketStats
     {
         $rows = Job::where('status', 'active')->whereNotNull('salary_min_usd_year')
             ->selectRaw('normalized_title, count(*) as n, min(salary_min_usd_year) as lo, round(avg((salary_min_usd_year + salary_max_usd_year) / 2)) as mid, max(salary_max_usd_year) as hi')
-            ->groupBy('normalized_title')->having('n', '>=', 2)->orderByDesc('n')->limit($limit)->get();
+            ->groupBy('normalized_title')->having('n', '>=', 2)->orderByDesc('n')->orderBy('normalized_title')->limit($limit)->get();
 
         return $rows->map(fn ($r) => ['title' => $r->normalized_title, 'jobs' => (int) $r->n, 'min' => (int) $r->lo, 'median' => (int) $r->mid, 'max' => (int) $r->hi])->all();
     }
