@@ -148,6 +148,18 @@ img,svg,video{max-width:100%}
 body.guest{display:grid;place-items:center;min-height:100vh;padding:1.5rem;background:
   radial-gradient(1100px 520px at 8% -12%,var(--accent-soft) 0,transparent 62%),
   radial-gradient(900px 520px at 102% 112%,var(--clay-soft) 0,transparent 58%),var(--bg)}
+
+/* Public job page: a slim header above the card, so a stranger who lands here can reach the site. */
+.public-page{display:block;padding:0;min-height:100vh}
+.public-head{display:flex;align-items:center;gap:.75rem;max-width:1100px;margin:0 auto;padding:.9rem 1rem}
+.public-head .brand{color:var(--ink);display:inline-flex;align-items:center;gap:.5rem;text-decoration:none;flex:none;min-height:44px}
+.public-head .public-actions{display:flex;align-items:center;gap:.5rem;margin-inline-start:auto;flex-wrap:wrap;justify-content:flex-end}
+.public-head .btn{padding:.5rem .85rem;font-size:.88rem;min-height:44px;display:inline-flex;align-items:center}
+/* the narrow-screen rules elsewhere make .lang-switch full width; in this header it stays inline */
+.public-head .lang-switch{display:inline-flex;flex-wrap:nowrap;width:auto;align-items:center;justify-content:flex-end;gap:.15rem;margin:0;padding:0}
+.public-head .lang-switch form{display:inline-flex;margin:0}
+.public-page .auth-card{margin:1rem auto 2rem}
+@media (max-width:520px){.public-head{padding:.7rem .75rem;gap:.5rem}.public-head .public-actions{flex-wrap:nowrap;gap:.4rem}.public-head .brand-name{display:none}.public-head .btn{padding:.45rem .6rem;font-size:.82rem}.public-head .lang-switch button{padding:.1rem .35rem}.public-page .auth-card{margin:.75rem auto 1.5rem}}
 .auth-card{padding:2.1rem;width:min(440px,100%);box-shadow:var(--shadow-lg);border-radius:var(--radius-lg)}
 .auth-card .brand{color:var(--ink);margin-bottom:1.1rem;font-size:1.15rem}
 .auth-card button[type=submit]{width:100%;margin-top:.6rem;padding:.72rem}

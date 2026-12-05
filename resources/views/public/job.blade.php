@@ -7,7 +7,19 @@
     @include('partials.styles')
     @if($jsonLd)<script type="application/ld+json">{!! $jsonLd !!}</script>@endif
 </head>
-<body class="guest">
+<body class="guest public-page">
+<header class="public-head">
+    <a href="{{ route('home') }}" class="brand"><span class="logo">{{ __('G') }}</span><span class="brand-name">{{ config('app.name') }}</span></a>
+    <div class="public-actions">
+        <span class="lang-switch" data-testid="lang-switch">
+            @foreach(['en' => 'EN', 'ar' => 'ع'] as $code => $label)
+                <form method="POST" action="{{ route('language.switch', $code) }}">@csrf<button type="submit" @class(['active' => app()->getLocale() === $code]) data-testid="lang-{{ $code }}" @if(app()->getLocale() === $code) aria-current="true" @endif>{{ $label }}</button></form>
+            @endforeach
+        </span>
+        <a class="btn ghost" href="{{ route('login') }}" data-testid="public-signin">{{ __('Sign in') }}</a>
+        <a class="btn" href="{{ route('register') }}" data-testid="public-register">{{ __('Create account') }}</a>
+    </div>
+</header>
 <main class="auth-card" data-testid="public-job">
     <h1>{{ $job->title }}</h1>
     <p>{{ $job->company_name }}@if($job->location) &middot; {{ $job->location }}@endif</p>
@@ -17,7 +29,12 @@
     </p>
     @include('partials.snapshot-notice')
     @if($job->published_at)<p class="muted"><bdi dir="ltr">{{ $job->published_at->toDateString() }}</bdi></p>@endif
-    <div class="prose" dir="auto" style="text-align:start" data-testid="public-description">{!! nl2br(e(\Illuminate\Support\Str::limit(trim(strip_tags((string) $job->description)), 6000))) !!}</div>
+    @php
+        // The stored description is HTML from the source, so it carries entities ("&amp;"). Strip the
+        // tags, then decode once before escaping: escaping first printed "&amp;amp;" to the reader.
+        $publicText = \Illuminate\Support\Str::limit(html_entity_decode(trim(strip_tags((string) $job->description)), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 6000);
+    @endphp
+    <div class="prose" dir="auto" style="text-align:start" data-testid="public-description">{!! nl2br(e($publicText)) !!}</div>
     <p data-testid="public-attribution" class="muted">
         @foreach($sources as $s)
             {{ __('Source:') }} <a href="{{ $s['url'] }}" rel="noopener" target="_blank">{{ $s['name'] }}</a>@unless($loop->last), @endunless

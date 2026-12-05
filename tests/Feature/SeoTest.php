@@ -27,11 +27,12 @@ it('keeps the signed-in app out of the index', function () {
         ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
 });
 
-it('points robots.txt at the sitemap', function () {
-    $robots = file_get_contents(public_path('robots.txt'));
-    expect($robots)->toContain('Sitemap:');
-    expect($robots)->toContain('/sitemap.xml');
-    expect($robots)->toContain('Disallow: /admin');
+it('points robots.txt at the real sitemap, never at a placeholder', function () {
+    $robots = $this->get('/robots.txt')->assertOk()->getContent();
+    expect($robots)->toContain('Sitemap: '.url('/sitemap.xml'))
+        ->and($robots)->not->toContain('example.invalid')
+        ->and($robots)->toContain('Disallow: /admin')
+        ->and($robots)->toContain('Allow: /listing/');
 });
 
 it('keeps all but the four attributed sources private with a per-source switch', function () {

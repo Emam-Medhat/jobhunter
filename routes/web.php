@@ -52,6 +52,29 @@ Route::get('/sitemap.xml', function () {
     return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
 })->middleware('throttle:60,1')->name('sitemap');
 
+// robots.txt is served from here, not from public/, because the sitemap line must be the real absolute URL.
+// Public and crawlable: the landing page, the public listing pages, sign-in and registration. The rest needs a login.
+Route::get('/robots.txt', function () {
+    $lines = [
+        '# Global Job Hunter',
+        '# Public and crawlable: the landing page, /listing/{job} for the jobs whose source allows public',
+        '# display, and the sign-in and registration pages. Everything else sits behind a login.',
+        '',
+        'User-agent: *',
+        'Allow: /',
+        'Allow: /listing/',
+    ];
+    foreach (['/dashboard', '/jobs', '/companies', '/applications', '/messages', '/profile', '/feed', '/connections',
+        '/people', '/matches', '/cvs', '/settings', '/notifications', '/saved-searches', '/plan', '/market',
+        '/employer', '/admin', '/up'] as $path) {
+        $lines[] = 'Disallow: '.$path;
+    }
+    $lines[] = '';
+    $lines[] = 'Sitemap: '.url('/sitemap.xml');
+
+    return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+})->middleware('throttle:60,1')->name('robots');
+
 // Public profile: reachable without signing in, but only for users who turned visibility on.
 Route::get('/p/{slug}', [\App\Http\Controllers\PublicProfileController::class, 'show'])
     ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')

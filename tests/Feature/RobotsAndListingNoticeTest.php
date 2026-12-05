@@ -11,17 +11,22 @@ use App\Models\SourceJobRecord;
  * snapshot notice as the rest of the site.
  */
 
-it('ships a robots file with no placeholder and no sitemap line', function () {
-    $robots = file_get_contents(public_path('robots.txt'));
+it('serves a robots file with the real sitemap URL and no placeholder', function () {
+    $res = $this->get('/robots.txt')->assertOk();
+    $robots = $res->getContent();
 
     expect($robots)->not->toContain('example.invalid')
-        ->and($robots)->not->toContain('Sitemap:')
+        ->and($robots)->toContain('Sitemap: '.url('/sitemap.xml'))
         ->and($robots)->toContain('User-agent: *')
         ->and($robots)->toContain('Allow: /listing/');
 });
 
+it('does not leave a static robots file that would shadow the route', function () {
+    expect(is_file(public_path('robots.txt')))->toBeFalse();
+});
+
 it('keeps the signed-in app out of search and the public pages in', function () {
-    $robots = file_get_contents(public_path('robots.txt'));
+    $robots = $this->get('/robots.txt')->assertOk()->getContent();
 
     foreach (['/dashboard', '/jobs', '/companies', '/settings', '/admin', '/applications', '/messages', '/cvs', '/profile', '/notifications'] as $path) {
         expect($robots)->toContain('Disallow: '.$path);
@@ -29,12 +34,12 @@ it('keeps the signed-in app out of search and the public pages in', function () 
     expect($robots)->toContain('Allow: /');
 });
 
-function snapshotJob(): Job
+function snapshotJob(?string $description = null): Job
 {
     test()->seed(\Database\Seeders\SourceSeeder::class);
     $job = Job::create(['title' => 'Snapshot Role', 'normalized_title' => 'snapshot role', 'company_name' => 'Acme Ltd',
         'location' => 'Cairo, Egypt', 'application_url' => 'https://src.example/apply/1',
-        'fingerprint' => hash('sha256', 'snapshot'.microtime()), 'description' => '<p>Real text</p>',
+        'fingerprint' => hash('sha256', 'snapshot'.microtime()), 'description' => $description ?? '<p>Real text</p>',
         'status' => 'active', 'first_discovered_at' => now(), 'last_seen_at' => now(), 'published_at' => '2026-12-01 10:00:00']);
     SourceJobRecord::create(['job_id' => $job->id, 'source_id' => Source::where('key', 'remoteok')->value('id'),
         'external_id' => 'snap'.$job->id, 'original_url' => 'https://src.example/listing/'.$job->id,
@@ -61,4 +66,38 @@ it('carries the same warning in Arabic on the public listing page', function () 
 
     expect($html)->toContain('نسخة ثابتة')
         ->and($html)->toContain('5 ديسمبر 2026');
+});
+
+it('does not escape the entities a source already stored', function () {
+    // sources hand us HTML, so a real ampersand arrives as &amp;; escaping it again printed &amp;amp;
+    $job = snapshotJob('<p>You will report to our Senior AI &amp; Design Lead.</p>');
+
+    $html = $this->get(route('public.job', $job))->assertOk()->getContent();
+
+    expect($html)->toContain('Senior AI &amp; Design Lead.')
+        ->and($html)->not->toContain('&amp;amp;');
+});
+
+it('gives a stranger a way into the site from the public listing', function () {
+    $job = snapshotJob();
+
+    $html = $this->get(route('public.job', $job))->assertOk()->getContent();
+
+    expect($html)->toContain('class="public-head"')
+        ->and($html)->toContain('href="'.route('home').'"')
+        ->and($html)->toContain('data-testid="public-signin"')
+        ->and($html)->toContain('data-testid="public-register"')
+        ->and($html)->toContain('data-testid="lang-ar"')
+        ->and($html)->toContain('href="'.route('login').'"')
+        ->and($html)->toContain('href="'.route('register').'"');
+});
+
+it('shows the same ampersand correctly on the signed-in job page', function () {
+    $job = snapshotJob('<p>Senior AI &amp; Design Lead</p>');
+    $user = \App\Models\User::factory()->create();
+
+    $html = $this->actingAs($user)->get(route('jobs.show', $job))->assertOk()->getContent();
+
+    expect($html)->toContain('Senior AI &amp; Design Lead')
+        ->and($html)->not->toContain('&amp;amp;');
 });
