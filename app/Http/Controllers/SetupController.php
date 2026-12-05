@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Deploy\DataImport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 
@@ -39,7 +40,13 @@ class SetupController
             return $this->page('<p>Setup already ran. It will not run again. Remove <code>SETUP_TOKEN</code> from <code>.env</code> and delete the setup files (see FREE-HOST.md).</p>', 410);
         }
 
-        return $this->page('<p>This will, once: create the application key if missing, create the database tables, create the roles and the first admin from <code>SUPER_ADMIN_*</code> in <code>.env</code>, link storage, and cache the configuration.</p><form method="post"><button type="submit" style="padding:.6rem 1rem">Run setup once</button></form>');
+        $files = (new DataImport)->files(storage_path('app/data'));
+
+        return $this->page('<p>This will, once: create the application key if missing, create the database tables, create the roles and the first admin from <code>SUPER_ADMIN_*</code> in <code>.env</code>, link storage, and cache the configuration.</p>'
+            .($files === []
+                ? '<p>No data files in <code>storage/app/data</code>, so the site starts empty. To load your jobs and companies, upload the data files there first (see FREE-HOST.md), then press the button.</p>'
+                : '<p><b>'.count($files).' data file(s) found</b> in <code>storage/app/data</code> ('.e(implode(', ', array_keys($files))).'). They will be loaded after the tables are created, and every imported password will be replaced with a random one.</p>')
+            .'<form method="post"><button type="submit" style="padding:.6rem 1rem">Run setup once</button></form>');
     }
 
     public function run(Request $request, string $token)
@@ -78,6 +85,19 @@ class SetupController
         });
         if ($ok) {
             $step('migrate', fn () => Artisan::call('migrate', ['--force' => true]) === 0 ? 'done' : Artisan::output());
+            // Data comes after the schema and before the seeder, so the seeder can repair anything the dump does not carry
+            // (roles, permissions, plans) and the super admin from .env is the only account with a usable password.
+            $step('data import', function () {
+                $dir = storage_path('app/data');
+                if ((new DataImport)->files($dir) === []) {
+                    return 'no data files, the site starts empty';
+                }
+                $r = app(DataImport::class)->run($dir);
+
+                return $r['tables'].' table(s) from '.count($r['files']).' file(s); '
+                    .$r['users'].' imported password(s) replaced with random values; '
+                    .($r['super_admin'] ? 'super admin: '.$r['super_admin'] : 'no SUPER_ADMIN_* set');
+            });
             $step('db:seed', fn () => Artisan::call('db:seed', ['--force' => true]) === 0 ? 'done' : Artisan::output());
             $step('storage:link', function () {
                 if (file_exists(public_path('storage'))) { return 'already there'; }
