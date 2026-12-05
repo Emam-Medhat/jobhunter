@@ -35,12 +35,70 @@ composer install --no-dev --optimize-autoloader
 npm ci && npm run build                    # builds public/build. It is NOT in git, so the site has no CSS without this step.
 php artisan key:generate --force           # once, ever. Keep the key in your backup.
 php artisan migrate --force                # creates the 80 tables
+php artisan data:import --force            # OPTIONAL: loads your jobs, companies, sources and taxonomies. Skip for an empty site. See section 1a.
 php artisan db:seed --force                # creates roles, and the first super admin from SUPER_ADMIN_* in .env
 php artisan storage:link                   # once per install. Logos, covers and post media 404 without it.
 php artisan config:cache && php artisan route:cache && php artisan view:cache && php artisan event:cache
 ```
 
 After the seeder, delete `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD` from `.env`, run `php artisan config:cache` again, then sign in and change the password. The seeded sources are all disabled. Nothing fetches jobs until an admin enables a source.
+
+## 1a. Loading your data (jobs, companies, sources)
+
+The schema comes from `migrate`, the data comes from a data-only dump. Keep them as two steps: a failed
+import then leaves a schema you can load again into, not a half-built database.
+
+**Make the dump on the machine that has the data** (MySQL 8, here):
+
+```bash
+mysqldump --single-transaction --quick --no-create-info --skip-triggers --skip-comments \
+  --complete-insert --no-tablespaces --set-gtid-purged=OFF --default-character-set=utf8mb4 \
+  --ignore-table=DB.migrations --ignore-table=DB.cache --ignore-table=DB.cache_locks \
+  --ignore-table=DB.sessions --ignore-table=DB.failed_jobs --ignore-table=DB.jobs_queue \
+  --ignore-table=DB.job_batches --ignore-table=DB.password_reset_tokens \
+  --ignore-table=DB.personal_access_tokens DB > data.sql
+```
+
+`--no-create-info` is the point: no `CREATE TABLE` means no MySQL-8 collation (`utf8mb4_0900_ai_ci`)
+travels with the file, which MariaDB would reject. What travels is rows.
+
+**Split it for a shared host** (phpMyAdmin and file managers often cap an import at 8 MB):
+
+```bash
+python3 scripts/split-data-dump.py data.sql out/ --max-mb 8     # numbered parts, import in order
+python3 scripts/split-data-dump.py data.sql out/ --per-table    # or one file per table
+```
+
+The splitter cuts only between statements, never inside one, and refuses to run if a line does not end
+with `;` (which would mean the dump itself is broken). `out/MANIFEST.txt` lists the files in import order.
+A table bigger than the limit is split across parts; each part is complete on its own.
+
+**Load it:**
+
+- With a command line: `php artisan data:import /path/to/data.sql` (or a directory of parts). Add `--force`
+  in production.
+- With no command line: put the file, or all the numbered parts, in `storage/app/data/`, then press
+  **Run setup once** on the setup page. The page says how many data files it found before you press it.
+
+What the import does, in order: turns foreign key checks off, empties every table except `migrations`
+(the schema state must survive), loads the files in order, turns the checks back on, replaces **every**
+imported password with a random one, and then re-creates the super admin from `SUPER_ADMIN_*` with that
+password. Run `php artisan db:seed --force` after it (the setup page does this for you) so roles,
+permissions, plans and sources are complete even if the dump was older than the code.
+
+Why it empties instead of appending: a few migrations insert their own catalogue rows (two sources, roles,
+plans), and the dump carries ids from the machine it came from. Appending collides. `INSERT IGNORE` is worse:
+it drops the colliding rows **without an error**. That is exactly how two sources vanished in testing. So:
+empty, then load, then let the seeder repair the catalogue.
+
+**Passwords.** A public site must not accept the test passwords used while building it. Every user that
+arrives with the data gets a random password and no remember token, so nobody can sign in as them. The only
+account with a working password is the super admin from `SUPER_ADMIN_*`. After the import, delete
+`SUPER_ADMIN_PASSWORD` from `.env` and run `php artisan config:cache` again.
+
+**Before you trust it:** open `/jobs` and a company page and check the counts match what you expect. If the
+counts are zero, the import did not run: look at the setup page step list, or run `php artisan data:import`
+again (it empties and reloads, it never appends).
 
 ## 2. The `.env` file
 

@@ -29,9 +29,21 @@ APP_KEY=                      # leave empty, the setup step creates it
 
 Do not put the real values anywhere except this `.env` on the host. If the host forbids symlinks, also add `PUBLIC_UPLOADS_PATH=public/uploads` (see section 6).
 
+## 2b. Load your data (optional, before step 3)
+
+The setup step creates an empty site. To start with your jobs, companies, sources and taxonomies:
+
+1. Make a data-only dump and split it into files under 8 MB: `python3 scripts/split-data-dump.py data.sql out/ --max-mb 8`. Never cut a file by hand: the splitter only cuts between statements. `out/MANIFEST.txt` gives the order.
+2. Upload the numbered files (`data-001.sql`, `data-002.sql`, ...) into `storage/app/data/` on the host, using the file manager or FTP. That folder is not reachable from the web.
+3. Then run the setup step below. It loads the files in order after `migrate`, before the seeder, and it tells you how many files it found before you press the button.
+
+What it does with passwords: every user that arrives with the data gets a random password, so nobody can sign in as an account that was used while the site was built. The only working password is the super admin from `SUPER_ADMIN_*`. Keep `SUPER_ADMIN_PASSWORD` in `.env` only until the import has run, then delete it and run the setup's cache step again (or `php artisan config:cache` if you have a command line).
+
+Do not import the files by hand into phpMyAdmin before the schema exists: `migrate` has to run first. If you already pressed setup and the site is empty, put the files in `storage/app/data/`, delete `storage/framework/setup.lock`, and press the button again.
+
 ## 3. Run the one-time setup over HTTP
 
-Open `https://YOUR-SITE/_setup/<SETUP_TOKEN>` and press **Run setup once**. It does, in order: create the app key (saved into `.env`, never shown), `migrate --force`, `db:seed --force` (roles and the first admin from `.env`), `storage:link`, and `config:cache`, `view:cache`, `event:cache`. It stops at the first failed step and shows which. Once it succeeds it writes a lock file, and every later visit gets 410. It is not behind login because no user exists yet; the token is the lock (24 characters minimum, compared in constant time; there is no rate limit because the rate limiter needs the database tables that do not exist yet, so use a long random token).
+Open `https://YOUR-SITE/_setup/<SETUP_TOKEN>` and press **Run setup once**. It does, in order: create the app key (saved into `.env`, never shown), `migrate --force`, the data import if `storage/app/data/` holds any `.sql` files (see 2b), `db:seed --force` (roles and the first admin from `.env`), `storage:link`, and `config:cache`, `view:cache`, `event:cache`. It stops at the first failed step and shows which. Once it succeeds it writes a lock file, and every later visit gets 410. It is not behind login because no user exists yet; the token is the lock (24 characters minimum, compared in constant time; there is no rate limit because the rate limiter needs the database tables that do not exist yet, so use a long random token).
 
 **Remove it afterwards (do all four):**
 1. Delete `SETUP_TOKEN`, `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD` from `.env`.
